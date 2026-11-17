@@ -884,6 +884,7 @@ export const seedCollections = [
       ["footer.team", "footer", "Team", "team"],
       ["footer.partnerships", "footer", "Partnerships", "partnerships"],
       ["footer.investors", "footer", "For investors", "for-investors"],
+      ["footer.ambassadors", "footer", "Ambassadors", "ambassadors"],
       ["footer.news", "footerExtras", "News", "news"],
       ["footer.terms", "footerLegal", "Terms & Conditions", "terms"],
       ["footer.cookies", "footerLegal", "Cookies Policy", "cookies"],

@@ -52,7 +52,7 @@ import {
   type LocationLookup,
   type WixRecord,
 } from "./wix-mappers";
-import { routes, siteNavigation, withDealsNavigation, withPostsNavigation } from "@/config/navigation";
+import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withPostsNavigation } from "@/config/navigation";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
 import { getBlogPost, getBlogPostsPage, getFeaturedBlogPosts } from "./wix-blog";
 import { parseEditorialEntityReference, parseSectionSource } from "@/domain/editorial";
@@ -792,7 +792,7 @@ function buildNavigation(records: WixRecord[], locations: WixRecord[], pages: Wi
     },
     footer: {
       main: footerMain.length ? footerMain : siteNavigation.footer.main,
-      extras: footerExtras.length ? footerExtras : siteNavigation.footer.extras,
+      extras: withAmbassadorsFooterNavigation(footerExtras.length ? footerExtras : siteNavigation.footer.extras),
       legal: footerLegal.length ? footerLegal : siteNavigation.footer.legal,
     },
   };

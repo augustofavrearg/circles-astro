@@ -106,6 +106,16 @@ export function withDealsNavigation(items: readonly NavigationItem[]): readonly 
   return [...items, dealsNavigation];
 }
 
+const ambassadorsNavigation = { status: "link", label: "Ambassadors", href: routes.ambassadors } as const;
+
+export function withAmbassadorsFooterNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
+  if (items.some((item) => item.status === "link" && item.href === routes.ambassadors)) return items;
+
+  const investorsIndex = items.findIndex((item) => item.status === "link" && item.href === routes.forInvestors);
+  if (investorsIndex < 0) return [...items, ambassadorsNavigation];
+  return [...items.slice(0, investorsIndex + 1), ambassadorsNavigation, ...items.slice(investorsIndex + 1)];
+}
+
 const primary = [
   coliving,
   coworking,
@@ -129,13 +139,11 @@ export const siteNavigation: SiteNavigation = {
   footer: {
     main: [...primary, bookStayLink],
     extras: [
+      { status: "link", label: "Team", href: routes.team },
+      { status: "link", label: "Partnerships", href: routes.partnerships },
+      { status: "link", label: "For investors", href: routes.forInvestors },
+      ambassadorsNavigation,
       { status: "link", label: "News", href: routes.posts },
-      { status: "link", label: "Coworking Barcelona", href: routes.coworking("barcelona") },
-      { status: "comingSoon", label: "Coworking Andorra", badge: "Coming soon" },
-      { status: "comingSoon", label: "Spa Andorra", badge: "Coming soon" },
-      { status: "link", label: "Events Barcelona", href: routes.cityEvents("barcelona") },
-      { status: "hidden", label: "Events Andorra" },
-      { status: "link", label: "Become an Ambassador", href: routes.ambassadors },
     ],
     legal: [
       { status: "link", label: "Terms & Conditions", href: routes.legal.terms },

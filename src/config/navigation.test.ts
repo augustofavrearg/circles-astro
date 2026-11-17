@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routes, siteNavigation, withDealsNavigation, withPostsNavigation } from "./navigation";
+import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withPostsNavigation } from "./navigation";
 
 describe("site navigation", () => {
   it("does not expose an authentication action", () => {
@@ -25,12 +25,6 @@ describe("site navigation", () => {
     expect(routes.locationSpace("andorra", "restaurant")).toBe("/locations/andorra/spaces/restaurant");
   });
 
-  it("models unavailable Andorra services as coming soon without links", () => {
-    const comingSoon = siteNavigation.footer.extras.filter((item) => item.status === "comingSoon");
-    expect(comingSoon.map((item) => item.label)).toEqual(["Coworking Andorra", "Spa Andorra"]);
-    expect(comingSoon.every((item) => !("href" in item))).toBe(true);
-  });
-
   it("provides the location data used by the desktop location menus", () => {
     expect(siteNavigation.header.locations).toEqual([
       expect.objectContaining({ status: "link", label: "Barcelona, Spain", image: "/images/locations/barcelona/house-exterior.png" }),
@@ -45,7 +39,32 @@ describe("site navigation", () => {
       href: "/posts",
     });
     expect(siteNavigation.footer.extras.some((item) => item.label.toLowerCase().includes("co-owner"))).toBe(false);
+    expect(siteNavigation.footer.extras.map((item) => item.label)).toEqual([
+      "Team",
+      "Partnerships",
+      "For investors",
+      "Ambassadors",
+      "News",
+    ]);
     expect(siteNavigation.footer.legal.every((item) => item.status === "link")).toBe(true);
+  });
+
+  it("adds Ambassadors after For investors to CMS footer navigation without duplicating it", () => {
+    const cmsNavigation = [
+      { status: "link", label: "Team", href: routes.team },
+      { status: "link", label: "Partnerships", href: routes.partnerships },
+      { status: "link", label: "For investors", href: routes.forInvestors },
+      { status: "link", label: "News", href: routes.posts },
+    ] as const;
+
+    expect(withAmbassadorsFooterNavigation(cmsNavigation).map((item) => item.label)).toEqual([
+      "Team",
+      "Partnerships",
+      "For investors",
+      "Ambassadors",
+      "News",
+    ]);
+    expect(withAmbassadorsFooterNavigation(withAmbassadorsFooterNavigation(cmsNavigation)).filter((item) => item.label === "Ambassadors")).toHaveLength(1);
   });
 
   it("adds Posts after Events to CMS navigation without duplicating it", () => {
