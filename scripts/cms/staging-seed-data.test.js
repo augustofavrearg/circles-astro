@@ -118,6 +118,9 @@ describe("Wix staging seed manifest", () => {
       title: "Become a Circles Ambassador",
       primaryCtaLabel: "Become an Ambassador",
     });
+    expect(sections?.items.find(({ key }) => key === "ambassadors.intro")?.data.primaryExternalUrl).toContain(
+      "wa.me/34623328787",
+    );
     expect(items?.items.filter(({ key }) => key.startsWith("ambassadors.faq."))).toHaveLength(5);
   });
 

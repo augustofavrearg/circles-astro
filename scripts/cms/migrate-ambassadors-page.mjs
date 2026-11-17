@@ -134,17 +134,22 @@ const sectionsPassed = desiredSections.every(({ key, data }) => {
   const item = verified.sections.find((candidate) => candidate.data?.sectionKey === key);
   return item?.data?.page === page.id && item.data?.componentKey === data.componentKey && item.data?.enabled === true;
 });
+const intro = verified.sections.find((item) => item.data?.sectionKey === "ambassadors.intro");
+const introPassed = intro?.data?.primaryCtaLabel === "Become an Ambassador" &&
+  intro.data?.primaryExternalUrl === desiredSections.find(({ key }) => key === "ambassadors.intro")?.data.primaryExternalUrl &&
+  intro.data?.image === desiredSections.find(({ key }) => key === "ambassadors.intro")?.data.image;
 const sectionIds = new Map(verified.sections.map((item) => [item.data?.sectionKey, item.id]));
 const itemsPassed = desiredItems.every(({ key }) => {
   const item = verified.items.find((candidate) => candidate.data?.itemKey === key);
   const expectedSection = key.startsWith("ambassadors.faq.") ? "ambassadors.faq" : key;
   return item?.data?.section === sectionIds.get(expectedSection) && item.data?.published === true;
 });
-const passed = pagePassed && sectionsPassed && itemsPassed;
+const passed = pagePassed && sectionsPassed && introPassed && itemsPassed;
 console.log(JSON.stringify({
   verification: passed ? "passed" : "failed",
   pagePassed,
   sectionsPassed,
+  introPassed,
   itemsPassed,
 }, null, 2));
 if (!passed) throw new Error("Post-migration verification failed.");

@@ -6,6 +6,7 @@ const whatsappUrl = (message) =>
 const whatsappLinks = {
   coworkingPass: whatsappUrl("Hey! I have a few questions regarding the co-working pass"),
   coworkingTour: whatsappUrl("Hey! I want to book a tour for the Co-working space at Circles."),
+  referral: whatsappUrl("Hey I have a friend that wants to come to the house, can I get a referral code for both of us?"),
   general: whatsappUrl("Hey! I'd like to know more about Circles House."),
   community: "https://chat.whatsapp.com/IC3c9ZibNzz4hEcZOXHzYc?mode=ems_copy_c",
 };
