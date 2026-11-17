@@ -21,9 +21,9 @@ const { intro, imageAlt, bodyClass } = Astro.props;
     <p class="mt-4 max-w-[700px] font-display text-[1.1875rem] leading-[1.15] text-red lg:text-[2.125rem] lg:leading-[1.25]">{intro.lead}</p>
     <p class={cn("mt-4 whitespace-pre-line text-[0.9375rem] leading-[1.4] lg:order-last lg:mt-auto lg:max-w-[720px]", bodyClass)}>{intro.body}</p>
     {(intro.cta || intro.secondaryCta) && (
-      <div class="mt-12 flex gap-3 lg:mt-10">
-        {intro.secondaryCta && <Button href={intro.secondaryCta.href} variant="secondary">{intro.secondaryCta.label}</Button>}
-        {intro.cta && <Button href={intro.cta.href} class={intro.secondaryCta ? undefined : "min-w-58"}>{intro.cta.label}</Button>}
+      <div class="mt-12 flex flex-col gap-3 min-[360px]:flex-row lg:mt-10">
+        {intro.secondaryCta && <Button href={intro.secondaryCta.href} variant="secondary" class="max-[359px]:w-full">{intro.secondaryCta.label}</Button>}
+        {intro.cta && <Button href={intro.cta.href} class={intro.secondaryCta ? "max-[359px]:w-full" : "min-w-58 max-[359px]:w-full"}>{intro.cta.label}</Button>}
       </div>
     )}
   </div>

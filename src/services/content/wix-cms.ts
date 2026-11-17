@@ -59,6 +59,7 @@ import { parseEditorialEntityReference, parseSectionSource } from "@/domain/edit
 import { normalizeMembershipCta } from "./membership-cta";
 import { sectionDocumentKey } from "./wix-composition";
 import { requireCompletePartnershipsPage } from "./partnerships-contract";
+import { requireCompleteInvestorsPage } from "./investors-contract";
 
 export const COLLECTIONS = {
   siteSettings: "CHSiteSettings",
@@ -420,6 +421,32 @@ function composeSection(section: WixRecord, sectionItems: WixRecord[]): unknown 
       featuredLabel: asText(section.subtitle) || undefined,
       items: [],
       ...(source.mode === "manual" ? {} : { source }),
+    };
+  }
+
+  if (componentKey === "for-investors.benefits") {
+    return {
+      eyebrow: asText(section.eyebrow),
+      title: asText(section.title),
+      items: sectionItems.map((item) => ({
+        label: asText(item.label),
+        title: asText(item.title),
+        text: asText(item.text),
+        image: wixUrl(item.image) || undefined,
+      })),
+    };
+  }
+
+  if (componentKey === "for-investors.features") {
+    return {
+      eyebrow: asText(section.eyebrow),
+      title: asText(section.title),
+      items: sectionItems.map((item) => ({
+        title: asText(item.title),
+        text: asText(item.text),
+        cta: mapCmsLink(item),
+        image: wixUrl(item.image) || undefined,
+      })),
     };
   }
 
@@ -1062,7 +1089,11 @@ export const wixCmsRepository: ContentRepository = {
       },
     });
   },
-  getForInvestorsPage: () => requirePage<ForInvestorsPage>({ pageKey: "for-investors" }),
+  async getForInvestorsPage() {
+    return requireCompleteInvestorsPage(
+      await requirePage<Partial<ForInvestorsPage>>({ pageKey: "for-investors" }),
+    );
+  },
   async getTeamPage() {
     return requireCompleteTeamPage(await requirePage<Partial<TeamPage>>({ pageKey: "team" }));
   },

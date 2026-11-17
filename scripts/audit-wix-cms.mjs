@@ -326,6 +326,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     "what-is-circles": ["intro", "purpose", "values", "edge", "manifesto", "faq"],
     "life-at-circles": ["intro", "highlights", "band", "faq"],
     partnerships: ["intro", "partners", "membership", "faq"],
+    "for-investors": ["intro", "benefits", "features", "band", "faq"],
   };
   for (const [pageKey, sectionNames] of Object.entries(requiredFooterPageSections)) {
     const page = pages.find((item) => item.pageKey === pageKey);
@@ -387,6 +388,9 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     "what-is-circles.faq.": 1,
     "life-at-circles.faq.": 1,
     "partnerships.faq.": 5,
+    "for-investors.benefits.": 3,
+    "for-investors.features.": 3,
+    "for-investors.faq.": 5,
   };
   for (const [prefix, minimum] of Object.entries(requiredFooterItems)) {
     const publishedCount = sectionItems.filter((item) =>

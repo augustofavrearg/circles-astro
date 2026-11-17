@@ -10,12 +10,31 @@ import { getContentRepository } from "@/services/content/repository";
 
 const repository = await getContentRepository();
 const [settings, page] = await Promise.all([repository.getSiteSettings(), repository.getForInvestorsPage()]);
+const benefitImages: Record<string, string> = {
+  "Comfortable Homes, Built for Work": "/images/home/introduction/balcony-view.png",
+  "Remote Community": "/images/investors/remote-community.png",
+  "Dedicated Account Manager": "/images/investors/dedicated-account-manager.png",
+};
+const featureImages: Record<string, string> = {
+  "Instant Approval": "/images/investors/instant-approval.png",
+  "Flexible Membership Transfer": "/images/investors/flexible-membership-transfer.png",
+  "Referral Incentive": "/images/investors/referral-incentive.png",
+};
+const intro = { ...page.intro, image: "/images/investors/open-the-world.png" };
+const benefits = page.benefits && {
+  ...page.benefits,
+  items: page.benefits.items.map((item) => ({ ...item, image: benefitImages[item.title] ?? item.image })),
+};
+const features = page.features && {
+  ...page.features,
+  items: page.features.items.map((item) => ({ ...item, image: featureImages[item.title] ?? item.image })),
+};
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
-  <PageIntro intro={page.intro} imageAlt="Vallvidrera at sunset, with Tibidabo in the distance" bodyClass="lg:max-w-[510px]" />
-  {page.benefits && page.benefits.items.length > 0 && <InvestorBenefits {...page.benefits} />}
-  {page.features && page.features.items.length > 0 && <InvestorFeatures {...page.features} />}
+  <PageIntro {intro} imageAlt="Vallvidrera at sunset, with Tibidabo in the distance" bodyClass="lg:max-w-[510px]" />
+  {benefits && benefits.items.length > 0 && <InvestorBenefits {...benefits} />}
+  {features && features.items.length > 0 && <InvestorFeatures {...features} />}
   {page.band && <MemberDiscounts {...page.band} text={settings.promotion} compact class="lg:mt-21" />}
   <!-- Figma For Investors keeps the questions in sentence case on desktop. -->
   {page.faq && <Faq {...page.faq} centered uppercase={false} />}

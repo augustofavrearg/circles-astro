@@ -42,11 +42,11 @@ function collectReferences(value, references = []) {
 }
 
 describe("Wix staging seed manifest", () => {
-  it("covers every canonical collection with 227 uniquely keyed records", () => {
+  it("covers every canonical collection with 242 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
     );
-    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(227);
+    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(242);
 
     for (const { collectionId, keyField, items } of seedCollections) {
       const keys = items.map(({ key }) => key);
@@ -103,6 +103,22 @@ describe("Wix staging seed manifest", () => {
     expect(partners?.items.filter(({ data }) => data.published && data.featured).map(({ key }) => key)).toEqual([
       "barcelona-tech-city",
     ]);
+  });
+
+  it("composes For Investors with the complete Figma-backed contract", () => {
+    const sections = seedCollections.find(({ collectionId }) => collectionId === "CHPageSections");
+    const items = seedCollections.find(({ collectionId }) => collectionId === "CHSectionItems");
+
+    expect(sections?.items.filter(({ key }) => key.startsWith("for-investors.")).map(({ key }) => key)).toEqual([
+      "for-investors.intro",
+      "for-investors.benefits",
+      "for-investors.features",
+      "for-investors.band",
+      "for-investors.faq",
+    ]);
+    expect(items?.items.filter(({ key }) => key.startsWith("for-investors.benefits."))).toHaveLength(3);
+    expect(items?.items.filter(({ key }) => key.startsWith("for-investors.features."))).toHaveLength(3);
+    expect(items?.items.filter(({ key }) => key.startsWith("for-investors.faq."))).toHaveLength(5);
   });
 
   it("composes Team with complete editorial content and published biographies", () => {

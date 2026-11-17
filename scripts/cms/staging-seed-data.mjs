@@ -232,6 +232,34 @@ const pageSectionOverrides = {
   "partnerships.faq": {
     eyebrow: "FAQ",
   },
+  "for-investors.intro": {
+    eyebrow: "For investors",
+    title: "Open the world up to your team.",
+    lead: "Unlock new opportunities for your team.",
+    body:
+      "Our team of founders are passionate about building this community of entrepreneurs and making a difference for digital nomads around the world to make them feel like they have a home away from home.",
+    note: "We create a culturally diverse international community through digital conscious nomadism.",
+    primaryCtaLabel: "Request a Quote",
+    primaryExternalUrl: whatsappLinks.general,
+    secondaryCtaLabel: "Book a Call",
+    secondaryExternalUrl: whatsappLinks.general,
+    image: "wix:image://v1/db3e41_40b4e090bf5f4dd891f21a59580c75ea~mv2.png/circles-home--images--home--introduction--circles-house-aerial--0f380d597fcd.png#originWidth=1024&originHeight=683",
+  },
+  "for-investors.benefits": {
+    eyebrow: "Benefits",
+  },
+  "for-investors.features": {
+    eyebrow: "Why invest",
+  },
+  "for-investors.band": {
+    primaryCtaLabel: "Request a Quote",
+    primaryExternalUrl: whatsappLinks.general,
+    secondaryCtaLabel: "Book a Call",
+    secondaryExternalUrl: whatsappLinks.general,
+  },
+  "for-investors.faq": {
+    eyebrow: "FAQ",
+  },
   "deals.list": {
     eyebrow: "Current offers",
     body: "There are no deals available right now.",
@@ -582,7 +610,11 @@ export const seedCollections = [
       },
       {
         key: "for-investors",
-        data: page("for-investors", "static", "for-investors"),
+        data: page("for-investors", "static", "for-investors", {
+          title: "For Investors · Circles House",
+          description:
+            "Open the world up to your team with Circles House: homes built for work, a remote community and a dedicated account manager.",
+        }),
       },
       {
         key: "location-barcelona",
@@ -917,7 +949,11 @@ export const seedCollections = [
       ["partnerships.faq", "partnerships", "partnerships.faq", "What you need to know"],
       ["deals.list", "deals", "deals.list", "Stay longer, experience more."],
       ["ambassadors.intro", "ambassadors", "ambassadors.intro", "Become an ambassador"],
-      ["for-investors.intro", "for-investors", "for-investors.intro", "Invest in community-led living"],
+      ["for-investors.intro", "for-investors", "for-investors.intro", "Open the world up to your team."],
+      ["for-investors.benefits", "for-investors", "for-investors.benefits", "Advantages of Being an Investor"],
+      ["for-investors.features", "for-investors", "for-investors.features", "Investment Features"],
+      ["for-investors.band", "for-investors", "for-investors.band", "Become an Investor"],
+      ["for-investors.faq", "for-investors", "for-investors.faq", "What you need to know"],
       ["location-barcelona.hero", "location-barcelona", "location.hero", "Circles House Barcelona"],
       ["location-barcelona.space", "location-barcelona", "location.space", "Modern private lofts and shared rooftop spaces to live, work & play."],
       ["location-barcelona.rooms", "location-barcelona", "location.rooms", "A room for your needs"],
@@ -1015,6 +1051,78 @@ export const seedCollections = [
         data: {
           itemKey: `partnerships.faq.${key}`,
           section: reference("CHPageSections", "partnerships.faq"),
+          title,
+          text,
+          published: true,
+          sortOrder: index + 1,
+        },
+      })),
+      ...[
+        ["locations", "Locations", "Comfortable Homes, Built for Work", "Ensure team members stay focused and productive with lightning fast wifi and comfortable workspaces.", "wix:image://v1/db3e41_deffe48b4eef49b6a9f2e7de20e97c0b~mv2.png/circles-home--images--home--introduction--balcony-view--5d685d54f4ad.png#originWidth=280&originHeight=370"],
+        ["people", "People", "Remote Community", "Help employees network with other work-focused professionals to stay happy and connected."],
+        ["managing", "Managing", "Dedicated Account Manager", "Your dedicated Account Manager is always available for any questions."],
+      ].map(([key, label, title, text, image], index) => ({
+        key: `for-investors.benefits.${key}`,
+        editorialStatus: "figma",
+        data: {
+          itemKey: `for-investors.benefits.${key}`,
+          section: reference("CHPageSections", "for-investors.benefits"),
+          label,
+          title,
+          text,
+          image,
+          published: true,
+          sortOrder: index + 1,
+        },
+      })),
+      ...[
+        [
+          "instant-approval",
+          "Instant Approval",
+          "All employees are granted immediate approval, allowing them to effortlessly bypass the Circles application process. This streamlined approach ensures that they can quickly access the necessary resources and tools without any delays, enhancing overall productivity and efficiency within the organization.",
+        ],
+        [
+          "flexible-membership-transfer",
+          "Flexible Membership Transfer",
+          "In the event that an employee decides to leave the company, it is important to note that their membership can be seamlessly transferred to another employee within the organization. This process ensures that the benefits and privileges associated with the membership are not lost and can continue to be utilized by a new team member, thereby maintaining continuity and support for our workforce.",
+          "wix:image://v1/db3e41_ff2237626df248c28dfce9c730348046~mv2.png/circles-home--images--home--membership--rooftop-community--4c356de8f838.png#originWidth=1707&originHeight=960",
+        ],
+        [
+          "referral-incentive",
+          "Referral Incentive",
+          "Earn an impressive $500 in Outsite credits by referring a company that has 10 or more employees and successfully signs up with us. This is a fantastic opportunity to not only help your network discover our services but also to reap the rewards for your efforts!",
+        ],
+      ].map(([key, title, text, image], index) => ({
+        key: `for-investors.features.${key}`,
+        editorialStatus: "figma-copy-with-media-fallback",
+        data: {
+          itemKey: `for-investors.features.${key}`,
+          section: reference("CHPageSections", "for-investors.features"),
+          title,
+          text,
+          image,
+          externalUrl: whatsappLinks.general,
+          linkLabel: "Request a Quote",
+          published: true,
+          sortOrder: index + 1,
+        },
+      })),
+      ...[
+        [
+          "getting-there",
+          "How do I get to Circles house?",
+          "We’re located in a fantastic area within a natural park, offering stunning views and a peaceful environment. Plus, it’s just a short trip to the city center when you want to explore!\nWe’re near Sarria, a charming local Catalan neighborhood, accessible by a single funicular. It’s a great spot to experience local life and the real essence of Barcelona. Other central areas like Gracia, Plaça Catalunya, and Diagonal are only 20–30 minutes away.\n\nHere’s how to get to us:\n\n- Take the S1/S2 metro to Peu de Funicular, then the Funicular to Vallvidrera Superior. From there, it’s a 7-minute walk or a ride on bus 111 to our location.\n- From the airport, take the Aerobús to Plaça Catalunya, then connect to the S1/S2 metro line. By taxi, we’re just 20 minutes from the airport.",
+        ],
+        ["minimum-stay", "What’s the minimum stay?", "Answer coming soon."],
+        ["groceries", "How do I do groceries or get essentials?", "Answer coming soon."],
+        ["covered", "What’s covered during my stay?", "Answer coming soon."],
+        ["community", "What’s the community like? How is it managed?", "Answer coming soon."],
+      ].map(([key, title, text], index) => ({
+        key: `for-investors.faq.${key}`,
+        editorialStatus: "figma",
+        data: {
+          itemKey: `for-investors.faq.${key}`,
+          section: reference("CHPageSections", "for-investors.faq"),
           title,
           text,
           published: true,
