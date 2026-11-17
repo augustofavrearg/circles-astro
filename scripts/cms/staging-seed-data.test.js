@@ -42,11 +42,11 @@ function collectReferences(value, references = []) {
 }
 
 describe("Wix staging seed manifest", () => {
-  it("covers every canonical collection with 243 uniquely keyed records", () => {
+  it("covers every canonical collection with 249 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
     );
-    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(243);
+    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(249);
 
     for (const { collectionId, keyField, items } of seedCollections) {
       const keys = items.map(({ key }) => key);
@@ -103,6 +103,22 @@ describe("Wix staging seed manifest", () => {
     expect(partners?.items.filter(({ data }) => data.published && data.featured).map(({ key }) => key)).toEqual([
       "barcelona-tech-city",
     ]);
+  });
+
+  it("composes Ambassadors with the complete Figma-backed contract", () => {
+    const sections = seedCollections.find(({ collectionId }) => collectionId === "CHPageSections");
+    const items = seedCollections.find(({ collectionId }) => collectionId === "CHSectionItems");
+
+    expect(sections?.items.filter(({ key }) => key.startsWith("ambassadors.")).map(({ key }) => key)).toEqual([
+      "ambassadors.intro",
+      "ambassadors.faq",
+    ]);
+    expect(sections?.items.find(({ key }) => key === "ambassadors.intro")?.data).toMatchObject({
+      eyebrow: "Ambassadors",
+      title: "Become a Circles Ambassador",
+      primaryCtaLabel: "Become an Ambassador",
+    });
+    expect(items?.items.filter(({ key }) => key.startsWith("ambassadors.faq."))).toHaveLength(5);
   });
 
   it("composes For Investors with the complete Figma-backed contract", () => {

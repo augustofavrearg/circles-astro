@@ -332,7 +332,8 @@ export const ambassadorsPageFixture: AmbassadorsPage = {
     lead: "At Circles, we love collaborating with people who naturally bring others together.",
     body: "If you enjoy our events and want to earn a referral fee when friends or followers join through you, we’d love to have you as an ambassador. The process is simple: apply below, and if approved, we’ll give you a unique referral code you can share. Every time someone joins a Circles event through your code, you earn a reward.",
     note: "No complicated dashboard — just a straightforward partnership.",
-    // The application destination is not defined yet; the button appears once `cta` has a link.
+    cta: { label: "Become an Ambassador", href: whatsappLinks.referral },
+    image: "/images/partnerships/barcelona-panorama.png",
   },
   faq: sharedFaq,
 };

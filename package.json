@@ -36,6 +36,7 @@
     "cms:migrate:footer-pages": "node scripts/cms/migrate-footer-page-contracts.mjs",
     "cms:migrate:team-page": "node scripts/cms/migrate-team-page.mjs",
     "cms:migrate:partnerships-page": "node scripts/cms/migrate-partnerships-page.mjs",
+    "cms:migrate:ambassadors-page": "node scripts/cms/migrate-ambassadors-page.mjs",
     "cms:migrate:investors-page": "node scripts/cms/migrate-investors-page.mjs",
     "pretest": "node scripts/check-node-version.mjs",
     "test": "vitest run",

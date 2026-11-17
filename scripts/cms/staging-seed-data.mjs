@@ -232,6 +232,20 @@ const pageSectionOverrides = {
   "partnerships.faq": {
     eyebrow: "FAQ",
   },
+  "ambassadors.intro": {
+    eyebrow: "Ambassadors",
+    title: "Become a Circles Ambassador",
+    lead: "At Circles, we love collaborating with people who naturally bring others together.",
+    body:
+      "If you enjoy our events and want to earn a referral fee when friends or followers join through you, we’d love to have you as an ambassador. The process is simple: apply below, and if approved, we’ll give you a unique referral code you can share. Every time someone joins a Circles event through your code, you earn a reward.",
+    note: "No complicated dashboard — just a straightforward partnership.",
+    primaryCtaLabel: "Become an Ambassador",
+    primaryExternalUrl: whatsappLinks.referral,
+    image: "wix:image://v1/db3e41_40b4e090bf5f4dd891f21a59580c75ea~mv2.png/circles-home--images--home--introduction--circles-house-aerial--0f380d597fcd.png#originWidth=1024&originHeight=683",
+  },
+  "ambassadors.faq": {
+    eyebrow: "FAQ",
+  },
   "for-investors.intro": {
     eyebrow: "For investors",
     title: "Open the world up to your team.",
@@ -950,6 +964,7 @@ export const seedCollections = [
       ["partnerships.faq", "partnerships", "partnerships.faq", "What you need to know"],
       ["deals.list", "deals", "deals.list", "Stay longer, experience more."],
       ["ambassadors.intro", "ambassadors", "ambassadors.intro", "Become an ambassador"],
+      ["ambassadors.faq", "ambassadors", "ambassadors.faq", "What you need to know"],
       ["for-investors.intro", "for-investors", "for-investors.intro", "Open the world up to your team."],
       ["for-investors.benefits", "for-investors", "for-investors.benefits", "Advantages of Being an Investor"],
       ["for-investors.features", "for-investors", "for-investors.features", "Investment Features"],
@@ -1052,6 +1067,28 @@ export const seedCollections = [
         data: {
           itemKey: `partnerships.faq.${key}`,
           section: reference("CHPageSections", "partnerships.faq"),
+          title,
+          text,
+          published: true,
+          sortOrder: index + 1,
+        },
+      })),
+      ...[
+        [
+          "getting-there",
+          "How do I get to Circles house?",
+          "We’re located in a fantastic area within a natural park, offering stunning views and a peaceful environment. Plus, it’s just a short trip to the city center when you want to explore!\nWe’re near Sarria, a charming local Catalan neighborhood, accessible by a single funicular. It’s a great spot to experience local life and the real essence of Barcelona. Other central areas like Gracia, Plaça Catalunya, and Diagonal are only 20–30 minutes away.\n\nHere’s how to get to us:\n\n- Take the S1/S2 metro to Peu de Funicular, then the Funicular to Vallvidrera Superior. From there, it’s a 7-minute walk or a ride on bus 111 to our location.\n- From the airport, take the Aerobús to Plaça Catalunya, then connect to the S1/S2 metro line. By taxi, we’re just 20 minutes from the airport.",
+        ],
+        ["minimum-stay", "What’s the minimum stay?", "Answer coming soon."],
+        ["groceries", "How do I do groceries or get essentials?", "Answer coming soon."],
+        ["covered", "What’s covered during my stay?", "Answer coming soon."],
+        ["community", "What’s the community like? How is it managed?", "Answer coming soon."],
+      ].map(([key, title, text], index) => ({
+        key: `ambassadors.faq.${key}`,
+        editorialStatus: "figma",
+        data: {
+          itemKey: `ambassadors.faq.${key}`,
+          section: reference("CHPageSections", "ambassadors.faq"),
           title,
           text,
           published: true,

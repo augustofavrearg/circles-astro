@@ -60,6 +60,7 @@ import { normalizeMembershipCta } from "./membership-cta";
 import { sectionDocumentKey } from "./wix-composition";
 import { requireCompletePartnershipsPage } from "./partnerships-contract";
 import { requireCompleteInvestorsPage } from "./investors-contract";
+import { requireCompleteAmbassadorsPage } from "./ambassadors-contract";
 
 export const COLLECTIONS = {
   siteSettings: "CHSiteSettings",
@@ -1075,7 +1076,11 @@ export const wixCmsRepository: ContentRepository = {
       image: wixUrl(location.cardImage) || undefined,
     }));
   },
-  getAmbassadorsPage: () => requirePage<AmbassadorsPage>({ pageKey: "ambassadors" }),
+  async getAmbassadorsPage() {
+    return requireCompleteAmbassadorsPage(
+      await requirePage<Partial<AmbassadorsPage>>({ pageKey: "ambassadors" }),
+    );
+  },
   async getPartnershipsPage() {
     const page = await requirePage<Partial<PartnershipsPage>>({ pageKey: "partnerships" });
     return requireCompletePartnershipsPage({
