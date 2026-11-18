@@ -19,10 +19,10 @@ export function WixRichContent({ content, baseUrl }: Props) {
       baseUrl={baseUrl}
       environment="liveSite"
       theme={{
-        typography: { fontFamily: '"Avenir Next", "Segoe UI", sans-serif' },
+        typography: { fontFamily: '"Manrope", "Segoe UI", sans-serif' },
         customStyles: {
-          h2: { fontFamily: '"Clash Display", "Helvetica Neue", sans-serif' },
-          h3: { fontFamily: '"Clash Display", "Helvetica Neue", sans-serif' },
+          h2: { fontFamily: '"DM Sans", "Helvetica Neue", sans-serif' },
+          h3: { fontFamily: '"DM Sans", "Helvetica Neue", sans-serif' },
         },
       }}
     />
