@@ -1,11 +1,11 @@
 # Circles House CMS Content Guide
 
 - Status: Active
-- Version: 1.0
+- Version: 1.1
 - Document owner: Website Lead
 - Primary audience: Marketing
-- Last reviewed: 2026-11-10
-- Source verified against: Live Wix CMS audit and the CH v1.1 implementation baseline
+- Last reviewed: 2026-11-18
+- Source verified against: Live Wix CMS schema audit (22 custom collections and 290 manual fields, with no collection-level issues) and the CH v1.1 implementation baseline at `ac7f889`
 - Scope: The purpose, categories, relationships, shared fields, and safe content operations of the Circles House CMS.
 Does not cover: Changing collection schemas, frontend implementation, deployment, bulk migrations, or release procedures.
 
@@ -65,6 +65,8 @@ This document explains the approved model; the ClickUp task defines the authoriz
 ## 2. Which Wix Collections Belong to This Website
 
 The Circles House model contains **22 custom collections**. Their IDs all begin with `CH`.
+
+Between Version 1.0 and Version 1.1, the schema grew from 21 collections and 267 manual fields to 22 collections and 290 manual fields: `CHStayCampaigns` was added with `campaignKey`, `name`, `period`, and `legacyRouteParam` as `TEXT`, `location` and `page` as `REFERENCE`, `published` as `BOOLEAN`, and `sortOrder` as `NUMBER`; `CHPrograms` gained `locationScope` (`TEXT`) and `locations` (`MULTI_REFERENCE`), which also added the reverse `programs` (`MULTI_REFERENCE`) field to `CHLocations`; `CHSpaces` gained `routeSlug` (`TEXT`), `discoverable` (`BOOLEAN`), `page` (`REFERENCE`), `hours` and `ctaLabel` (`TEXT`), and `externalUrl` (`URL`); `CHRooms` gained `discoverable` (`BOOLEAN`); `CHPageSections` gained `sourceMode` and `sourceKey` (`TEXT`) plus `sourceLimit` (`NUMBER`); and `CHSectionItems` gained `entityType` and `entityKey` (`TEXT`). No existing field changed type and no collection was removed.
 
 Wix currently also displays application collections such as `Locations/Locations` and `Members/...`. Those are Wix application collections, not part of the Circles House content model.
 
