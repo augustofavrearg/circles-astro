@@ -1,7 +1,7 @@
 ---
 import type { EventListingHeading, EventSummary } from "@/domain/content";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
-import EventRow from "@/components/sections/shared/EventRow.astro";
+import { EventList } from "@/islands/EventList";
 
 type Props = { heading: EventListingHeading; events: EventSummary[]; emptyDetail?: string };
 const { heading, events, emptyDetail } = Astro.props;
@@ -15,7 +15,7 @@ const { heading, events, emptyDetail } = Astro.props;
 
   {events.length > 0 ? (
     <div class="mt-12 flex flex-col gap-2 lg:mt-14">
-      {events.map((event) => <EventRow event={event} />)}
+      <EventList client:visible {events} />
     </div>
   ) : (
     <p class="mt-12 bg-surface p-6 text-body">No events match{emptyDetail ? ` ${emptyDetail}` : " the selected filters"}.</p>

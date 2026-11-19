@@ -4,7 +4,7 @@ import MonthHero from "@/components/sections/months/MonthHero.astro";
 import StayApplicationForm from "@/components/sections/months/StayApplicationForm.astro";
 import ExternalEventsCarousel from "@/components/sections/months/ExternalEventsCarousel.astro";
 import RoomCard from "@/components/sections/shared/RoomCard.astro";
-import EventRow from "@/components/sections/shared/EventRow.astro";
+import { EventList } from "@/islands/EventList";
 import MemberDiscounts from "@/components/sections/shared/MemberDiscounts.astro";
 import Faq from "@/components/sections/shared/Faq.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
@@ -51,7 +51,7 @@ const roomTypes = rooms.map((room) => room.name);
   <section class="pt-28">
     <SectionHeading eyebrow={page.events.eyebrow} title={page.events.title} class="lg:items-center lg:text-center" />
     {events.length > 0 ? (
-      <div class="mt-16 flex flex-col gap-2 px-4 lg:px-6">{events.map((event) => <EventRow event={event} />)}</div>
+      <div class="mt-16 flex flex-col gap-2 px-4 lg:px-6"><EventList client:visible {events} /></div>
     ) : (
       <p class="mx-4 mt-16 bg-surface p-6 text-body lg:mx-6">No events are scheduled for this stay period yet.</p>
     )}

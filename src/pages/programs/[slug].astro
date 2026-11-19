@@ -1,6 +1,6 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import EventRow from "@/components/sections/shared/EventRow.astro";
+import { EventList } from "@/islands/EventList";
 import HappeningNavigation from "@/components/sections/events/HappeningNavigation.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
@@ -69,7 +69,7 @@ const period = startsOn && endsOn ? `${startsOn} — ${endsOn}` : startsOn ?? en
         )}
         {events.length > 0 ? (
           <div class="flex flex-col gap-2">
-            {events.map((event) => <EventRow event={event} />)}
+            <EventList client:visible {events} />
           </div>
         ) : (
           <p class="bg-surface p-6 text-body">No events are connected to this program yet.</p>
