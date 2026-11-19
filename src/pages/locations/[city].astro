@@ -28,12 +28,11 @@ if (!page) return new Response("Not found", { status: 404 });
 const roomSource = page.rooms.source ?? { mode: "automatic", key: "location.rooms" } as const;
 
 // Reviews and "Happening now" come from the home page content for now.
-const [settings, rooms, home, spaces, searchLocations] = await Promise.all([
+const [settings, rooms, home, spaces] = await Promise.all([
   repository.getSiteSettings(),
   resolveEditorialSource(repository, roomSource, { location: page.slug }, "location.rooms"),
   repository.getHomePage(),
   repository.getLocationSpaces(page.slug),
-  repository.getSearchLocations(),
 ]);
 const booking = createCloudbedsProvider(import.meta.env.CLOUDBEDS_ALLOWED_ORIGIN);
 const { happeningNow } = home;
@@ -84,9 +83,7 @@ const tabs = [
       <p class="mt-6 max-w-[760px] text-[0.9375rem] leading-[1.45] lg:text-[0.875rem]">{page.rooms.text}</p>
       <BookingSearch
         client:load
-        locations={searchLocations}
-        initialLocation={page.slug}
-        wide
+        fixedLocation={page.slug}
         className="mt-10 text-left lg:mt-12"
       />
     </header>

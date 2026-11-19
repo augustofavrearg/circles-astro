@@ -39,7 +39,6 @@ type BookingSearchProps = {
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: string;
-  wide?: boolean;
   className?: string;
 };
 
@@ -50,7 +49,6 @@ export function BookingSearch({
   initialCheckIn = "",
   initialCheckOut = "",
   initialGuests = "1",
-  wide = false,
   className = "",
 }: BookingSearchProps) {
   const available = locations.filter((location) => !location.comingSoon);
@@ -118,11 +116,11 @@ export function BookingSearch({
       className={
         fixedLocation
           ? `grid w-full grid-cols-[minmax(0,1fr)_3.625rem] items-center gap-0.75 sm:flex ${className}`
-          : `${expanded ? "grid" : "hidden lg:grid"} w-full grid-cols-2 gap-0.75 xl:flex xl:items-center ${wide ? "max-w-none" : "max-w-[873px]"} ${className}`
+          : `${expanded ? "grid" : "hidden lg:grid"} w-full max-w-[873px] grid-cols-2 gap-0.75 xl:flex xl:items-center ${className}`
       }
     >
       {!fixedLocation && (
-        <Segment label="Location" value={locationName} placeholder="Anywhere" className={`col-span-2 rounded-lg ${wide ? "xl:flex-[1.35]" : "xl:w-[269px] xl:shrink-0"}`}>
+        <Segment label="Location" value={locationName} placeholder="Anywhere" className="col-span-2 rounded-lg xl:w-[269px] xl:shrink-0">
           <select ref={locationRef} value={location} onChange={(event) => setLocation(event.target.value)} className={nativeControl} required>
             <option value="" disabled>Choose a house</option>
             {available.map((item) => (
@@ -133,7 +131,7 @@ export function BookingSearch({
           </select>
         </Segment>
       )}
-      <div className={fixedLocation ? "col-span-2 flex min-w-0 gap-px sm:col-span-1 sm:flex-1" : `col-span-2 flex min-w-0 gap-px ${wide ? "xl:flex-[1.35]" : "xl:w-[369px] xl:shrink-0"}`}>
+      <div className={fixedLocation ? "col-span-2 flex min-w-0 gap-px sm:col-span-1 sm:flex-1" : "col-span-2 flex min-w-0 gap-px xl:w-[369px] xl:shrink-0"}>
         <Segment label="Check in" value={formatDate(checkIn)} placeholder="Add dates" className="flex-1 rounded-l-lg">
           <input
             type="date"
