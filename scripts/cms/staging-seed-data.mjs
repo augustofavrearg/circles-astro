@@ -33,6 +33,37 @@ export function richContent(...paragraphs) {
   };
 }
 
+export function galleryImage(src) {
+  const match = src.match(
+    /^wix:image:\/\/v1\/([^/]+)\/([^#]+)#(.+)$/,
+  );
+  if (!match) throw new Error(`Invalid Wix gallery image URL: ${src}`);
+
+  const [, slug, encodedFileName, query] = match;
+  const fileName = decodeURIComponent(encodedFileName);
+  const params = new URLSearchParams(query);
+  const width = Number(params.get("originWidth"));
+  const height = Number(params.get("originHeight"));
+  if (!Number.isFinite(width) || !Number.isFinite(height)) {
+    throw new Error(`Wix gallery image is missing dimensions: ${src}`);
+  }
+
+  return {
+    description: "",
+    fileName,
+    slug,
+    alt: "",
+    src,
+    title: fileName,
+    type: "image",
+    settings: {
+      focalPoint: [0.5, 0.5],
+      height,
+      width,
+    },
+  };
+}
+
 const page = (pageKey, pageType, routeKey, options = {}) => ({
   pageKey,
   pageType,
@@ -120,9 +151,9 @@ const pageSectionOverrides = {
     body:
       "Explore the vibrant surroundings, immerse yourself in local culture, and discover hidden gems that await you at every turn. Whether you’re seeking relaxation or adventure, Circles Spaces has something for everyone.",
     gallery: [
-      "wix:image://v1/db3e41_40b4e090bf5f4dd891f21a59580c75ea~mv2.png/circles-home--images--home--introduction--circles-house-aerial--0f380d597fcd.png#originWidth=1024&originHeight=683",
-      "wix:image://v1/db3e41_ff2237626df248c28dfce9c730348046~mv2.png/circles-home--images--home--membership--rooftop-community--4c356de8f838.png#originWidth=1707&originHeight=960",
-      "wix:image://v1/db3e41_deffe48b4eef49b6a9f2e7de20e97c0b~mv2.png/circles-home--images--home--introduction--balcony-view--5d685d54f4ad.png#originWidth=280&originHeight=370",
+      galleryImage("wix:image://v1/db3e41_40b4e090bf5f4dd891f21a59580c75ea~mv2.png/circles-home--images--home--introduction--circles-house-aerial--0f380d597fcd.png#originWidth=1024&originHeight=683"),
+      galleryImage("wix:image://v1/db3e41_ff2237626df248c28dfce9c730348046~mv2.png/circles-home--images--home--membership--rooftop-community--4c356de8f838.png#originWidth=1707&originHeight=960"),
+      galleryImage("wix:image://v1/db3e41_deffe48b4eef49b6a9f2e7de20e97c0b~mv2.png/circles-home--images--home--introduction--balcony-view--5d685d54f4ad.png#originWidth=280&originHeight=370"),
     ],
   },
   "memberships.pricing": {
@@ -187,9 +218,9 @@ const pageSectionOverrides = {
     body:
       "At Circles House, we believe in a new way of living and working—one that challenges isolation, fuels purpose, and cultivates connection. We are the intersection of human relationships, meaningful work, and personal wellbeing. Here, life isn’t compartmentalized—living and working converge into a richer, more intentional existence.\n\nWe exist to reinvent what it means to be home and what it means to build.\nIn a world fragmented by endless screens and solo pursuits, we choose community, collaboration, and consciousness.\nWe empower individuals to be creators of impact, not just consumers of space.",
     gallery: [
-      "wix:image://v1/db3e41_ff2237626df248c28dfce9c730348046~mv2.png/circles-home--images--home--membership--rooftop-community--4c356de8f838.png#originWidth=1707&originHeight=960",
-      "wix:image://v1/db3e41_40b4e090bf5f4dd891f21a59580c75ea~mv2.png/circles-home--images--home--introduction--circles-house-aerial--0f380d597fcd.png#originWidth=1024&originHeight=683",
-      "wix:image://v1/db3e41_ab8ef1fd662d4c1f8e3b2cfd0280a420~mv2.png/circles-home--images--news--community-dinners--f75ddb36ba5d.png#originWidth=740&originHeight=493",
+      galleryImage("wix:image://v1/db3e41_ff2237626df248c28dfce9c730348046~mv2.png/circles-home--images--home--membership--rooftop-community--4c356de8f838.png#originWidth=1707&originHeight=960"),
+      galleryImage("wix:image://v1/db3e41_40b4e090bf5f4dd891f21a59580c75ea~mv2.png/circles-home--images--home--introduction--circles-house-aerial--0f380d597fcd.png#originWidth=1024&originHeight=683"),
+      galleryImage("wix:image://v1/db3e41_ab8ef1fd662d4c1f8e3b2cfd0280a420~mv2.png/circles-home--images--news--community-dinners--f75ddb36ba5d.png#originWidth=740&originHeight=493"),
     ],
   },
   "what-is-circles.faq": {

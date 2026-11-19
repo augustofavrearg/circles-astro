@@ -39,9 +39,9 @@ const { happeningNow } = home;
 const eventsCity = happeningNow.cities.find((city) => city.toLowerCase() === page.slug) ?? "all";
 
 const tabs = [
-  { label: "Space", href: "#space" },
-  ...(spaces.length > 0 ? [{ label: "Explore", href: "#spaces" }] : []),
+  { label: "House", href: "#house" },
   { label: "Rooms", href: "#rooms" },
+  ...(spaces.length > 0 ? [{ label: "Spaces", href: "#spaces" }] : []),
   { label: "Experiences", href: "#experiences" },
   { label: "Location", href: "#location" },
   { label: "Reviews", href: "#reviews" },
@@ -60,7 +60,7 @@ const tabs = [
   <LocationHero {...page.hero.card} image={page.hero.image} photosAlt={`${page.hero.title} building`} />
   <SectionTabs client:load tabs={tabs} label={`${page.hero.title} sections`} />
 
-  <section id="space" class="grid scroll-mt-32 gap-10 px-4 pt-12 lg:grid-cols-[minmax(0,1fr)_635px] lg:gap-12 lg:px-6 lg:pt-12">
+  <section id="house" class="grid scroll-mt-32 gap-10 px-4 pt-12 lg:grid-cols-[minmax(0,1fr)_635px] lg:gap-12 lg:px-6 lg:pt-12">
     <div class="flex flex-col">
       <h2 class="max-w-[560px] font-display text-[2rem] leading-[1.2] lg:text-[2.125rem]">{page.space.title}</h2>
       <p class="mt-3 max-w-[640px] text-[0.9375rem] leading-[1.45] lg:text-[0.8125rem]">{page.space.text}</p>
@@ -73,8 +73,6 @@ const tabs = [
       <Media src={page.space.image} alt="" placeholderTone="blue" />
     </div>
   </section>
-
-  {spaces.length > 0 && <LocationSpaces {spaces} locationName={page.hero.title} />}
 
   <section id="rooms" class="scroll-mt-32 px-4 pt-14 lg:px-6 lg:pt-14">
     <header>
@@ -91,6 +89,8 @@ const tabs = [
       {rooms.map((room, index) => <RoomCard room={room} bookingHref={booking.getRedirect(room).toString()} supportHref={whatsappLinks.flexibleStay} placeholderTone={index % 2 === 0 ? "yellow" : "blue"} />)}
     </div>
   </section>
+
+  {spaces.length > 0 && <LocationSpaces {spaces} locationName={page.hero.title} />}
 
   <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-4 lg:mt-3" />
 

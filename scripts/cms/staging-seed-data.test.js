@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  galleryImage,
   multiReferenceTargets,
   richContent,
   seedCollections,
@@ -42,6 +43,40 @@ function collectReferences(value, references = []) {
 }
 
 describe("Wix staging seed manifest", () => {
+  it("stores page-section galleries in the Wix editor-compatible media shape", () => {
+    const sections = seedCollections.find(({ collectionId }) => collectionId === "CHPageSections");
+    const galleries = sections?.items
+      .map(({ data }) => data.gallery)
+      .filter((gallery) => Array.isArray(gallery) && gallery.length > 0) ?? [];
+
+    expect(galleries.length).toBeGreaterThan(0);
+    for (const gallery of galleries) {
+      for (const media of gallery) {
+        expect(media).toMatchObject({
+          type: "image",
+          src: expect.stringMatching(/^wix:image:\/\/v1\//),
+          settings: {
+            focalPoint: [0.5, 0.5],
+            width: expect.any(Number),
+            height: expect.any(Number),
+          },
+        });
+      }
+    }
+  });
+
+  it("derives Wix gallery metadata without changing the source URI", () => {
+    const src = "wix:image://v1/example.jpg/photo.jpg#originWidth=1200&originHeight=800";
+    expect(galleryImage(src)).toMatchObject({
+      src,
+      slug: "example.jpg",
+      fileName: "photo.jpg",
+      title: "photo.jpg",
+      type: "image",
+      settings: { width: 1200, height: 800 },
+    });
+  });
+
   it("covers every canonical collection with 261 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
