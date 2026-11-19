@@ -21,6 +21,7 @@ import { createCloudbedsProvider } from "@/services/booking/cloudbeds";
 import { getContentRepository } from "@/services/content/repository";
 import { resolveEditorialSource } from "@/services/content/editorial-sources";
 import { whatsappLinks } from "@/lib/whatsapp";
+import type { LocationSpacePage } from "@/domain/content";
 
 const repository = await getContentRepository();
 const page = await repository.getLocationPage(Astro.params.city ?? "");
@@ -28,12 +29,15 @@ if (!page) return new Response("Not found", { status: 404 });
 const roomSource = page.rooms.source ?? { mode: "automatic", key: "location.rooms" } as const;
 
 // Reviews and "Happening now" come from the home page content for now.
-const [settings, rooms, home, spaces] = await Promise.all([
+const [settings, rooms, home, spaceSummaries] = await Promise.all([
   repository.getSiteSettings(),
   resolveEditorialSource(repository, roomSource, { location: page.slug }, "location.rooms"),
   repository.getHomePage(),
   repository.getLocationSpaces(page.slug),
 ]);
+// Spaces open in a modal on this page, so it needs each Space's full detail (gallery, amenities, hours).
+const spaces = (await Promise.all(spaceSummaries.map((space) => repository.getLocationSpace(page.slug, space.routeSlug))))
+  .filter((space): space is LocationSpacePage => Boolean(space));
 const booking = createCloudbedsProvider(import.meta.env.CLOUDBEDS_ALLOWED_ORIGIN);
 const { happeningNow } = home;
 const eventsCity = happeningNow.cities.find((city) => city.toLowerCase() === page.slug) ?? "all";
