@@ -242,7 +242,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHSectionItems: [22, "itemKey"],
     CHSocialLinks: [6, "label"],
     CHNavigationItems: [15, "label"],
-    CHSpaces: [23, "title"],
+    CHSpaces: [24, "title"],
     CHRooms: [18, "name"],
     CHEvents: [19, "title"],
     CHNewsArticles: [15, "title"],
@@ -297,7 +297,16 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   if (pages.some((item) => item.pageKey === "june")) {
     issues.push({ collectionId: "CHPages", itemKey: "june", issue: "legacy-month-page-present" });
   }
-  const discoverableSpaces = (byId.get("CHSpaces")?.items ?? []).filter((item) => item.discoverable === true);
+  const spaceItems = byId.get("CHSpaces")?.items ?? [];
+  const approvedAccessScopes = new Set(["coworking", "coliving"]);
+  const publishedSpaces = spaceItems.filter((item) => item.published === true);
+  if (publishedSpaces.some((item) => !Array.isArray(item.accessScopes) || item.accessScopes.length === 0)) {
+    issues.push({ collectionId: "CHSpaces", issue: "published-space-missing-access-scopes" });
+  }
+  if (spaceItems.some((item) => Array.isArray(item.accessScopes) && item.accessScopes.some((scope) => !approvedAccessScopes.has(scope)))) {
+    issues.push({ collectionId: "CHSpaces", issue: "invalid-access-scope" });
+  }
+  const discoverableSpaces = spaceItems.filter((item) => item.discoverable === true);
   const spaceRoutes = discoverableSpaces.map((item) => `${item.location ?? ""}:${item.routeSlug ?? ""}`);
   if (discoverableSpaces.some((item) => !item.location || !item.routeSlug)) {
     issues.push({ collectionId: "CHSpaces", issue: "discoverable-space-missing-location-or-route-slug" });
@@ -520,7 +529,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
         auditedAt: new Date().toISOString(),
         expectedCollectionCount: expectedIds.size,
         actualCustomCollectionCount: customCollections.length,
-        expectedManualFieldCount: 290,
+        expectedManualFieldCount: 291,
         actualManualFieldCount: manualFieldCount,
         userIndexCount,
         itemCount,
@@ -533,7 +542,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
           missingCollections.length === 0 &&
           unexpectedCollections.length === 0 &&
           issues.length === 0 &&
-          manualFieldCount === 290,
+          manualFieldCount === 291,
       },
       null,
       2,

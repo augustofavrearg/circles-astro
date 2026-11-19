@@ -52,7 +52,7 @@ const coworking: NavigationItem = {
   menuLabel: "Coworking at",
   children: [
     { status: "link", label: "Barcelona, Spain", href: routes.coworking("barcelona"), image: "/images/locations/barcelona/house-exterior.png" },
-    { status: "comingSoon", label: "Andorra, Andorra", badge: "Coming soon", image: "/images/locations/andorra/landscape.png" },
+    { status: "link", label: "Andorra, Andorra", href: routes.coworking("andorra"), image: "/images/locations/andorra/landscape.png" },
   ],
 };
 

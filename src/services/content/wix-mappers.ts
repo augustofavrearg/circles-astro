@@ -51,6 +51,10 @@ export function asTextList(value: unknown): string[] {
   return Array.isArray(value) ? value.map(asText).filter(Boolean) : [];
 }
 
+export function hasAccessScope(space: WixRecord, scope: string): boolean {
+  return asTextList(space.accessScopes).includes(scope);
+}
+
 function richText(value: unknown): string {
   if (!value || typeof value !== "object") return "";
   return asText(((value as WixRecord).textData as WixRecord | undefined)?.text);
@@ -130,6 +134,11 @@ export function wixUrl(value: unknown): string {
 export function wixGallery(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map(wixUrl).filter(Boolean);
+}
+
+/** Normalizes Wix media values and removes duplicates while preserving editorial order. */
+export function uniqueWixUrls(...values: unknown[]): string[] {
+  return [...new Set(values.flatMap((value) => Array.isArray(value) ? value.map(wixUrl) : [wixUrl(value)]).filter(Boolean))];
 }
 
 export function resolveCmsHref(routeKey: unknown, routeParam?: unknown, anchor?: unknown, externalUrl?: unknown): string {

@@ -678,15 +678,11 @@ const coworkingIncludes = ["Coworking", "Social club", "Gym and Shower", "Meetin
 // Shared by the Barcelona coworking page and Life @ Circles.
 const barcelonaCoworkingSpaces: CoworkingPage["spaces"] = {
   eyebrow: "Coworking spaces",
-  // Figma only exposes the Hot desks copy. The remaining descriptions are provisional and the photos are pending.
+  // Descriptions and photos remain provisional until the updated spaces receive editorial assets.
   items: [
-    {
-      title: "Hot desks",
-      text: "Our hot desks are situated in a vibrant co-working space, just a short stroll from public transport. They offer a flexible and convenient option for those looking to work in a dynamic environment.",
-      images: [],
-    },
-    { title: "Cabins", text: "Private cabins for focused calls and individual work within the shared coworking space.", images: [] },
-    { title: "Gyms", text: "A gym and shower area available alongside the coworking facilities.", images: [] },
+    { title: "Social club", text: "A relaxed social space for informal meetings, community moments and conversations beyond the desk.", images: [] },
+    { title: "Living room", text: "A comfortable shared living room for reading, recharging and spending time with other members.", images: [] },
+    { title: "Gym", text: "A gym and shower area available alongside the coworking facilities.", images: [] },
     { title: "Booths", text: "Enclosed booths for calls, online meetings and focused conversations.", images: [] },
   ],
   amenities: [
@@ -706,7 +702,7 @@ export const coworkingPagesFixture: CoworkingPage[] = [
     city: "barcelona",
     seo: {
       title: "Coworking in Barcelona · Circles House",
-      description: "Hot desks, cabins, gyms and booths surrounded by nature, with day, 10-day and monthly passes.",
+      description: "Social club, living room, gym and booths surrounded by nature, with day, 10-day and monthly passes.",
     },
     hero: {
       eyebrow: "Coworking @ Circles Barcelona",
@@ -730,6 +726,48 @@ export const coworkingPagesFixture: CoworkingPage[] = [
     band: {
       title: "Stay longer and Save more",
       secondaryCta: { label: "Book a Stay", href: "/rooms" },
+      primaryCta: { label: "Join on WhatsApp", href: whatsappLinks.community },
+    },
+    faq: sharedFaq,
+  },
+  {
+    city: "andorra",
+    seo: {
+      title: "Coworking in Andorra · Circles House",
+      description: "Discover coworking at Circles House Andorra, with day, 10-day and monthly passes.",
+    },
+    hero: {
+      eyebrow: "Coworking @ Circles Andorra",
+      title: "Work Surrounded by the Pyrenees",
+      subtitle: "Discover an inspiring coworking space in Andorra for entrepreneurs and innovators.",
+      image: "/images/locations/andorra/landscape.png",
+      cta: { label: "Book a tour", href: whatsappLinks.coworkingTour },
+    },
+    spaces: {
+      eyebrow: "Coworking spaces",
+      items: [
+        {
+          title: "Coworking",
+          text: "A flexible shared workspace in Andorra designed for focused work, collaboration and community.",
+          images: [],
+        },
+      ],
+      amenities: barcelonaCoworkingSpaces.amenities,
+    },
+    pricing: {
+      eyebrow: "Why join",
+      title: "Coworking Pricing Options",
+      includesLabel: "Includes access to:",
+      plans: [
+        { title: "Day pass", subtitle: "Use it in a period of 30 days", includes: coworkingIncludes, price: "15€ +VAT", cta: { label: "Contact us", href: whatsappLinks.coworkingPass } },
+        { title: "10 days pass", subtitle: "Use it in a period of 30 days", includes: coworkingIncludes, price: "120€ +VAT", cta: { label: "Contact us", href: whatsappLinks.coworkingPass } },
+        { title: "Monthly pass", subtitle: "30 days access", includes: coworkingIncludes, price: "150€ +VAT", highlighted: true, cta: { label: "Contact us", href: whatsappLinks.coworkingPass } },
+        { title: "Monthly pass", subtitle: "+ FIXED DESK", includes: coworkingIncludes, price: "180€ +VAT", cta: { label: "Contact us", href: whatsappLinks.coworkingPass } },
+      ],
+    },
+    band: {
+      title: "Stay longer and Save more",
+      secondaryCta: { label: "Explore Andorra", href: "/locations/andorra" },
       primaryCta: { label: "Join on WhatsApp", href: whatsappLinks.community },
     },
     faq: sharedFaq,
@@ -843,6 +881,26 @@ export const locationPagesFixture: LocationPage[] = [
 ];
 
 export const locationSpacesFixture: LocationSpacePage[] = [
+  {
+    slug: "barcelona-kitchen",
+    routeSlug: "kitchen",
+    location: { slug: "barcelona", name: "Circles House Barcelona" },
+    category: "Community space",
+    title: "Kitchen",
+    description: "A shared kitchen for preparing meals, taking a break and connecting with the community throughout the day.",
+    access: "Members only",
+    status: "active",
+    href: "/locations/barcelona/spaces/kitchen",
+    seo: { title: "Kitchen · Circles House Barcelona", description: "Explore the shared kitchen at Circles House Barcelona." },
+    image: "https://static.wixstatic.com/media/db3e41_04874786b566487a8e5f8e8afd4c3104~mv2.jpg",
+    gallery: [
+      "https://static.wixstatic.com/media/db3e41_04874786b566487a8e5f8e8afd4c3104~mv2.jpg",
+      "https://static.wixstatic.com/media/db3e41_cff4e7a454c540c3a5ea26d99d98f717~mv2.jpg",
+      "https://static.wixstatic.com/media/db3e41_fcc014e3eccc4e92a2a78f877afd7af3~mv2.jpg",
+      "https://static.wixstatic.com/media/db3e41_3136394c69d14d94b56a3287b4a6ac52~mv2.jpg",
+    ],
+    amenities: ["Community kitchen", "High-speed Wi-Fi"],
+  },
   {
     slug: "barcelona-rooftop",
     routeSlug: "rooftop",

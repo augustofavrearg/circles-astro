@@ -19,6 +19,6 @@ const { eyebrow, title, subtitle, image, cta } = Astro.props;
   </header>
 
   <div class="relative h-[520px] overflow-hidden lg:h-[765px]">
-    <Media src={image} alt="Coworking at Circles House Barcelona" eager placeholderTone="yellow" />
+    <Media src={image} alt={`${eyebrow}: ${title}`} eager placeholderTone="yellow" />
   </div>
 </section>

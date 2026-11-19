@@ -27,6 +27,7 @@ import {
   asBoolean,
   asDateOnly,
   asText,
+  hasAccessScope,
   hasPersonType,
   isCurrentOrUpcomingEvent,
   mapCmsLink,
@@ -46,6 +47,7 @@ import {
   mapTeamMember,
   referenceId,
   resolveCmsHref,
+  uniqueWixUrls,
   validateEventProgramReference,
   wixGallery,
   wixUrl,
@@ -1129,7 +1131,7 @@ export const wixCmsRepository: ContentRepository = {
     const spaces = (await queryPublished(COLLECTIONS.spaces)).filter(
       (space) =>
         referenceId(space.location) === asText(location._id) &&
-        asText(space.spaceType).toLowerCase() === "coworking" &&
+        hasAccessScope(space, "coworking") &&
         asText(space.status).toLowerCase() !== "hidden",
     );
     const amenities = (await Promise.all(spaces.map((space) => queryReferences(COLLECTIONS.spaces, space, "amenities")))).flat();
@@ -1141,7 +1143,7 @@ export const wixCmsRepository: ContentRepository = {
         items: spaces.map((space) => ({
           title: asText(space.title),
           text: asText(space.description),
-          images: [wixUrl(space.image), ...wixGallery(space.gallery)].filter(Boolean),
+          images: uniqueWixUrls(space.image, space.gallery),
         })),
         amenities: [...new Map(amenities.map((amenity) => [asText(amenity.amenityKey), amenity])).values()].map((amenity) => ({
           icon: mapCoworkingAmenityIcon(amenity.iconKey),
@@ -1217,7 +1219,7 @@ export const wixCmsRepository: ContentRepository = {
     }
 
     const heroImage = composed?.hero?.image || summary.image;
-    const gallery = [heroImage, ...wixGallery(space.gallery)].filter((image): image is string => Boolean(image));
+    const gallery = uniqueWixUrls(heroImage, space.gallery);
     const externalUrl = wixUrl(space.externalUrl);
     const ctaLabel = asText(space.ctaLabel);
     const story = composed?.story?.title && composed.story.body

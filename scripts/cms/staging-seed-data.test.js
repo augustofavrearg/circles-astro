@@ -42,11 +42,11 @@ function collectReferences(value, references = []) {
 }
 
 describe("Wix staging seed manifest", () => {
-  it("covers every canonical collection with 249 uniquely keyed records", () => {
+  it("covers every canonical collection with 261 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
     );
-    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(249);
+    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(261);
 
     for (const { collectionId, keyField, items } of seedCollections) {
       const keys = items.map(({ key }) => key);
@@ -188,9 +188,48 @@ describe("Wix staging seed manifest", () => {
       ]),
     );
     expect(items?.items.filter(({ key }) => key.startsWith("coworking-barcelona.pricing."))).toHaveLength(4);
-    expect(spaces?.items.filter(({ data }) => data.location?.$seedReference?.key === "barcelona" && data.spaceType === "coworking")).toHaveLength(4);
+    expect(spaces?.items.filter(({ data }) => data.location?.$seedReference?.key === "barcelona" && data.accessScopes?.includes("coworking"))).toHaveLength(4);
+    expect(spaces?.items.filter(({ data }) => data.location?.$seedReference?.key === "barcelona").map(({ key }) => key)).not.toEqual(
+      expect.arrayContaining([
+        "barcelona-cabins",
+        "barcelona-hot-desks",
+        "barcelona-gyms",
+        "barcelona-coworking",
+      ]),
+    );
+    expect(spaces?.items.find(({ key }) => key === "barcelona-kitchen")?.data).toMatchObject({
+      routeSlug: "kitchen",
+      discoverable: true,
+      accessScopes: ["coliving"],
+      published: true,
+      status: "active",
+    });
     expect(sections?.items.find(({ key }) => key === "coworking-barcelona.hero")?.data.primaryExternalUrl).toContain("wa.me/34623328787");
     expect(items?.items.filter(({ key }) => key.startsWith("coworking-barcelona.pricing.")).every(({ data }) => data.externalUrl?.includes("wa.me/34623328787"))).toBe(true);
+  });
+
+  it("composes the approved provisional Andorra coworking page", () => {
+    const pages = seedCollections.find(({ collectionId }) => collectionId === "CHPages");
+    const sections = seedCollections.find(({ collectionId }) => collectionId === "CHPageSections");
+    const items = seedCollections.find(({ collectionId }) => collectionId === "CHSectionItems");
+    const spaces = seedCollections.find(({ collectionId }) => collectionId === "CHSpaces");
+    const faqs = seedCollections.find(({ collectionId }) => collectionId === "CHFaqs");
+
+    expect(pages?.items.find(({ key }) => key === "coworking-andorra")?.data).toMatchObject({
+      routeKey: "coworking",
+      routeParam: "andorra",
+      published: true,
+    });
+    expect(sections?.items.map(({ key }) => key)).toEqual(expect.arrayContaining([
+      "coworking-andorra.hero",
+      "coworking-andorra.spaces",
+      "coworking-andorra.pricing",
+      "coworking-andorra.band",
+      "coworking-andorra.faq",
+    ]));
+    expect(items?.items.filter(({ key }) => key.startsWith("coworking-andorra.pricing."))).toHaveLength(4);
+    expect(spaces?.items.filter(({ data }) => data.location?.$seedReference?.key === "andorra" && data.accessScopes?.includes("coworking"))).toHaveLength(1);
+    expect(faqs?.items.filter(({ multiReferences }) => multiReferences?.pages?.includes("coworking-andorra"))).toHaveLength(2);
   });
 
   it("keeps the general chat and community invitation as separate WhatsApp destinations", () => {
@@ -382,6 +421,7 @@ describe("Wix staging seed manifest", () => {
     const spaces = seedCollections.find(({ collectionId }) => collectionId === "CHSpaces");
     const discoverable = spaces?.items.filter(({ data }) => data.discoverable);
     expect(discoverable?.map(({ data }) => `${data.location.$seedReference.key}:${data.routeSlug}`)).toEqual([
+      "barcelona:kitchen",
       "andorra:spa",
       "andorra:restaurant",
       "barcelona:rooftop",

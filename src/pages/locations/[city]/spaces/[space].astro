@@ -4,6 +4,7 @@ import Button from "@/components/ui/Button.astro";
 import Faq from "@/components/sections/shared/Faq.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import Media from "@/components/ui/Media.astro";
+import { LocationSpaceGallery } from "@/islands/LocationSpaceGallery";
 import { routes } from "@/config/navigation";
 import { getContentRepository } from "@/services/content/repository";
 
@@ -17,7 +18,7 @@ const [page, settings, locationPage] = await Promise.all([
 ]);
 if (!page) return new Response("Not found", { status: 404 });
 const heroImage = page.gallery[0] || page.image;
-const gallery = page.gallery.filter((image) => image !== heroImage);
+const gallery = page.gallery.length > 0 ? page.gallery : heroImage ? [heroImage] : [];
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
@@ -42,7 +43,7 @@ const gallery = page.gallery.filter((image) => image !== heroImage);
       </div>
     </div>
     <div class="relative min-h-[55svh] min-w-0 lg:min-h-full">
-      <Media src={heroImage} alt={page.title} eager placeholderTone="blue" />
+      <LocationSpaceGallery client:load images={gallery} title={page.title} />
     </div>
   </section>
 
@@ -73,12 +74,6 @@ const gallery = page.gallery.filter((image) => image !== heroImage);
         <p class="mt-8 max-w-[620px] whitespace-pre-line text-[0.9375rem] leading-[1.5]">{page.story.text}</p>
       </div>
       <div class="relative min-h-[480px]"><Media src={page.story.image} alt="" placeholderTone="yellow" /></div>
-    </section>
-  )}
-
-  {gallery.length > 0 && (
-    <section class="grid gap-2 px-4 py-20 lg:grid-cols-2 lg:px-6 lg:py-28">
-      {gallery.map((image, index) => <div class="relative aspect-[4/3]"><Media src={image} alt="" placeholderTone={index % 2 === 0 ? "blue" : "yellow"} /></div>)}
     </section>
   )}
 

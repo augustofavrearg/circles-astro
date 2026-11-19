@@ -40,14 +40,25 @@ describe("event discovery repository contract", () => {
 
   it("exposes only discoverable spaces within their location", async () => {
     await expect(fixtureRepository.getLocationSpaces("barcelona")).resolves.toMatchObject([
+      { routeSlug: "kitchen", location: { slug: "barcelona" } },
       { routeSlug: "rooftop", location: { slug: "barcelona" } },
     ]);
+    await expect(fixtureRepository.getLocationSpace("barcelona", "kitchen")).resolves.toMatchObject({
+      slug: "barcelona-kitchen",
+      gallery: expect.arrayContaining([expect.stringContaining("db3e41_04874786")]),
+    });
     await expect(fixtureRepository.getLocationSpaces("andorra")).resolves.toHaveLength(2);
     await expect(fixtureRepository.getLocationSpace("andorra", "restaurant")).resolves.toMatchObject({
       slug: "andorra-restaurant",
       status: "comingSoon",
     });
     await expect(fixtureRepository.getLocationSpace("barcelona", "booths")).resolves.toBeUndefined();
+  });
+
+  it("keeps coliving-only spaces out of the coworking catalog", async () => {
+    const page = await fixtureRepository.getCoworkingPage("barcelona");
+    expect(page?.spaces.items.map(({ title }) => title)).not.toContain("Kitchen");
+    expect(page?.spaces.items.map(({ title }) => title)).toEqual(expect.arrayContaining(["Social club", "Gym", "Booths"]));
   });
 
   it("resolves only rooms opted into location-scoped detail routing", async () => {

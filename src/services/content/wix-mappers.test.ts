@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   asDateOnly,
+  hasAccessScope,
   mapCoworkingAmenityIcon,
   mapDeal,
   mapEvent,
@@ -16,6 +17,7 @@ import {
   isCurrentOrUpcomingEvent,
   resolveCmsHref,
   richContentBlocks,
+  uniqueWixUrls,
   validateEventProgramReference,
   wixUrl,
   type LocationLookup,
@@ -26,6 +28,12 @@ const locations: LocationLookup = new Map([
 ]);
 
 describe("Wix CMS canonical mappers", () => {
+  it("matches spaces only against explicit access scopes", () => {
+    expect(hasAccessScope({ accessScopes: ["coworking", "coliving"] }, "coworking")).toBe(true);
+    expect(hasAccessScope({ accessScopes: ["coliving"] }, "coworking")).toBe(false);
+    expect(hasAccessScope({ spaceType: "coworking" }, "coworking")).toBe(false);
+  });
+
   it("maps global newsletter content from CHSiteSettings", () => {
     expect(mapSiteSettings({
       newsletterTitle: "Stay in the circle",
@@ -97,6 +105,16 @@ describe("Wix CMS canonical mappers", () => {
     expect(wixUrl("wix:image://v1/abc123/photo.jpg#originWidth=1200")).toBe("https://static.wixstatic.com/media/abc123");
     expect(wixUrl("wix:video://v1/video123/clip.mp4#posterUri=poster.jpg")).toBe("https://video.wixstatic.com/video/video123/file");
     expect(wixUrl({ image: { url: "https://static.wixstatic.com/media/example" } })).toBe("https://static.wixstatic.com/media/example");
+  });
+
+  it("deduplicates Wix media while preserving its editorial order", () => {
+    const primary = "wix:image://v1/primary/photo.jpg#originWidth=1200";
+    const secondary = "wix:image://v1/secondary/photo.jpg#originWidth=1200";
+
+    expect(uniqueWixUrls(primary, [{ src: primary }, { src: secondary }])).toEqual([
+      "https://static.wixstatic.com/media/primary",
+      "https://static.wixstatic.com/media/secondary",
+    ]);
   });
 
   it("maps CHRooms through its CHLocations reference", () => {
