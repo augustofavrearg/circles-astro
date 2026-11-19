@@ -28,11 +28,12 @@ if (!page) return new Response("Not found", { status: 404 });
 const roomSource = page.rooms.source ?? { mode: "automatic", key: "location.rooms" } as const;
 
 // Reviews and "Happening now" come from the home page content for now.
-const [settings, rooms, home, spaces] = await Promise.all([
+const [settings, rooms, home, spaces, searchLocations] = await Promise.all([
   repository.getSiteSettings(),
   resolveEditorialSource(repository, roomSource, { location: page.slug }, "location.rooms"),
   repository.getHomePage(),
   repository.getLocationSpaces(page.slug),
+  repository.getSearchLocations(),
 ]);
 const booking = createCloudbedsProvider(import.meta.env.CLOUDBEDS_ALLOWED_ORIGIN);
 const { happeningNow } = home;
@@ -76,14 +77,20 @@ const tabs = [
 
   {spaces.length > 0 && <LocationSpaces {spaces} locationName={page.hero.title} />}
 
-  <section id="rooms" class="scroll-mt-32 px-4 pt-28 lg:px-6">
-    <header class="text-center">
+  <section id="rooms" class="scroll-mt-32 px-4 pt-14 lg:px-6 lg:pt-14">
+    <header>
       <Eyebrow>{page.rooms.eyebrow}</Eyebrow>
-      <h2 class="mt-3 font-display text-[2.375rem] leading-[1.3] uppercase lg:text-[2.25rem] lg:leading-[1.2]">{page.rooms.title}</h2>
-      <p class="mx-auto mt-3 max-w-[600px] text-[0.9375rem] leading-[1.45] lg:max-w-[820px] lg:text-[0.8125rem]">{page.rooms.text}</p>
-      <BookingSearch client:visible fixedLocation={page.slug} className="mx-auto mt-8 max-w-[860px] text-left lg:mt-12" />
+      <h2 class="mt-3 max-w-[1180px] text-balance font-display text-h1 leading-[1.02]">{page.rooms.title}</h2>
+      <p class="mt-6 max-w-[760px] text-[0.9375rem] leading-[1.45] lg:text-[0.875rem]">{page.rooms.text}</p>
+      <BookingSearch
+        client:load
+        locations={searchLocations}
+        initialLocation={page.slug}
+        wide
+        className="mt-10 text-left lg:mt-12"
+      />
     </header>
-    <div class="mt-16 grid gap-4 lg:mt-24 lg:grid-cols-2 lg:gap-3">
+    <div class="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-2 lg:gap-3">
       {rooms.map((room, index) => <RoomCard room={room} bookingHref={booking.getRedirect(room).toString()} supportHref={whatsappLinks.flexibleStay} placeholderTone={index % 2 === 0 ? "yellow" : "blue"} />)}
     </div>
   </section>
