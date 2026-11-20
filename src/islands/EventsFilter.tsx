@@ -1,13 +1,26 @@
-import { useMemo, useState } from "react";
-import type { CircleEvent } from "@/domain/content";
+import { useMemo, useState, type MouseEvent } from "react";
+import type { CircleEvent, EventSummary } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
+import { isPlainClick } from "@/lib/plain-click";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { EventDialog } from "./EventDialog";
 
-/** `initialCity`: the city selected on load (the location pages start on their own city). */
+/**
+ * "Happening now" carousel. `initialCity`: the city selected on load (the location pages start on
+ * their own city). A card's CTA stays a real link to the event page (no-JS, modifier-click,
+ * crawlers); a plain click opens the event modal when the card carries its CMS event.
+ */
 export function EventsFilter({ events, cities, initialCity = "all" }: { events: CircleEvent[]; cities: string[]; initialCity?: string }) {
   const [city, setCity] = useState(initialCity);
+  const [selected, setSelected] = useState<EventSummary | null>(null);
   const visible = useMemo(() => (city === "all" ? events : events.filter((event) => event.city === city)), [city, events]);
+
+  function open(clickEvent: MouseEvent<HTMLAnchorElement>, event: CircleEvent) {
+    if (!event.detail || !isPlainClick(clickEvent)) return;
+    clickEvent.preventDefault();
+    setSelected(event.detail);
+  }
 
   return (
     <div>
@@ -64,7 +77,11 @@ export function EventsFilter({ events, cities, initialCity = "all" }: { events: 
                 <p className="overflow-hidden text-body text-black/60">
                   <span className="block pt-3">{event.description}</span>
                   {event.cta && (
-                    <a href={event.cta.href} className="mt-6 inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
+                    <a
+                      href={event.cta.href}
+                      onClick={(clickEvent) => open(clickEvent, event)}
+                      aria-haspopup={event.detail ? "dialog" : undefined}
+                      className="mt-6 inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
                       {event.cta.label}
                     </a>
                   )}
@@ -74,6 +91,8 @@ export function EventsFilter({ events, cities, initialCity = "all" }: { events: 
           </article>
         ))}
       </div>
+
+      <EventDialog event={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

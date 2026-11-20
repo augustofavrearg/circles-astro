@@ -2,6 +2,7 @@ import { IconArrowNarrowRight } from "@tabler/icons-react";
 import { useState, type MouseEvent } from "react";
 import type { EventSummary } from "@/domain/content";
 import { routes } from "@/config/navigation";
+import { isPlainClick } from "@/lib/plain-click";
 import { wixImageUrl } from "@/lib/wix-image";
 import { EventDialog } from "./EventDialog";
 
@@ -15,7 +16,7 @@ export function EventList({ events }: { events: EventSummary[] }) {
   const [selected, setSelected] = useState<EventSummary | null>(null);
 
   function open(clickEvent: MouseEvent<HTMLAnchorElement>, event: EventSummary) {
-    if (clickEvent.defaultPrevented || clickEvent.button !== 0 || clickEvent.metaKey || clickEvent.ctrlKey || clickEvent.shiftKey || clickEvent.altKey) return;
+    if (!isPlainClick(clickEvent)) return;
     clickEvent.preventDefault();
     setSelected(event);
   }

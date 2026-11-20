@@ -856,6 +856,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
         image: event.image,
         city: event.city,
         cta: event.href ? { label: "Learn more", href: event.href } : undefined,
+        detail: event,
       })),
     },
     testimonials: featuredTestimonials.map((item) => ({

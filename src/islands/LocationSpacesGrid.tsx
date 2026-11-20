@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from "react";
 import type { LocationSpacePage } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
+import { isPlainClick } from "@/lib/plain-click";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { SpaceDialog } from "./SpaceDialog";
 
@@ -12,7 +13,7 @@ export function LocationSpacesGrid({ spaces }: { spaces: LocationSpacePage[] }) 
   const [selected, setSelected] = useState<LocationSpacePage | null>(null);
 
   function open(event: MouseEvent<HTMLAnchorElement>, space: LocationSpacePage) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!isPlainClick(event)) return;
     event.preventDefault();
     setSelected(space);
   }

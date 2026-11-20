@@ -89,6 +89,8 @@ export type CircleEvent = {
   image?: string;
   cta?: Link;
   city: string;
+  /** The CMS event behind this card; when present, its CTA opens the event modal. */
+  detail?: EventSummary;
 };
 
 export type Testimonial = {
