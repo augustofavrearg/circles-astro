@@ -84,6 +84,19 @@ Available routes include:
 - `/rooms` — room selection before the external Cloudbeds flow
 - `/design-system` — non-indexed visual reference
 
+### Feature flags
+
+Flags live in `src/config/features.ts` and are applied in one place,
+`src/services/content/feature-gates.ts`, which gates the content repository the
+pages read. A disabled feature keeps its code, CMS model and data untouched.
+
+| Variable | Default | Effect when not `true` |
+|---|---|---|
+| `FEATURE_EVENT_PROGRAMS` | `false` | Event programs (planned for 2027) are hidden: `/programs/*` returns 404, `/events` has no program filter and ignores `?program=`, navigation drops program links, and events show no program label. |
+
+Enable a feature in the Wix-hosted environment with
+`npx wix env set --key FEATURE_EVENT_PROGRAMS --value true`.
+
 ## Search indexing safety
 
 The Astro project is non-indexable by default, including development, preview,

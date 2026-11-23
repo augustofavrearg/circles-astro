@@ -1,4 +1,6 @@
 import type { ContentRepository } from "@/domain/content";
+import { features } from "../../config/features";
+import { withFeatureGates } from "./feature-gates";
 import {
   ambassadorsPageFixture,
   coworkingPagesFixture,
@@ -181,6 +183,10 @@ export const fixtureRepository: ContentRepository = {
 let repositoryPromise: Promise<ContentRepository> | undefined;
 
 export async function getContentRepository(): Promise<ContentRepository> {
+  return withFeatureGates(await getBaseRepository(), features);
+}
+
+async function getBaseRepository(): Promise<ContentRepository> {
   if (import.meta.env.CONTENT_SOURCE === "wix") {
     repositoryPromise ??= import("./wix-cms").then(({ wixCmsRepository }) => wixCmsRepository);
     return repositoryPromise;

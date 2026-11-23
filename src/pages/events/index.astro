@@ -4,11 +4,14 @@ import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import { EventsExplorer } from "@/islands/EventsExplorer";
 import { parseEventExplorerFilters } from "@/domain/event-explorer";
 import { getContentRepository } from "@/services/content/repository";
+import { features } from "@/config/features";
 
 const repository = await getContentRepository();
 // Every upcoming event is loaded once; the explorer filters them in the browser. The URL filters
 // only set the initial state, so shared links, reloads and no-JS visits render the same result.
-const filters = parseEventExplorerFilters(Astro.url.searchParams);
+const parsedFilters = parseEventExplorerFilters(Astro.url.searchParams);
+// Event programs are a future feature: a stale ?program= link falls back to all events.
+const filters = features.eventPrograms ? parsedFilters : { ...parsedFilters, program: undefined };
 const [settings, page, events, programs] = await Promise.all([
   repository.getSiteSettings(),
   repository.getEventsPage(),
