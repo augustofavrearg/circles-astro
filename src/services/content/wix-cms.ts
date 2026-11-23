@@ -1,6 +1,7 @@
 import { items } from "@wix/data";
 import type {
   AmbassadorsPage,
+  FaqSection,
   ContentRepository,
   CoworkingPage,
   DealsPage,
@@ -706,6 +707,11 @@ async function composePage<T>(identity: PageIdentity, optional = false): Promise
   return document as T;
 }
 
+/** Optional FAQ sections render only when the CMS links at least one question to the page. */
+function optionalFaq(faq: FaqSection | undefined): FaqSection | undefined {
+  return faq?.items?.length ? faq : undefined;
+}
+
 async function requirePage<T>(identity: PageIdentity): Promise<T> {
   const page = await composePage<T>(identity);
   if (!page) throw new Error(`Unable to compose Wix CMS page "${pageIdentityLabel(identity)}".`);
@@ -831,6 +837,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
 
   return {
     ...page,
+    faq: optionalFaq(page.faq),
     slider: locationCards.map((location) => ({
       name: asText(location.name),
       address: asText(location.address),
@@ -1073,7 +1080,10 @@ export const wixCmsRepository: ContentRepository = {
     return cached("document:site-settings", loadSiteSettings);
   },
   getHomePage: getCmsHomePage,
-  getRoomsPage: () => requirePage<RoomsPage>({ pageKey: "rooms" }),
+  getRoomsPage: async () => {
+    const page = await requirePage<RoomsPage>({ pageKey: "rooms" });
+    return { ...page, faq: optionalFaq(page.faq) };
+  },
   async getSearchLocations() {
     return (await getPublishedLocations()).map((location) => ({
       slug: asText(location.slug),
@@ -1371,6 +1381,7 @@ export const wixCmsRepository: ContentRepository = {
         locations: headingsFor("location"),
         programs: headingsFor("program"),
       },
+      faq: optionalFaq(document.faq),
     };
   },
   async getEvents(filters = {}) {
@@ -1410,7 +1421,8 @@ export const wixCmsRepository: ContentRepository = {
   },
   async getDealsPage() {
     const page = await composePage<DealsPage>({ pageKey: "deals" }, true);
-    return page ?? {
+    if (page) return { ...page, faq: optionalFaq(page.faq) };
+    return {
       seo: {
         title: "Deals · Circles House",
         description: "Current Circles House offers for coliving and coworking stays in Barcelona and Andorra.",
@@ -1473,7 +1485,11 @@ export const wixCmsRepository: ContentRepository = {
     };
   },
   async getPostsPage(page, pageSize, category) {
-    return getBlogPostsPage(page, pageSize, category);
+    const [posts, composed] = await Promise.all([
+      getBlogPostsPage(page, pageSize, category),
+      composePage<{ faq?: FaqSection }>({ pageKey: "posts" }, true),
+    ]);
+    return { ...posts, faq: optionalFaq(composed?.faq) };
   },
   async getPost(slug) {
     return getBlogPost(slug);

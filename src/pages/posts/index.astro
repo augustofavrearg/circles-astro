@@ -1,4 +1,5 @@
 ---
+import Faq from "@/components/sections/shared/Faq.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import PostsArchive from "@/components/sections/posts/PostsArchive.astro";
 import { getContentRepository } from "@/services/content/repository";
@@ -26,4 +27,6 @@ const categoryLabel = postsPage.activeCategory?.label;
   noindex={page > 1 || Boolean(category)}
 >
   <PostsArchive {postsPage} />
+  {/* The FAQ belongs to the main archive, not to paginated or category views. */}
+  {postsPage.faq && page === 1 && !category && <Faq {...postsPage.faq} centered uppercase={false} />}
 </SiteLayout>

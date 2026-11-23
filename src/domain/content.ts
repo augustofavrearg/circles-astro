@@ -136,6 +136,8 @@ export type PostsPage = {
   pageSize: number;
   total: number;
   pageCount: number;
+  /** Optional page FAQ, from the CMS "posts" page. */
+  faq?: FaqSection;
 };
 
 export type LegalPage = {
@@ -209,6 +211,8 @@ export type HomePage = {
   };
   testimonials: Testimonial[];
   news: { eyebrow: string; title: string; items: NewsItem[] };
+  /** Optional page FAQ. */
+  faq?: FaqSection;
 };
 
 /** A FAQ answer as plain blocks, so fixtures and the CMS can share one shape. */
@@ -242,6 +246,8 @@ export type RoomsPage = {
   intro: { eyebrow: string; title: string; body: string };
   band: CtaBand;
   empty: { title: string; body: string; cta: Link };
+  /** Optional page FAQ. */
+  faq?: FaqSection;
 };
 
 export type FaqSection = { eyebrow: string; title: string; items: FaqItem[] };
@@ -296,6 +302,8 @@ export type DealsPage = {
     emptyText: string;
     source?: import("./editorial").SectionSourceConfig;
   };
+  /** Optional page FAQ. */
+  faq?: FaqSection;
 };
 
 /** An event on the /events listing (Figma "Events" rows). `city` is the city slug. */
@@ -351,6 +359,8 @@ export type EventsPage = {
     locations: Record<string, EventListingHeading>;
     programs: Record<string, EventListingHeading>;
   };
+  /** Optional page FAQ. */
+  faq?: FaqSection;
 };
 
 /** A reusable event series exposed independently from calendar month pages. */

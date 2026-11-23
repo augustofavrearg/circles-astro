@@ -1,4 +1,5 @@
 ---
+import Faq from "@/components/sections/shared/Faq.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Hero from "@/components/sections/home/Hero.astro";
 import Memberships from "@/components/sections/home/Memberships.astro";
@@ -41,5 +42,6 @@ const [settings, home] = await Promise.all([repository.getSiteSettings(), reposi
   <Introduction {...home.introduction} />
   <Testimonials testimonials={home.testimonials} />
   <NewsGrid {...home.news} />
+  {home.faq && <Faq {...home.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} />
 </SiteLayout>

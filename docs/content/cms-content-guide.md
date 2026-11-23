@@ -505,6 +505,17 @@ Important fields:
 - `locations`: multi-reference to `CHLocations`.
 - `published`, `sortOrder`: visibility and order.
 
+Every main page has its own FAQ section. A page shows the published `CHFaqs`
+linked to it through `pages` (one question can serve several pages), ordered
+by `sortOrder`. Its heading comes from the page's `faq` section in
+`CHPageSections`, defaulting to "FAQ" / "What you need to know".
+
+- Required (the page fails without at least one question): What is Circles,
+  Life @ Circles, Memberships, Team, each Location and each Coworking page.
+- Optional (the section is hidden until a question is linked): Home, Events,
+  Deals, Rooms, Posts (first archive page only), For Investors, Partnerships,
+  Ambassadors, Spaces and Stay campaigns.
+
 ### CHLegalPages — Legal Pages
 
 `CHLegalPages` stores governed legal documents such as privacy, cookies, notice, and terms content.

@@ -1,4 +1,5 @@
 ---
+import Faq from "@/components/sections/shared/Faq.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import RoomsIntro from "@/components/sections/rooms/RoomsIntro.astro";
 import RoomsGrid from "@/components/sections/rooms/RoomsGrid.astro";
@@ -44,5 +45,6 @@ const roomListings = rooms.map((room) => ({ room, bookingHref: booking.getRedire
     empty={page.empty}
   />
   <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-0" />
+  {page.faq && <Faq {...page.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
 </SiteLayout>

@@ -76,6 +76,48 @@ const page = (pageKey, pageType, routeKey, options = {}) => ({
   published: true,
 });
 
+// Page FAQ drafts written from content already published on the site. They need business review
+// before production: `editorialStatus: "draft-for-review"` marks them in this manifest.
+const draftFaq = (faqKey, sortOrder, pages, question, ...answer) => ({
+  key: faqKey,
+  editorialStatus: "draft-for-review",
+  data: { faqKey, question, answer: richContent(...answer), published: true, sortOrder },
+  multiReferences: { pages },
+});
+
+export const pageFaqDrafts = [
+  draftFaq("home.what-is-circles", 10, ["home"], "What is Circles House?",
+    "Circles House is a coliving and coworking community for entrepreneurs, digital nomads and innovators: thoughtfully designed homes where you can live, work and build meaningful relationships."),
+  draftFaq("home.locations", 11, ["home"], "Where are the Circles Houses?",
+    "Our house is in Barcelona, in the hills above the city at Camí de Vallvidrera al Tibidabo 5. Circles House Andorra is coming soon."),
+  draftFaq("home.join-community", 12, ["home"], "How do I join the community?",
+    "Join Circles | Entrepreneur Hub, our WhatsApp community. There is no account, login or application form."),
+  draftFaq("stays.how-to-book", 13, ["home", "rooms"], "How do I book a stay?",
+    "Choose a room and select Choose dates. Availability, booking and payment are handled securely by our booking partner, Cloudbeds."),
+  draftFaq("stays.member-discounts", 14, ["home", "rooms"], "Are there discounts for longer stays?",
+    "Yes. Members save 15% on trips of 7+ nights, 30% on 30+ night trips and 35% on 60+ night trips."),
+  draftFaq("rooms.flexible-dates", 20, ["rooms"], "Can I ask about flexible dates?",
+    "Yes. Select Contact on any room to message our team on WhatsApp and ask about a flexible stay."),
+  draftFaq("rooms.amenities", 21, ["rooms"], "What is included with each room?",
+    "Every room lists its own amenities and the shared house amenities. Open a room to see its photos, details and, where available, the floor plan."),
+  draftFaq("events.attend", 30, ["events"], "How do I join an event?",
+    "Open any event to see its date, time and location. If you have questions about attending, message our team on WhatsApp."),
+  draftFaq("events.locations", 31, ["events"], "Where do events take place?",
+    "Events take place at our houses. Use the location filter to see what is happening in each city."),
+  draftFaq("events.stay-updated", 32, ["events"], "How can I hear about upcoming events?",
+    "Check this page regularly or join Circles | Entrepreneur Hub, our WhatsApp community, where we share what is happening."),
+  draftFaq("deals.redeem", 40, ["deals"], "How do I use a deal?",
+    "Select Book Now on the deal to message our team on WhatsApp. We will help you apply it to your stay."),
+  draftFaq("deals.combine", 41, ["deals"], "Can I combine deals?",
+    "No. Deals cannot be combined with other promotions unless a deal says otherwise. Check each deal's conditions."),
+  draftFaq("deals.referral", 42, ["deals"], "How does the referral offer work?",
+    "When you refer a friend to Circles House, you both receive a 10% discount on your monthly stay. It applies only to the first month and cannot be combined with other promotions."),
+  draftFaq("posts.topics", 50, ["posts"], "What do you write about?",
+    "Stories about community, coliving, coworking and the people building what comes next at Circles House."),
+  draftFaq("posts.categories", 51, ["posts"], "Can I browse posts by topic?",
+    "Yes. Use the category filters to see the posts on a specific topic."),
+];
+
 const pageSectionOverrides = {
   "home.hero": {
     body:
@@ -671,6 +713,13 @@ export const seedCollections = [
         data: page("deals", "static", "deals", {
           title: "Deals · Circles House",
           description: "Current Circles House offers for coliving and coworking stays in Barcelona and Andorra.",
+        }),
+      },
+      {
+        key: "posts",
+        data: page("posts", "static", "posts", {
+          title: "Posts · Circles House",
+          description: "Stories about community, coliving, coworking and the people building what comes next at Circles House.",
         }),
       },
       {
@@ -2242,6 +2291,7 @@ export const seedCollections = [
           pages: ["memberships"],
         },
       },
+      ...pageFaqDrafts,
     ],
   },
   {

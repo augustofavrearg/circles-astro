@@ -1,4 +1,5 @@
 ---
+import Faq from "@/components/sections/shared/Faq.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import { EventsExplorer } from "@/islands/EventsExplorer";
@@ -28,5 +29,6 @@ const [settings, page, events, programs] = await Promise.all([
     programs={programs.map(({ slug, name }) => ({ slug, name }))}
     initialFilters={filters}
   />
+  {page.faq && <Faq {...page.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-20 lg:mt-24" />
 </SiteLayout>

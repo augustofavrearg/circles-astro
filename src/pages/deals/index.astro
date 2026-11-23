@@ -1,4 +1,5 @@
 ---
+import Faq from "@/components/sections/shared/Faq.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import DealRow from "@/components/sections/deals/DealRow.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
@@ -26,5 +27,6 @@ const deals = await resolveEditorialSource(repository, dealSource, {}, "deals.ac
   ) : (
     <p class="px-4 py-24 text-center text-body lg:px-6">{page.deals.emptyText}</p>
   )}
+  {page.faq && <Faq {...page.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
 </SiteLayout>

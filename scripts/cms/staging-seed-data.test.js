@@ -77,11 +77,11 @@ describe("Wix staging seed manifest", () => {
     });
   });
 
-  it("covers every canonical collection with 261 uniquely keyed records", () => {
+  it("covers every canonical collection with 277 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
     );
-    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(261);
+    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(277);
 
     for (const { collectionId, keyField, items } of seedCollections) {
       const keys = items.map(({ key }) => key);
