@@ -2,55 +2,89 @@
 import { IconClockHour4, IconUserCircle, IconWorld } from "@tabler/icons-react";
 import type { MembershipsPage } from "@/domain/content";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
-import { mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 
 type Props = MembershipsPage["hub"];
 const { eyebrow, title, subtitle, topics, text, images, stats } = Astro.props;
 const icons = { globe: IconWorld, age: IconUserCircle, stay: IconClockHour4 };
-const [large, wide, small] = images;
-
-const slot = "object-cover";
+// The second CMS gallery item is the wide community photo; fall back to the first item.
+const backgroundImage = images[1] ?? images[0];
 ---
 
-<!--
-  Figma "Circles Member Hub" (grey band). Mobile: everything stacked. Desktop: a free composition —
-  text top left, wide photo top right, topics in the middle, large photo bottom left, small photo and stats on the right.
--->
-<section class="mt-20 bg-[#ebe9e3] px-4 pt-10 pb-6 lg:mt-28 lg:px-6 lg:pt-30 lg:pb-30">
-  <header class="text-center">
-    <Eyebrow>{eyebrow}</Eyebrow>
-    <h2 class="mt-3 font-display text-[2rem] leading-[1.2] lg:text-h1 lg:leading-(--text-h1--line-height)">{title}</h2>
-    <p class="mx-auto mt-2 max-w-[360px] text-[0.9375rem] leading-[1.4] lg:max-w-none lg:text-[0.875rem]">{subtitle}</p>
-  </header>
+<!-- The wide CMS gallery image becomes a full-bleed backdrop for one centered editorial composition. -->
+<section class="relative isolate mt-20 min-h-[760px] overflow-hidden bg-black text-white lg:mt-28 lg:min-h-[900px]">
+  {backgroundImage && (
+    <img
+      src={backgroundImage}
+      alt=""
+      loading="lazy"
+      class="absolute inset-0 -z-20 size-full object-cover object-center"
+    />
+  )}
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.55)_68%,rgba(0,0,0,0.72)_100%),linear-gradient(180deg,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.4)_42%,rgba(0,0,0,0.82)_100%)]"></div>
 
-  <div class="mt-12 grid lg:mt-32 lg:grid-cols-[318px_minmax(0,1fr)_318px] lg:grid-rows-[auto_auto_auto] lg:gap-x-6">
-    <ul class="order-1 text-center font-display text-[2.25rem] leading-[1.2] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-center lg:text-[1.875rem]">
-      {topics.map((topic, index) => (
-        <li class:list={["mx-auto max-w-[320px] lg:max-w-[340px]", index === 0 ? "text-red underline decoration-1 underline-offset-[6px]" : "mt-3 text-black/55"]}>{topic}</li>
-      ))}
-    </ul>
-    <p class="order-2 mt-6 text-[0.9375rem] leading-[1.4] lg:order-none lg:col-start-1 lg:row-start-1 lg:mt-0 lg:text-[0.875rem]">{text}</p>
-    <div class="order-3 mt-6 aspect-[318/328] w-[318px] max-w-[85%] lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-16 lg:max-w-none lg:self-end">
-      {!USE_MEDIA_PLACEHOLDERS && large ? <img src={large} alt="" loading="lazy" class={`size-full ${slot}`} /> : <div aria-hidden="true" class={`size-full ${mediaPlaceholderClass("yellow")}`} />}
+  <div class="mx-auto flex min-h-[760px] max-w-[1180px] flex-col items-center px-4 py-12 text-center lg:min-h-[900px] lg:px-6 lg:py-20">
+    <header>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 class="mx-auto mt-3 max-w-[900px] font-display text-[clamp(2.75rem,6vw,6rem)] leading-[0.95] tracking-[-0.035em]">{title}</h2>
+      <p class="mx-auto mt-5 max-w-[650px] text-[0.9375rem] leading-[1.5] text-white/85 lg:text-[1rem]">{subtitle}</p>
+    </header>
+
+    <div class="flex flex-1 flex-col items-center justify-center py-14 lg:py-20">
+      <ul class="font-display text-[clamp(1.5rem,2.5vw,3rem)] leading-[1.1] tracking-[-0.02em]">
+        {topics.map((topic) => (
+          <li class="hub-topic mx-auto mt-3 max-w-[900px] text-white/90 first:mt-0">
+            <span>{topic}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mx-auto mt-10 max-w-[600px] text-[0.9375rem] leading-[1.55] text-white/80 lg:mt-12 lg:text-[1rem]">{text}</p>
     </div>
-    <div class="order-4 mt-4 ml-auto aspect-[318/154] w-[318px] max-w-[85%] lg:order-none lg:col-start-3 lg:row-start-1 lg:mt-0 lg:max-w-none">
-      {!USE_MEDIA_PLACEHOLDERS && wide ? <img src={wide} alt="" loading="lazy" class={`size-full ${slot}`} /> : <div aria-hidden="true" class={`size-full ${mediaPlaceholderClass("blue")}`} />}
-    </div>
-    <div class="order-5 mt-8 lg:order-none lg:col-start-3 lg:row-start-3 lg:mt-0 lg:self-end">
-      <ul class="flex flex-wrap gap-x-4 gap-y-3 text-[0.8125rem]">
+
+    <footer class="w-full border-t border-white/35 pt-6 lg:pt-7">
+      <ul class="flex flex-col items-center justify-center gap-3 text-[0.8125rem] sm:flex-row sm:flex-wrap sm:gap-x-8 lg:text-[0.875rem]">
         {stats.map((stat) => {
           const Icon = icons[stat.icon];
           return (
-            <li class="flex items-center gap-1.5">
+            <li class="flex items-center gap-2">
               <Icon size={16} stroke={1.5} aria-hidden="true" />
               {stat.label}
             </li>
           );
         })}
       </ul>
-    </div>
-    <div class="order-6 mx-auto mt-8 aspect-[115/154] w-[115px] lg:order-none lg:col-start-3 lg:row-start-2 lg:mx-0 lg:mt-24 lg:-ml-[62px]">
-      {!USE_MEDIA_PLACEHOLDERS && small ? <img src={small} alt="" loading="lazy" class={`size-full ${slot}`} /> : <div aria-hidden="true" class={`size-full ${mediaPlaceholderClass("yellow")}`} />}
-    </div>
+    </footer>
   </div>
 </section>
+
+<style>
+  .hub-topic span {
+    display: inline;
+    background-image: linear-gradient(var(--color-red), var(--color-red));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hub-topic {
+      transition:
+        color 280ms ease-out,
+        translate 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .hub-topic span {
+      transition: background-size 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .hub-topic:hover {
+      color: var(--color-red);
+      translate: 0 -3px;
+    }
+
+    .hub-topic:hover span {
+      background-size: 100% 2px;
+    }
+  }
+</style>
