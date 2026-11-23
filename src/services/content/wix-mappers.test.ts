@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   asDateOnly,
+  compareLocations,
+  isComingSoonLocation,
   hasAccessScope,
   mapCoworkingAmenityIcon,
   mapDeal,
@@ -72,6 +74,33 @@ describe("Wix CMS canonical mappers", () => {
       href: "/locations/andorra",
     });
     expect(mapLocationNavigationItem({ slug: "hidden", published: false })).toBeUndefined();
+  });
+
+  it("marks a Coming soon location as such in navigation, coworking and spaces", () => {
+    const andorra = { slug: "andorra", shortName: "Andorra", country: "Andorra", published: true, status: "comingSoon" };
+
+    expect(isComingSoonLocation(andorra)).toBe(true);
+    expect(isComingSoonLocation({ status: "coming-soon" })).toBe(true);
+    expect(isComingSoonLocation({ status: "open" })).toBe(false);
+    expect(mapLocationNavigationItem(andorra)).toEqual({
+      status: "comingSoon",
+      label: "Andorra, Andorra",
+      badge: "Coming soon",
+      image: undefined,
+    });
+    expect(mapCoworkingLocationNavigationItem(andorra, true)).toMatchObject({ status: "comingSoon", badge: "Coming soon" });
+    expect(mapSpace({ title: "Coworking", status: "active" }, andorra).comingSoon).toBe(true);
+  });
+
+  it("prioritizes open locations over Coming soon ones, then the CMS order", () => {
+    const andorra = { slug: "andorra", status: "comingSoon", sortOrder: 2, homeSortOrder: 2 };
+    const barcelona = { slug: "barcelona", status: "open", sortOrder: 10, homeSortOrder: 10 };
+    const lisbon = { slug: "lisbon", status: "open", sortOrder: 5, homeSortOrder: 30 };
+
+    expect([andorra, barcelona, lisbon].sort(compareLocations()).map(({ slug }) => slug))
+      .toEqual(["lisbon", "barcelona", "andorra"]);
+    expect([andorra, barcelona, lisbon].sort(compareLocations("homeSortOrder")).map(({ slug }) => slug))
+      .toEqual(["barcelona", "lisbon", "andorra"]);
   });
 
   it("maps coworking locations only when their published page is available", () => {

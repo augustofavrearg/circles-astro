@@ -3,14 +3,16 @@ import type { CoworkingPage } from "@/domain/content";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
 import Media from "@/components/ui/Media.astro";
 import Button from "@/components/ui/Button.astro";
+import ComingSoonBadge from "@/components/ui/ComingSoonBadge.astro";
 
-type Props = CoworkingPage["hero"];
-const { eyebrow, title, subtitle, image, cta } = Astro.props;
+type Props = CoworkingPage["hero"] & { comingSoon?: boolean };
+const { eyebrow, title, subtitle, image, cta, comingSoon = false } = Astro.props;
 ---
 
 <section aria-labelledby="coworking-title">
   <header class="px-4 pt-8 pb-12 lg:px-6 lg:pt-12 lg:pb-16">
     <Eyebrow>{eyebrow}</Eyebrow>
+    {comingSoon && <ComingSoonBadge class="mt-3" />}
     <h1 id="coworking-title" class="mt-3 max-w-[1050px] text-balance font-display text-h1 leading-[1.12] lg:leading-(--text-h1--line-height)">
       {title}
     </h1>

@@ -24,6 +24,9 @@ import {
   whatIsCirclesPageFixture,
 } from "./fixtures";
 
+const isComingSoonFixtureLocation = (slug: string) =>
+  homePageFixture.searchLocations.some((location) => location.slug === slug && location.comingSoon);
+
 export const fixtureRepository: ContentRepository = {
   async getSiteSettings() {
     return siteSettingsFixture;
@@ -62,7 +65,8 @@ export const fixtureRepository: ContentRepository = {
     return lifePageFixture;
   },
   async getLocationPage(slug: string) {
-    return locationPagesFixture.find((page) => page.slug === slug);
+    const page = locationPagesFixture.find((item) => item.slug === slug);
+    return page && { ...page, comingSoon: isComingSoonFixtureLocation(slug) };
   },
   async getLocationSpaces(location: string) {
     return locationSpacesFixture.filter((space) => space.location.slug === location);
@@ -71,7 +75,8 @@ export const fixtureRepository: ContentRepository = {
     return locationSpacesFixture.find((item) => item.location.slug === location && item.routeSlug === space);
   },
   async getCoworkingPage(city: string) {
-    return coworkingPagesFixture.find((page) => page.city === city);
+    const page = coworkingPagesFixture.find((item) => item.city === city);
+    return page && { ...page, comingSoon: isComingSoonFixtureLocation(city) };
   },
   async getMonthPage(slug: string) {
     return stayCampaignsFixture.find((campaign) => campaign.legacyRouteParam === slug)?.page;

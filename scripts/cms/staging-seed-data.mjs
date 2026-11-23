@@ -805,13 +805,14 @@ export const seedCollections = [
           city: "Andorra la Vella",
           country: "Andorra",
           timezone: "Europe/Andorra",
-          status: "open",
+          // Not open yet: the site marks everything Andorra as Coming soon and lists it after Barcelona.
+          status: "comingSoon",
           summary: "A future Circles House location in the Pyrenees.",
           accessLabel: "Coming soon",
           featuredHome: true,
-          homeSortOrder: 2,
+          homeSortOrder: 20,
           published: true,
-          sortOrder: 2,
+          sortOrder: 20,
         },
         multiReferences: {
           amenities: ["community-kitchen", "high-speed-wifi"],

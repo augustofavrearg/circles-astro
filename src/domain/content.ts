@@ -485,6 +485,8 @@ export type CoworkingPlan = {
 export type CoworkingPage = {
   /** City slug, e.g. "barcelona". */
   city: string;
+  /** The house is not open yet: the page is marked Coming soon. */
+  comingSoon?: boolean;
   seo: { title: string; description: string };
   hero: { eyebrow: string; title: string; subtitle: string; image?: string; cta?: Link };
   spaces: {
@@ -518,6 +520,8 @@ export type Experience = { title: string; text: string; image?: string; wide?: b
 export type LocationPage = {
   /** City slug, e.g. "barcelona"; also picks the rooms and the default events filter. */
   slug: string;
+  /** The house is not open yet: the page is marked Coming soon and offers no booking. */
+  comingSoon?: boolean;
   seo: { title: string; description: string };
   hero: {
     eyebrow: string;

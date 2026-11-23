@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Button from "@/components/ui/Button.astro";
+import ComingSoonBadge from "@/components/ui/ComingSoonBadge.astro";
 import Media from "@/components/ui/Media.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import { routes } from "@/config/navigation";
@@ -11,14 +12,17 @@ import { getContentRepository } from "@/services/content/repository";
 const repository = await getContentRepository();
 const city = Astro.params.city ?? "";
 const roomSlug = Astro.params.room ?? "";
-const [page, settings] = await Promise.all([
+const [page, settings, locations] = await Promise.all([
   repository.getRoom(city, roomSlug),
   repository.getSiteSettings(),
+  repository.getSearchLocations(),
 ]);
 if (!page) return new Response("Not found", { status: 404 });
 
+// Rooms of a house that is not open yet are shown as Coming soon, without the Cloudbeds flow.
+const comingSoon = locations.some((location) => location.slug === city && location.comingSoon);
 const booking = createCloudbedsProvider(import.meta.env.CLOUDBEDS_ALLOWED_ORIGIN);
-const bookingHref = booking.getRedirect(page).toString();
+const bookingHref = comingSoon ? undefined : booking.getRedirect(page).toString();
 const heroImage = page.gallery[0] || page.image;
 const gallery = page.gallery.filter((image) => image !== heroImage);
 const occupancyLabel = page.occupancyType === "private"
@@ -55,7 +59,9 @@ const occupancyLabel = page.occupancyType === "private"
             )}
             <div class="flex flex-wrap gap-2">
               <Button href={whatsappLinks.flexibleStay} target="_blank" rel="noreferrer" variant="secondary" class="border-white text-white">Contact</Button>
-              <Button href={bookingHref} rel="external" class="bg-white text-black">Choose dates</Button>
+              {bookingHref
+                ? <Button href={bookingHref} rel="external" class="bg-white text-black">Choose dates</Button>
+                : <ComingSoonBadge tone="light" />}
             </div>
           </div>
         </div>
@@ -128,8 +134,8 @@ const occupancyLabel = page.occupancyType === "private"
       </div>
       <div class="flex flex-col justify-end gap-2 border-t border-black/15 p-5 lg:border-t-0 lg:border-l lg:p-8">
         <Button href={whatsappLinks.flexibleStay} target="_blank" rel="noreferrer" variant="secondary">Contact</Button>
-        <Button href={bookingHref} rel="external">Choose dates</Button>
-        <Button href={routes.cityRooms(page.locationId)} variant="secondary">View all rooms</Button>
+        {bookingHref ? <Button href={bookingHref} rel="external">Choose dates</Button> : <ComingSoonBadge />}
+        <Button href={comingSoon ? routes.location(page.locationId) : routes.cityRooms(page.locationId)} variant="secondary">View all rooms</Button>
         {page.floorPlan && <Button href={page.floorPlan} target="_blank" rel="noreferrer" variant="simple">View floor plan</Button>}
       </div>
     </section>

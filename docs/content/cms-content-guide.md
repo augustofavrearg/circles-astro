@@ -235,7 +235,9 @@ Important fields:
 
 - `name`, `shortName`, `slug`: identity.
 - `city`, `country`, `timezone`, `address`: geographical information.
-- `status`: business state, such as active or coming soon.
+- `status`: business state: `open` or `comingSoon`. A `comingSoon` location is
+  marked Coming soon everywhere (Coliving and Coworking menus, location, coworking
+  and room pages, spaces) and offers no Cloudbeds booking.
 - `summary`, `accessLabel`: editorial summary.
 - `heroImage`, `cardImage`, `gallery`: location media.
 - `address`: canonical source for the embedded Google map.
@@ -244,7 +246,9 @@ Important fields:
   a replacement `mapImage`.
 - `amenities`: multi-reference to `CHAmenities`.
 - `featuredHome`, `homeSortOrder`: Home-page selection and order.
-- `published`, `sortOrder`: public visibility and general order.
+- `published`, `sortOrder`: public visibility and general order. Open locations
+  always come before Coming soon ones; within each group the lowest `sortOrder`
+  (or `homeSortOrder` on Home) comes first. Barcelona uses `1` so it leads by default.
 
 Marketing warning: use `CHLocations`, not the Wix application collection `Locations/Locations`.
 

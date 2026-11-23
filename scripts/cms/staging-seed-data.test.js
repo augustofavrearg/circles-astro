@@ -338,7 +338,7 @@ describe("Wix staging seed manifest", () => {
     const faqs = seedCollections.find(({ collectionId }) => collectionId === "CHFaqs");
     expect(andorra).toMatchObject({
       reconcile: true,
-      data: { status: "open" },
+      data: { status: "comingSoon", sortOrder: 20, homeSortOrder: 20 },
       multiReferences: { amenities: ["community-kitchen", "high-speed-wifi"] },
     });
     expect(faqs?.items.some(({ multiReferences }) => multiReferences?.pages?.includes("location-andorra"))).toBe(true);

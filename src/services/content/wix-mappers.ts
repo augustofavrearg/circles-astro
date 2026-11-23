@@ -31,6 +31,21 @@ export function asBoolean(value: unknown): boolean {
   return value === true;
 }
 
+/** A location whose CMS status is "comingSoon" (or "coming-soon") is shown everywhere as Coming soon. */
+export function isComingSoonLocation(location: WixRecord | undefined): boolean {
+  return asText(location?.status).toLowerCase().replaceAll(/[-_\s]/g, "") === "comingsoon";
+}
+
+/**
+ * Default location priority: open houses before Coming soon ones, then the CMS order field
+ * (`sortOrder`, or `homeSortOrder` on the home page). Barcelona leads while it is the only open house.
+ */
+export function compareLocations(field: "sortOrder" | "homeSortOrder" = "sortOrder") {
+  return (left: WixRecord, right: WixRecord): number =>
+    Number(isComingSoonLocation(left)) - Number(isComingSoonLocation(right)) ||
+    Number(left[field] ?? 0) - Number(right[field] ?? 0);
+}
+
 export function asNumber(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
@@ -523,7 +538,7 @@ export function mapSpace(item: WixRecord, location?: WixRecord): Space & { size:
     description: asText(item.description) || undefined,
     access: asText(item.accessLabel) || undefined,
     address: asText(item.addressOverride) || asText(location?.address) || undefined,
-    comingSoon: status === "comingsoon",
+    comingSoon: status === "comingsoon" || isComingSoonLocation(location),
     image: wixUrl(item.image) || undefined,
     href: locationSlug
       ? asBoolean(item.discoverable) && routeSlug
@@ -563,12 +578,10 @@ export function mapLocationNavigationItem(location: WixRecord): NavigationItem |
   if (!slug || !asBoolean(location.published)) return undefined;
   const place = asText(location.shortName) || asText(location.city) || asText(location.name) || slug;
   const country = asText(location.country);
-  return {
-    status: "link",
-    label: [place, country].filter(Boolean).join(", "),
-    href: routes.location(slug),
-    image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
-  };
+  const label = [place, country].filter(Boolean).join(", ");
+  const image = wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined;
+  if (isComingSoonLocation(location)) return { status: "comingSoon", label, badge: "Coming soon", image };
+  return { status: "link", label, href: routes.location(slug), image };
 }
 
 export function mapCoworkingLocationNavigationItem(location: WixRecord, available: boolean): NavigationItem | undefined {
@@ -581,7 +594,7 @@ export function mapCoworkingLocationNavigationItem(location: WixRecord, availabl
     image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
   };
 
-  return available
+  return available && !isComingSoonLocation(location)
     ? { status: "link", ...shared, href: routes.coworking(slug) }
     : { status: "comingSoon", ...shared, badge: "Coming soon" };
 }

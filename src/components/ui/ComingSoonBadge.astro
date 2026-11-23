@@ -1,0 +1,11 @@
+---
+/** Pill used wherever a house that is not open yet (e.g. Andorra) is shown. */
+type Props = { class?: string; tone?: "dark" | "light" };
+const { class: className, tone = "dark" } = Astro.props;
+---
+
+<p class:list={[
+  "inline-flex rounded-full border px-3 py-1.5 text-detail",
+  tone === "light" ? "border-white/60 text-white" : "border-black/25",
+  className,
+]}>Coming soon</p>

@@ -39,6 +39,7 @@
     "cms:migrate:ambassadors-page": "node scripts/cms/migrate-ambassadors-page.mjs",
     "cms:migrate:investors-page": "node scripts/cms/migrate-investors-page.mjs",
     "cms:migrate:coworking-spaces-andorra": "node scripts/cms/migrate-coworking-spaces-andorra.mjs",
+    "cms:migrate:location-priority": "node scripts/cms/migrate-location-priority.mjs",
     "cms:migrate:space-access-scopes": "node scripts/cms/migrate-space-access-scopes.mjs",
     "cms:migrate:page-section-galleries": "node scripts/cms/migrate-page-section-galleries.mjs",
     "pretest": "node scripts/check-node-version.mjs",

@@ -21,7 +21,7 @@ const { happeningNow } = home;
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
-  <CoworkingHero {...page.hero} />
+  <CoworkingHero {...page.hero} comingSoon={page.comingSoon} />
 
   <CoworkingSpaces client:visible {...page.spaces} />
   <CoworkingPricing {...page.pricing} />

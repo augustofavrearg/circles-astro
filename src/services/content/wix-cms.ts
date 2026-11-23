@@ -53,6 +53,8 @@ import {
   wixUrl,
   type LocationLookup,
   type WixRecord,
+  compareLocations,
+  isComingSoonLocation,
 } from "./wix-mappers";
 import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withoutPostsNavigation } from "@/config/navigation";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
@@ -179,7 +181,7 @@ async function getRequiredSingleton(collectionId: string, key = "global"): Promi
 }
 
 async function getPublishedLocations(): Promise<WixRecord[]> {
-  return queryPublished(COLLECTIONS.locations);
+  return (await queryPublished(COLLECTIONS.locations)).sort(compareLocations());
 }
 
 async function getEnabledPageSections(): Promise<WixRecord[]> {
@@ -205,10 +207,10 @@ function buildLocationLookup(locations: WixRecord[]): LocationLookup {
   );
 }
 
-function spaceStatus(space: WixRecord): "active" | "comingSoon" | "hidden" {
+function spaceStatus(space: WixRecord, location?: WixRecord): "active" | "comingSoon" | "hidden" {
   const status = asText(space.status).toLowerCase().replaceAll(/[-_\s]/g, "");
   if (status === "hidden") return "hidden";
-  return status === "comingsoon" ? "comingSoon" : "active";
+  return status === "comingsoon" || isComingSoonLocation(location) ? "comingSoon" : "active";
 }
 
 function locationSpaceSummary(space: WixRecord, location: WixRecord): LocationSpaceSummary {
@@ -231,7 +233,7 @@ function locationSpaceSummary(space: WixRecord, location: WixRecord): LocationSp
     description: asText(space.description),
     access: asText(space.accessLabel) || undefined,
     address: asText(space.addressOverride) || asText(location.address) || undefined,
-    status: spaceStatus(space) === "comingSoon" ? "comingSoon" : "active",
+    status: spaceStatus(space, location) === "comingSoon" ? "comingSoon" : "active",
     image: wixUrl(space.image) || undefined,
     href: routes.locationSpace(locationSlug, routeSlug),
   };
@@ -813,9 +815,11 @@ async function loadCmsHomePage(): Promise<HomePage> {
   const page = requireCompleteHomePage(composedPage);
   const locationById = new Map(locations.map((location) => [asText(location._id), location]));
   const locationLookup = buildLocationLookup(locations);
+  const locationRank = new Map(locations.map((location, index) => [asText(location._id), index]));
+  const rankOf = (space: WixRecord) => locationRank.get(referenceId(space.location)) ?? locations.length;
   const featuredSpaces = spaces
     .filter((space) => asBoolean(space.featuredHome))
-    .sort((left, right) => Number(left.homeSortOrder ?? 0) - Number(right.homeSortOrder ?? 0))
+    .sort((left, right) => rankOf(left) - rankOf(right) || Number(left.homeSortOrder ?? 0) - Number(right.homeSortOrder ?? 0))
     .map((space) => mapSpace(space, locationById.get(referenceId(space.location))));
   const featuredEvents = eventRecords
     .filter((event) => asBoolean(event.featuredHome) && isCurrentOrUpcomingEvent(event))
@@ -823,7 +827,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
   const featuredTestimonials = testimonials.filter((testimonial) => asBoolean(testimonial.featuredHome));
   const locationCards = locations
     .filter((location) => asBoolean(location.featuredHome))
-    .sort((left, right) => Number(left.homeSortOrder ?? 0) - Number(right.homeSortOrder ?? 0));
+    .sort(compareLocations("homeSortOrder"));
 
   return {
     ...page,
@@ -838,7 +842,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
       slug: asText(location.slug),
       name: asText(location.name),
       city: asText(location.city),
-      comingSoon: asText(location.status).toLowerCase().replaceAll("-", "") === "comingsoon",
+      comingSoon: isComingSoonLocation(location),
       image: wixUrl(location.cardImage) || undefined,
     })),
     network: { ...page.network, spaces: featuredSpaces },
@@ -1075,7 +1079,7 @@ export const wixCmsRepository: ContentRepository = {
       slug: asText(location.slug),
       name: asText(location.name),
       city: asText(location.city) || asText(location.shortName),
-      comingSoon: asText(location.status).toLowerCase().replaceAll("-", "") === "comingsoon",
+      comingSoon: isComingSoonLocation(location),
       image: wixUrl(location.cardImage) || undefined,
     }));
   },
@@ -1138,6 +1142,7 @@ export const wixCmsRepository: ContentRepository = {
     const amenities = (await Promise.all(spaces.map((space) => queryReferences(COLLECTIONS.spaces, space, "amenities")))).flat();
     return requireCompleteCoworkingPage({
       ...composed,
+      comingSoon: isComingSoonLocation(location),
       spaces: {
         eyebrow: composed.spaces?.eyebrow ?? "",
         cta: composed.spaces?.cta,
@@ -1166,6 +1171,7 @@ export const wixCmsRepository: ContentRepository = {
     const manager = managers[0];
     return requireCompleteLocationPage({
       ...composed,
+      comingSoon: isComingSoonLocation(location),
       hero: {
         ...composed.hero!,
         title: asText(location.name) || composed.hero?.title || "",
