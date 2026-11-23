@@ -52,7 +52,7 @@ const coworking: NavigationItem = {
   menuLabel: "Coworking at",
   children: [
     { status: "link", label: "Barcelona, Spain", href: routes.coworking("barcelona"), image: "/images/locations/barcelona/house-exterior.png" },
-    { status: "link", label: "Andorra, Andorra", href: routes.coworking("andorra"), image: "/images/locations/andorra/landscape.png" },
+    { status: "comingSoon", label: "Andorra, Andorra", badge: "Coming soon", image: "/images/locations/andorra/landscape.png" },
   ],
 };
 
@@ -90,15 +90,11 @@ const about: NavigationItem = {
   ],
 };
 
-const postsNavigation = { status: "link", label: "Posts", href: routes.posts } as const;
 const dealsNavigation = { status: "link", label: "Deals", href: routes.deals } as const;
 
-export function withPostsNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
-  if (items.some((item) => item.status === "link" && item.href === routes.posts)) return items;
-
-  const eventsIndex = items.findIndex((item) => item.status === "link" && item.href === routes.events);
-  if (eventsIndex < 0) return [...items, postsNavigation];
-  return [...items.slice(0, eventsIndex + 1), postsNavigation, ...items.slice(eventsIndex + 1)];
+/** Posts stay reachable from the footer ("News") but are not part of the header navbar. */
+export function withoutPostsNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
+  return items.filter((item) => !(item.status === "link" && item.href === routes.posts));
 }
 
 export function withDealsNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
@@ -121,7 +117,6 @@ const primary = [
   coworking,
   community,
   happeningNow,
-  postsNavigation,
   about,
   dealsNavigation,
 ] satisfies readonly NavigationItem[];

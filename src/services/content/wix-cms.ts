@@ -54,7 +54,7 @@ import {
   type LocationLookup,
   type WixRecord,
 } from "./wix-mappers";
-import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withPostsNavigation } from "@/config/navigation";
+import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withoutPostsNavigation } from "@/config/navigation";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
 import { getBlogPost, getBlogPostsPage, getFeaturedBlogPosts } from "./wix-blog";
 import { parseEditorialEntityReference, parseSectionSource } from "@/domain/editorial";
@@ -771,7 +771,7 @@ function buildNavigation(records: WixRecord[], locations: WixRecord[], pages: Wi
   const inAreas = (...areas: string[]) => roots.filter((item) => areas.includes(navigationArea(item))).map(mapTree);
   const cmsPrimary = normalizeCmsPrimaryNavigation(inAreas("headerprimary", "header"), coworkingItems);
   const primary = cmsPrimary.length
-    ? withDealsNavigation(withPostsNavigation(cmsPrimary))
+    ? withDealsNavigation(withoutPostsNavigation(cmsPrimary))
     : siteNavigation.header.primary;
   const headerLocations = inAreas("headerlocations");
   const derivedLocations = roots

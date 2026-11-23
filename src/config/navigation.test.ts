@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withPostsNavigation } from "./navigation";
+import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withoutPostsNavigation } from "./navigation";
 
 describe("site navigation", () => {
   it("does not expose an authentication action", () => {
@@ -12,7 +12,7 @@ describe("site navigation", () => {
     expect(links.every((item) => !item.href.includes("#"))).toBe(true);
     expect(links.find((item) => item.label === "Coliving")?.href).toBe(routes.location("barcelona"));
     expect(links.find((item) => item.label === "Events")?.href).toBe(routes.events);
-    expect(links.find((item) => item.label === "Posts")?.href).toBe(routes.posts);
+    expect(links.some((item) => item.href === routes.posts)).toBe(false);
     expect(links.find((item) => item.label === "Deals")?.href).toBe(routes.deals);
     expect(siteNavigation.header.primary
       .flatMap((item) => "children" in item ? item.children ?? [] : [])
@@ -67,20 +67,19 @@ describe("site navigation", () => {
     expect(withAmbassadorsFooterNavigation(withAmbassadorsFooterNavigation(cmsNavigation)).filter((item) => item.label === "Ambassadors")).toHaveLength(1);
   });
 
-  it("adds Posts after Events to CMS navigation without duplicating it", () => {
+  it("removes Posts from CMS header navigation", () => {
     const cmsNavigation = [
       { status: "link", label: "Community", href: routes.lifeAtCircles },
       { status: "link", label: "Happening Now", href: routes.events },
+      { status: "link", label: "Posts", href: routes.posts },
       { status: "link", label: "About", href: routes.whatIsCircles },
     ] as const;
 
-    expect(withPostsNavigation(cmsNavigation).map((item) => item.label)).toEqual([
+    expect(withoutPostsNavigation(cmsNavigation).map((item) => item.label)).toEqual([
       "Community",
       "Happening Now",
-      "Posts",
       "About",
     ]);
-    expect(withPostsNavigation(withPostsNavigation(cmsNavigation)).filter((item) => item.label === "Posts")).toHaveLength(1);
   });
 
   it("adds Deals to CMS navigation without duplicating it", () => {
