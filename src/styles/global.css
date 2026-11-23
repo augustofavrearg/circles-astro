@@ -245,6 +245,76 @@
   }
 }
 
+@layer components {
+  /* Event rows (EventList.tsx): hover/focus lift, press feedback and a staggered entrance. */
+  .event-row {
+    background-color: var(--color-surface);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .event-row {
+      transition:
+        background-color 240ms ease-out,
+        scale 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .event-row .event-row-arrow {
+      transition: translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .event-row .event-row-date {
+      transition: scale 280ms cubic-bezier(0.2, 0.9, 0.2, 1.08);
+    }
+
+    .event-row:active {
+      scale: 0.992;
+      transition-duration: 100ms;
+    }
+
+    /* Staggered fade-and-rise when the list first renders or the filters change. */
+    .event-row-enter {
+      animation: event-row-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--enter-index, 0) * 45ms);
+    }
+  }
+
+  .event-row:has(a:focus-visible) {
+    background-color: color-mix(in srgb, var(--color-black) 7%, var(--color-surface));
+  }
+
+  @media (hover: hover) {
+    .event-row:hover {
+      background-color: color-mix(in srgb, var(--color-black) 7%, var(--color-surface));
+    }
+
+    .event-row:hover .event-row-arrow {
+      translate: 6px 0;
+    }
+
+    .event-row:hover .event-row-date {
+      scale: 1.05;
+    }
+
+    .event-row:hover h3 a,
+    .event-row:hover h2 a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+  }
+}
+
+@keyframes event-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes faq-answer-in {
   from {
     opacity: 0;

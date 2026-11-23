@@ -1,5 +1,5 @@
 import { IconX } from "@tabler/icons-react";
-import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { EventsPage, EventSummary } from "@/domain/content";
 import {
   eventExplorerHref,
@@ -38,6 +38,9 @@ export function EventsExplorer({ page, events, programs, initialFilters }: Props
 
   const visible = useMemo(() => filterEvents(events, filters), [events, filters]);
   const groups = useMemo(() => groupEventsByMonth(visible), [visible]);
+  // Stagger position of each month heading: its rows follow it, the next month continues the count.
+  const enterOffsets = useMemo(() => groups.reduce<number[]>((offsets, _group, index) =>
+    [...offsets, index === 0 ? 0 : offsets[index - 1]! + groups[index - 1]!.events.length + 1], []), [groups]);
   const locations = useMemo(() => locationOptions(events, page.cities, filters.location), [events, page.cities, filters.location]);
   const programChoices = useMemo(() => programOptions(events, filters, programs), [events, filters, programs]);
   const heading = eventsHeading(page, filters, programs);
@@ -116,15 +119,21 @@ export function EventsExplorer({ page, events, programs, initialFilters }: Props
 
       <section aria-label="Events" className="mt-12 px-4 lg:mt-14 lg:px-6">
         {groups.length > 0 ? (
-          <div className="flex flex-col gap-12">
-            {groups.map((group) => (
+          // Keyed by the filters so every change replays the staggered entrance of the new list.
+          <div key={eventExplorerHref(filters)} className="flex flex-col gap-12">
+            {groups.map((group, groupIndex) => (
               <section key={group.key} aria-labelledby={`events-${group.key}`}>
-                <h2 id={`events-${group.key}`} className="flex items-baseline justify-between gap-4 border-b border-black/12 pb-3 text-detail uppercase">
+                <h2
+                  id={`events-${group.key}`}
+                  className="event-row-enter flex items-baseline justify-between gap-4 border-b border-black/12 pb-3 text-detail uppercase"
+                  style={{ "--enter-index": Math.min(enterOffsets[groupIndex] ?? 0, 8) } as CSSProperties}
+                >
                   {group.label}
                   <span className="text-black/45">{group.events.length}</span>
                 </h2>
                 <div className="mt-4 flex flex-col gap-2">
-                  {group.events.map((event) => <EventRow key={event.slug} event={event} onOpen={setSelected} headingLevel={3} />)}
+                  {group.events.map((event, index) =>
+                    <EventRow key={event.slug} event={event} onOpen={setSelected} headingLevel={3} enterIndex={(enterOffsets[groupIndex] ?? 0) + index + 1} />)}
                 </div>
               </section>
             ))}
