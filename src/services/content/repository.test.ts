@@ -85,3 +85,12 @@ describe("event discovery repository contract", () => {
     expect(missingCategory).not.toHaveProperty("activeCategory");
   });
 });
+
+describe("Coming soon locations", () => {
+  it("hide their events and event filters until the house opens", async () => {
+    const events = await fixtureRepository.getEvents();
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.some((event) => event.city === "andorra")).toBe(false);
+    expect((await fixtureRepository.getEventsPage()).cities.map((city) => city.slug)).not.toContain("andorra");
+  });
+});

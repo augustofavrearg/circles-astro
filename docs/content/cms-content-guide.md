@@ -237,7 +237,9 @@ Important fields:
 - `city`, `country`, `timezone`, `address`: geographical information.
 - `status`: business state: `open` or `comingSoon`. A `comingSoon` location is
   marked Coming soon everywhere (Coliving and Coworking menus, location, coworking
-  and room pages, spaces) and offers no Cloudbeds booking.
+  and room pages, spaces) and offers no Cloudbeds booking. Its events stay
+  hidden everywhere (listings, Happening now and event pages) and it gets no
+  event filter until its `status` returns to `open`.
 - `summary`, `accessLabel`: editorial summary.
 - `heroImage`, `cardImage`, `gallery`: location media.
 - `address`: canonical source for the embedded Google map.

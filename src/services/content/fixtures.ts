@@ -155,7 +155,7 @@ export const homePageFixture: HomePage = {
   happeningNow: {
     eyebrow: "Happening now",
     title: "Here's what's coming up",
-    cities: ["Barcelona", "Andorra"],
+    cities: ["Barcelona"],
     viewAll: { label: "View all", href: "/#events" },
     events: [
       {
@@ -361,7 +361,7 @@ export const dealsFixture: Deal[] = [
 export const dealsPageFixture: DealsPage = {
   seo: {
     title: "Deals · Circles House",
-    description: "Current Circles House offers for coliving and coworking stays in Barcelona and Andorra.",
+    description: "Current Circles House offers for coliving and coworking stays in Barcelona.",
   },
   deals: {
     eyebrow: "Current offers",

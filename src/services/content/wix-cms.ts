@@ -185,6 +185,13 @@ async function getPublishedLocations(): Promise<WixRecord[]> {
   return (await queryPublished(COLLECTIONS.locations)).sort(compareLocations());
 }
 
+/** Slugs of Coming soon houses. Their events stay hidden, and they get no event filter, until they open. */
+function comingSoonLocationSlugs(locations: WixRecord[]): Set<string> {
+  return new Set(locations.filter(isComingSoonLocation).map((location) => asText(location.slug)));
+}
+
+const isAtOpenLocation = (hidden: Set<string>) => (event: { city: string }) => !hidden.has(event.city);
+
 async function getEnabledPageSections(): Promise<WixRecord[]> {
   return (await queryAll(COLLECTIONS.pageSections, 1000)).filter((section) => asBoolean(section.enabled));
 }
@@ -829,7 +836,8 @@ async function loadCmsHomePage(): Promise<HomePage> {
     .map((space) => mapSpace(space, locationById.get(referenceId(space.location))));
   const featuredEvents = eventRecords
     .filter((event) => asBoolean(event.featuredHome) && isCurrentOrUpcomingEvent(event))
-    .map((event) => mapEvent(event, locationLookup));
+    .map((event) => mapEvent(event, locationLookup))
+    .filter(isAtOpenLocation(comingSoonLocationSlugs(locations)));
   const featuredTestimonials = testimonials.filter((testimonial) => asBoolean(testimonial.featuredHome));
   const locationCards = locations
     .filter((location) => asBoolean(location.featuredHome))
@@ -855,7 +863,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
     network: { ...page.network, spaces: featuredSpaces },
     happeningNow: {
       ...page.happeningNow,
-      cities: locations.map((location) => asText(location.slug)).filter(Boolean),
+      cities: locations.filter((location) => !isComingSoonLocation(location)).map((location) => asText(location.slug)).filter(Boolean),
       events: featuredEvents.map((event) => ({
         title: event.title,
         description: event.subtitle ?? "",
@@ -1306,7 +1314,7 @@ export const wixCmsRepository: ContentRepository = {
     const events = result.map((event) => {
       validateEventProgramReference(event, new Map([[programId, program]]));
       return mapEvent(event, lookup, new Map([[programId, program]]));
-    });
+    }).filter(isAtOpenLocation(comingSoonLocationSlugs(locations)));
     const programLocations = selectedLocations.map((location) => ({
       slug: asText(location.slug),
       name: asText(location.name) || asText(location.shortName) || asText(location.city),
@@ -1354,7 +1362,9 @@ export const wixCmsRepository: ContentRepository = {
       requirePage<EventsPageDocument>({ pageKey: "events" }),
       getPublishedLocations(),
     ]);
-    const cities = locations.map((location) => ({ slug: asText(location.slug), name: asText(location.shortName) || asText(location.city) }));
+    const cities = locations
+      .filter((location) => !isComingSoonLocation(location))
+      .map((location) => ({ slug: asText(location.slug), name: asText(location.shortName) || asText(location.city) }));
     const title = asText(document.intro?.title) || asText(document.title);
     if (!title) throw new Error('CHPageSections item "events.intro" requires a title.');
     const subtitle = asText(document.intro?.subtitle) || asText(document.subtitle);
@@ -1396,6 +1406,7 @@ export const wixCmsRepository: ContentRepository = {
     return eventRecords
       .filter((item) => isCurrentOrUpcomingEvent(item))
       .map((item) => mapEvent(item, lookup, programsById))
+      .filter(isAtOpenLocation(comingSoonLocationSlugs(locations)))
       .filter((event) => {
         if (filters.locations?.length && !filters.locations.includes(event.city)) return false;
         if (filters.programs?.length && (!event.program || !filters.programs.includes(event.program.slug))) return false;
@@ -1412,7 +1423,8 @@ export const wixCmsRepository: ContentRepository = {
     ]);
     const programsById = new Map(programs.map((program) => [asText(program._id), program]));
     validateEventProgramReference(event, programsById);
-    return mapEvent(event, buildLocationLookup(locations), programsById);
+    const mapped = mapEvent(event, buildLocationLookup(locations), programsById);
+    return isAtOpenLocation(comingSoonLocationSlugs(locations))(mapped) ? mapped : undefined;
   },
   async getDeals() {
     return (await queryPublished(COLLECTIONS.deals, 50))
@@ -1425,7 +1437,7 @@ export const wixCmsRepository: ContentRepository = {
     return {
       seo: {
         title: "Deals · Circles House",
-        description: "Current Circles House offers for coliving and coworking stays in Barcelona and Andorra.",
+        description: "Current Circles House offers for coliving and coworking stays in Barcelona.",
       },
       deals: {
         eyebrow: "Current offers",

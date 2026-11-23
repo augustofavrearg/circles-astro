@@ -4,8 +4,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seedCollections, STAGING_SITE_ID } from "./staging-seed-data.mjs";
 
-// Marks Andorra as Coming soon and makes Barcelona the default first location.
-// Dry run by default; pass --apply to write. Only the status and order fields are changed.
+// Marks Andorra as Coming soon and makes Barcelona the default first location, and keeps
+// Coming soon houses out of shared page copy (the Deals SEO description).
+// Dry run by default; pass --apply to write. Only the listed fields are changed.
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const apply = process.argv.includes("--apply");
 const wixConfig = JSON.parse(await readFile(join(repositoryRoot, "wix.config.json"), "utf8"));
@@ -62,18 +63,36 @@ for (const [slug, fields] of Object.entries(desired)) {
   changes.push({ slug, item, diff, before: Object.fromEntries(Object.keys(diff).map((field) => [field, item.data[field]])) });
 }
 
-for (const { slug, before, diff } of changes) console.log(`${apply ? "update" : "would update"} CHLocations:${slug}`, before, "->", diff);
-if (changes.length === 0) console.log("CHLocations already up to date.");
+const manifestPages = seedCollections.find(({ collectionId }) => collectionId === "CHPages")?.items ?? [];
+const dealsSeoDescription = manifestPages.find(({ key }) => key === "deals")?.data.seoDescription;
+if (!dealsSeoDescription) throw new Error('Migration manifest has no CHPages item "deals".');
+const { dataItems: pageItems = [] } = await wixRequest("/wix-data/v2/items/query", {
+  method: "POST",
+  body: JSON.stringify({ dataCollectionId: "CHPages", query: { paging: { limit: 100, offset: 0 } } }),
+});
+const dealsPage = pageItems.find(({ data }) => data?.pageKey === "deals");
+if (dealsPage && dealsPage.data.seoDescription !== dealsSeoDescription) {
+  changes.push({
+    collection: "CHPages",
+    slug: "deals",
+    item: dealsPage,
+    diff: { seoDescription: dealsSeoDescription },
+    before: { seoDescription: dealsPage.data.seoDescription },
+  });
+}
+
+for (const { collection = "CHLocations", slug, before, diff } of changes) console.log(`${apply ? "update" : "would update"} ${collection}:${slug}`, before, "->", diff);
+if (changes.length === 0) console.log("Already up to date.");
 
 if (apply) {
-  for (const { item, diff } of changes) {
+  for (const { collection = "CHLocations", item, diff } of changes) {
     // Wix Data update replaces the item, so send every existing field with only the managed ones changed.
     await wixRequest("/wix-data/v2/items/update", {
       method: "POST",
-      body: JSON.stringify({ dataCollectionId: "CHLocations", dataItem: { id: item.id, data: { ...item.data, ...diff } } }),
+      body: JSON.stringify({ dataCollectionId: collection, dataItem: { id: item.id, data: { ...item.data, ...diff } } }),
     });
   }
-  console.log(`Applied ${changes.length} CHLocations update(s).`);
+  console.log(`Applied ${changes.length} update(s).`);
 } else if (changes.length > 0) {
   console.log("Dry run only. Re-run with --apply to write these changes.");
 }

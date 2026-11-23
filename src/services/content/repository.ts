@@ -105,12 +105,14 @@ export const fixtureRepository: ContentRepository = {
     return partnershipsPageFixture.partners.items;
   },
   async getEventsPage() {
-    return eventsPageFixture;
+    return { ...eventsPageFixture, cities: eventsPageFixture.cities.filter((city) => !isComingSoonFixtureLocation(city.slug)) };
   },
   async getEvents(filters = {}) {
     const programEvents = programPagesFixture.flatMap((program) => program.events);
     const events = [...new Map([...eventsFixture, ...programEvents].map((event) => [event.slug, event])).values()];
     return events.filter((event) => {
+      // Coming soon houses keep their events hidden until they open, as in the Wix repository.
+      if (isComingSoonFixtureLocation(event.city)) return false;
       if (filters.locations?.length && !filters.locations.includes(event.city)) return false;
       if (filters.programs?.length && (!event.program || !filters.programs.includes(event.program.slug))) return false;
       if (filters.month && event.monthKey !== filters.month) return false;

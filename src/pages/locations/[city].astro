@@ -128,7 +128,8 @@ const tabs = [
   <HouseManager {...page.manager} />
   <Faq {...page.faq} centered uppercase={false} />
 
-  {happeningNow.events.length > 0 && (
+  {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}
+  {!page.comingSoon && happeningNow.events.length > 0 && (
     <section class="pt-28">
       <div class="flex items-end justify-between gap-4 lg:pr-6">
         <SectionHeading eyebrow={happeningNow.eyebrow} title={happeningNow.title} class="w-full lg:w-auto" />

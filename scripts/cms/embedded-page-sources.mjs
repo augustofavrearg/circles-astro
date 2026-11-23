@@ -3,7 +3,7 @@ export const embeddedDealsPage = {
   pageType: "static",
   routeKey: "deals",
   seoTitle: "Deals · Circles House",
-  seoDescription: "Current Circles House offers for coliving and coworking stays in Barcelona and Andorra.",
+  seoDescription: "Current Circles House offers for coliving and coworking stays in Barcelona.",
   noIndex: true,
   published: true,
 };

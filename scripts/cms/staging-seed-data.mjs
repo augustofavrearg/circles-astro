@@ -712,7 +712,7 @@ export const seedCollections = [
         key: "deals",
         data: page("deals", "static", "deals", {
           title: "Deals · Circles House",
-          description: "Current Circles House offers for coliving and coworking stays in Barcelona and Andorra.",
+          description: "Current Circles House offers for coliving and coworking stays in Barcelona.",
         }),
       },
       {
