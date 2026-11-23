@@ -8,7 +8,7 @@ const { items } = Astro.props;
 
 <!--
   Figma "Life @ Circles": grey stat cards (illustration, big number, label) alternating with
-  photos that carry a red title. Desktop: two columns, the photo switching sides on every other row.
+  photos that carry a white title over a dark scrim. Desktop: two columns, the photo switching sides on every other row.
 -->
 <section class="mt-12 grid grid-cols-1 gap-2 px-4 lg:mt-10 lg:gap-1.5 lg:px-3">
   {items.map((item, index) => (
@@ -22,7 +22,9 @@ const { items } = Astro.props;
       </div>
       <div class:list={["relative flex aspect-[408/412] items-center justify-center overflow-hidden lg:aspect-[668/445]", index % 2 === 1 && "lg:order-1"]}>
         <Media src={item.photo.image} alt="" />
-        <h2 class="relative px-6 text-center font-display text-[3.5rem] leading-[1.05] text-red lg:text-[3.875rem]">{item.photo.title}</h2>
+        <!-- Dark scrim keeps the white title legible on any photo. -->
+        <div aria-hidden="true" class="absolute inset-0 bg-black/40" />
+        <h2 class="relative px-6 text-center font-display text-[3.5rem] leading-[1.05] text-white lg:text-[3.875rem]">{item.photo.title}</h2>
       </div>
     </div>
   ))}
