@@ -40,8 +40,6 @@ const roomListings = rooms.map((room) => ({ room, bookingHref: booking.getRedire
   <RoomsGrid
     rooms={roomListings}
     locationLabel={selectedLocation.name}
-    {locations}
-    selectedLocation={selectedLocation.slug}
     empty={page.empty}
   />
   <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-0" />

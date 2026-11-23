@@ -118,6 +118,8 @@ export const pageFaqDrafts = [
     "Yes. Use the category filters to see the posts on a specific topic."),
 ];
 
+export const ROOMS_INTRO_TITLE = "Book Your Space at Circles:\nWhere Innovation Meets Community";
+
 const pageSectionOverrides = {
   "home.hero": {
     body:
@@ -150,10 +152,11 @@ const pageSectionOverrides = {
   "home.news": {
     eyebrow: "News",
   },
+  // Figma "Book a stay" (868:5979): eyebrow and a two-line headline, no body copy.
   "rooms.intro": {
-    eyebrow: "Stay with us",
-    body:
-      "Choose from private studios, comfortable suites and shared rooms designed for focused work, meaningful rest and life in community.",
+    eyebrow: "Book a stay",
+    title: ROOMS_INTRO_TITLE,
+    body: "",
   },
   "rooms.band": {
     primaryCtaLabel: "Join on WhatsApp",

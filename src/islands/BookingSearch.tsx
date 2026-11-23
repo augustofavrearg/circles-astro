@@ -40,6 +40,8 @@ type BookingSearchProps = {
   initialCheckOut?: string;
   initialGuests?: string;
   className?: string;
+  /** Full-width bar (Figma "Book a stay"): the location field grows, the other fields keep their size. */
+  stretch?: boolean;
 };
 
 export function BookingSearch({
@@ -50,6 +52,7 @@ export function BookingSearch({
   initialCheckOut = "",
   initialGuests = "1",
   className = "",
+  stretch = false,
 }: BookingSearchProps) {
   const available = locations.filter((location) => !location.comingSoon);
   const [location, setLocation] = useState(fixedLocation ?? initialLocation ?? "");
@@ -116,11 +119,11 @@ export function BookingSearch({
       className={
         fixedLocation
           ? `grid w-full grid-cols-[minmax(0,1fr)_3.625rem] items-center gap-0.75 sm:flex ${className}`
-          : `${expanded ? "grid" : "hidden lg:grid"} w-full max-w-[873px] grid-cols-2 gap-0.75 xl:flex xl:items-center ${className}`
+          : `${expanded ? "grid" : "hidden lg:grid"} w-full ${stretch ? "" : "max-w-[873px]"} grid-cols-2 gap-0.75 xl:flex xl:items-center ${className}`
       }
     >
       {!fixedLocation && (
-        <Segment label="Location" value={locationName} placeholder="Anywhere" className="col-span-2 rounded-lg xl:w-[269px] xl:shrink-0">
+        <Segment label="Location" value={locationName} placeholder="Anywhere" className={`col-span-2 rounded-lg ${stretch ? "xl:min-w-0 xl:flex-1" : "xl:w-[269px] xl:shrink-0"}`}>
           <select ref={locationRef} value={location} onChange={(event) => setLocation(event.target.value)} className={nativeControl} required>
             <option value="" disabled>Choose a house</option>
             {available.map((item) => (
@@ -131,7 +134,7 @@ export function BookingSearch({
           </select>
         </Segment>
       )}
-      <div className={fixedLocation ? "col-span-2 flex min-w-0 gap-px sm:col-span-1 sm:flex-1" : "col-span-2 flex min-w-0 gap-px xl:w-[369px] xl:shrink-0"}>
+      <div className={fixedLocation ? "col-span-2 flex min-w-0 gap-px sm:col-span-1 sm:flex-1" : `col-span-2 flex min-w-0 gap-px ${stretch ? "xl:w-[535px]" : "xl:w-[369px]"} xl:shrink-0`}>
         <Segment label="Check in" value={formatDate(checkIn)} placeholder="Add dates" className="flex-1 rounded-l-lg">
           <input
             type="date"

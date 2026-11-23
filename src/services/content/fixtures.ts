@@ -271,10 +271,9 @@ export const roomsPageFixture: RoomsPage = {
       "Explore private studios, suites and shared rooms at Circles House Barcelona, then continue to Cloudbeds to check live availability.",
   },
   intro: {
-    eyebrow: "Stay with us",
-    title: "A room for your needs",
-    body:
-      "Choose from private studios, comfortable suites and shared rooms designed for focused work, meaningful rest and life in community.",
+    eyebrow: "Book a stay",
+    title: "Book Your Space at Circles:\nWhere Innovation Meets Community",
+    body: "",
   },
   band: {
     title: "Stay longer and save more",
