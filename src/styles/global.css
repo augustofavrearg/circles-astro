@@ -304,6 +304,71 @@
   }
 }
 
+@layer components {
+  /* Partner rows (PartnerList.astro): same soft hover/focus/press language as FAQs and event rows. */
+  .partner-row {
+    border-color: color-mix(in srgb, var(--color-black) 12%, transparent);
+  }
+
+  .partner-row[data-featured] {
+    border-color: var(--color-red);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .partner-row {
+      transition:
+        background-color 240ms ease-out,
+        border-color 240ms ease-out,
+        scale 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .partner-row .partner-identity {
+      transition: translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Animate the icon, not the link: a transform on the link would shrink its full-row ::after. */
+    .partner-row .partner-arrow svg {
+      transition: translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .partner-row:active {
+      scale: 0.995;
+      transition-duration: 100ms;
+    }
+
+    /* Rows rise in as they scroll into view, where scroll-driven animations are supported. */
+    @supports (animation-timeline: view()) {
+      .partner-row {
+        animation: event-row-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+
+  .partner-row:has(a:focus-visible) {
+    background-color: color-mix(in srgb, var(--color-black) 4%, transparent);
+  }
+
+  @media (hover: hover) {
+    .partner-row:hover {
+      background-color: color-mix(in srgb, var(--color-black) 4%, transparent);
+    }
+
+    .partner-row:not([data-featured]):hover {
+      border-color: var(--color-black);
+    }
+
+    .partner-row:hover .partner-identity {
+      translate: 8px 0;
+    }
+
+    .partner-row:hover .partner-arrow svg {
+      translate: 3px -3px;
+    }
+  }
+}
+
 @keyframes event-row-in {
   from {
     opacity: 0;

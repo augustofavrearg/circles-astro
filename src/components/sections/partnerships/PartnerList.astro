@@ -2,6 +2,7 @@
 import { IconArrowUpRight } from "@tabler/icons-react";
 import type { PartnershipsPage } from "@/domain/content";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
+import { partnerLink } from "@/lib/partner-link";
 
 type Props = PartnershipsPage["partners"];
 const { eyebrow, title, featuredLabel, items } = Astro.props;
@@ -10,18 +11,23 @@ const { eyebrow, title, featuredLabel, items } = Astro.props;
 <!--
   Figma "Why partner with Circles?": the featured partner (logo, label, name) sits above a red rule,
   the rest are rows of logo | description | arrow on desktop and stacked blocks on mobile.
+  The whole row opens the partner's CMS url (or a Google search for its name when it has none);
+  motion lives in .partner-row (global.css).
 -->
 <section class="pt-40 lg:pt-34">
   {(eyebrow || title) && <SectionHeading eyebrow={eyebrow ?? ""} title={title ?? ""} class="items-start text-left" />}
   <ul class:list={["px-4 lg:px-6", eyebrow || title ? "mt-20 lg:mt-16" : "lg:mt-0"]}>
-    {items.map((partner) => (
+    {items.map((partner) => {
+      const link = partnerLink(partner);
+      return (
       <li
         class:list={[
-          "grid lg:grid-cols-[minmax(0,1fr)_650px_48px] lg:items-center lg:gap-x-6",
-          partner.featured ? "border-b border-red py-8" : "border-b border-black/12 py-6 lg:py-8",
+          "partner-row relative grid border-b lg:grid-cols-[minmax(0,1fr)_650px_48px] lg:items-center lg:gap-x-6",
+          partner.featured ? "py-8" : "py-6 lg:py-8",
         ]}
+        data-featured={partner.featured ? "" : undefined}
       >
-        <div class:list={["min-w-0", partner.featured && "lg:flex lg:items-center lg:gap-6"]}>
+        <div class:list={["partner-identity min-w-0", partner.featured && "lg:flex lg:items-center lg:gap-6"]}>
           {partner.logo ? (
             <img
               src={partner.logo}
@@ -40,20 +46,19 @@ const { eyebrow, title, featuredLabel, items } = Astro.props;
           )}
         </div>
         <p class="mt-6 text-[0.9375rem] leading-[1.4] lg:mt-0 lg:text-[0.875rem] lg:leading-[1.5]">{partner.description}</p>
-        {partner.href ? (
-          <a
-            href={partner.href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Visit ${partner.name}`}
-            class="mt-6 flex h-7 w-12 items-center justify-center rounded-full bg-black text-white lg:mt-0"
-          >
-            <IconArrowUpRight size={14} stroke={1.75} />
-          </a>
-        ) : (
-          <span class="hidden lg:block" />
-        )}
+        <!-- The link's ::after covers the row, so the whole row is clickable while the arrow keeps focus. -->
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={link.label}
+          data-fallback={link.isFallback ? "" : undefined}
+          class="partner-arrow mt-6 flex h-7 w-12 items-center justify-center rounded-full bg-black text-white after:absolute after:inset-0 lg:mt-0"
+        >
+          <IconArrowUpRight size={14} stroke={1.75} />
+        </a>
       </li>
-    ))}
+      );
+    })}
   </ul>
 </section>

@@ -490,8 +490,10 @@ Important fields:
 - `published`, `sortOrder`: visibility and order.
 
 Partners appear through the `partners.published` source inside the
-Partnerships Page. Their optional `url` is an external destination; it does not
-create an internal Partner route.
+Partnerships Page. Their optional `url` is an external destination (website or
+social profile, `https://` only); it does not create an internal Partner route.
+The whole partner row opens it in a new tab. A partner without a `url` opens a
+Google search for its name instead, so fill `url` for every published partner.
 
 ### CHFaqs — FAQs
 
