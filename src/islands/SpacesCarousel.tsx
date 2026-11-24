@@ -1,18 +1,22 @@
-import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { IconArrowNarrowRight, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { HomePage, Link, Space } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { PlaceDialog, type Place } from "./PlaceDialog";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { centerFocus, focusStyle } from "@/lib/center-focus";
 
 type SizedSpace = HomePage["network"]["spaces"][number];
 
-/** Figma card sizes: the mix of large, medium and small cards keeps the asymmetric rhythm. */
+/**
+ * Figma card sizes: the mix of large, medium and small cards keeps the asymmetric rhythm. On narrow
+ * screens cards are capped to the viewport minus margins so the focused (scaled-up) card fits whole.
+ */
 const SIZES: Record<SizedSpace["size"], { card: string; image: string }> = {
-  large: { card: "w-[540px]", image: "h-[488px]" },
-  medium: { card: "w-[316px]", image: "h-[388px]" },
-  small: { card: "w-[316px]", image: "h-[232px]" },
+  large: { card: "w-[min(540px,calc(100vw-4rem))]", image: "h-[488px]" },
+  medium: { card: "w-[min(316px,calc(100vw-4rem))]", image: "h-[388px]" },
+  small: { card: "w-[min(316px,calc(100vw-4rem))]", image: "h-[232px]" },
 };
 
 /** Seconds each card takes to drift past on desktop: slow enough to read, never rushed. */
@@ -22,10 +26,14 @@ const SECONDS_PER_CARD = 9;
  * Spaces carousel. Desktop: the cards drift slowly right to left in an endless loop (a second,
  * hidden copy closes the loop), pausing on hover, keyboard focus or the pause button. Mobile and
  * reduced motion: a swipeable row that snaps card by card. Motion lives in .spaces-* (global.css).
+ * The card nearest the centre grows while the others shrink and dim (useCenterFocus), and hovering
+ * a card reveals a short preview before opening its details.
  */
 export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: SizedSpace[]; defaultCta: Link; children?: ReactNode }) {
   const [selected, setSelected] = useState<Place | null>(null);
   const [paused, setPaused] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  useCenterFocus(viewportRef);
 
   function open(space: Space) {
     const { title, image, access, category, address, description, details } = space;
@@ -53,10 +61,12 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
         )}
       </div>
       <div
-        className="spaces-viewport scrollbar-none mt-28 snap-x snap-mandatory scroll-px-4 overflow-x-auto pb-4 lg:mt-20 lg:pl-6"
+        ref={viewportRef}
+        className="spaces-viewport scrollbar-none mt-20 snap-x snap-mandatory scroll-px-4 overflow-x-auto pt-8 pb-10 lg:mt-12 lg:pl-6"
         data-paused={paused ? "" : undefined}
         style={{ "--spaces-duration": `${Math.max(spaces.length, 3) * SECONDS_PER_CARD}s` } as CSSProperties}
       >
+        {/* Vertical padding leaves room for the focused card to grow and lift without being clipped. */}
         {/* Both groups are identical (cards + trailing gap), so drifting by -50% loops seamlessly. */}
         <div className="spaces-track flex w-max items-center px-4 lg:px-0">
           <div className="spaces-group flex items-center gap-12 lg:pr-12">{cards("main")}</div>
@@ -99,9 +109,65 @@ function SpaceCard({ space, index, onOpen, hidden }: { space: SizedSpace; index:
             className="spaces-card-image absolute inset-0 size-full object-cover"
           />
         )}
-        <span className="absolute inset-0 bg-linear-to-b from-black/0 from-55% to-black/40" />
-        <span className="spaces-card-title absolute inset-x-0 bottom-0 p-4 font-display text-h4">{space.title}</span>
+        <span className="spaces-card-shade absolute inset-0 bg-linear-to-b from-black/0 from-55% to-black/40" />
+        <span className="absolute inset-x-0 bottom-0 flex flex-col p-4">
+          <span className="spaces-card-title font-display text-h4">{space.title}</span>
+          {/* Hover/focus preview: collapses to zero height until the card is hovered or focused. */}
+          {(space.description || space.access || space.address) && (
+            <span className="spaces-card-preview grid">
+              <span className="min-h-0 overflow-hidden">
+                {space.description && <span className="mt-2 line-clamp-3 block text-[0.875rem] leading-[1.4] text-white/90">{space.description}</span>}
+                {(space.access || space.address) && (
+                  <span className="mt-2 block text-detail uppercase text-white/70">
+                    {[space.access, space.address].filter(Boolean).join(" · ")}
+                  </span>
+                )}
+                <span className="mt-3 inline-flex items-center gap-1.5 text-detail uppercase">
+                  View details <IconArrowNarrowRight size={14} stroke={1.75} aria-hidden="true" />
+                </span>
+              </span>
+            </span>
+          )}
+        </span>
       </InteractiveButton>
     </article>
   );
+}
+
+/**
+ * Scales and dims every card by its distance to the carousel centre, every frame while the section
+ * is on screen (it follows both the desktop drift and mobile swiping). Off for reduced motion.
+ */
+function useCenterFocus(viewportRef: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = [...viewport.querySelectorAll<HTMLElement>(".spaces-card")];
+    let frame = 0;
+
+    const update = () => {
+      const bounds = viewport.getBoundingClientRect();
+      const center = bounds.left + bounds.width / 2;
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (rect.width === 0) continue; // the loop copy is not rendered on mobile
+        // Layout width/offset are unaffected by the scale transform, so the measurement stays stable.
+        const cardCenter = rect.left + rect.width / 2;
+        const { scale, opacity } = focusStyle(centerFocus(cardCenter, center, bounds.width / 2));
+        card.style.setProperty("--focus-scale", String(scale));
+        card.style.setProperty("--focus-opacity", String(opacity));
+      }
+      frame = requestAnimationFrame(update);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry?.isIntersecting) frame = requestAnimationFrame(update);
+    });
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [viewportRef]);
 }
