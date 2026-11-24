@@ -14,7 +14,9 @@ const { eyebrow, title, description, cta, highlights, image, thumbnail, video } 
   <div class="flex w-full flex-col items-center bg-background px-7 pt-7 pb-6 text-center lg:min-h-[716px] lg:w-[540px] lg:self-stretch">
     <Eyebrow>{eyebrow}</Eyebrow>
     <h2 class="mt-12 font-display text-[2.5rem] leading-[1.15]">{title}</h2>
-    <div class="relative my-12 size-[134px] shrink-0 overflow-hidden lg:my-auto">
+    <!-- The video fills the card's free space: 4:3 at full width on mobile, the remaining height on desktop. -->
+    <div class="relative my-10 aspect-[4/3] w-full max-w-[460px] shrink-0 overflow-hidden lg:aspect-auto lg:min-h-[260px] lg:flex-1 lg:shrink">
+
       {
         video ? (
           <video src={video} poster={thumbnail} autoplay muted loop playsinline preload="metadata" aria-hidden="true" class="size-full object-cover" />
@@ -24,7 +26,7 @@ const { eyebrow, title, description, cta, highlights, image, thumbnail, video } 
       }
     </div>
     <p class="max-w-[480px] text-[0.9375rem] leading-[1.35]">{description}</p>
-    <Button href={cta.href} class="mt-12">{cta.label}</Button>
+    <Button href={cta.href} class="mt-10">{cta.label}</Button>
   </div>
   {highlights.length > 0 && (
     <ul class="mt-auto flex gap-4 text-white lg:flex-1 lg:pb-3">
