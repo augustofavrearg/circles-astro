@@ -1,10 +1,16 @@
 ---
 import { IconArrowUpRight } from "@tabler/icons-react";
 import type { Testimonial } from "@/domain/content";
-const { testimonials } = Astro.props as { testimonials: Testimonial[] };
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+
+type Props = { testimonials: Testimonial[]; eyebrow?: string; title?: string };
+const { testimonials, eyebrow = "Reviews", title = "What our members say" } = Astro.props;
 ---
 
-<section aria-label="Guest reviews" class="scrollbar-none flex snap-x scroll-px-4 overflow-x-auto px-4 pt-28 pb-20 lg:scroll-px-6 lg:px-6 lg:pt-24 lg:pb-40">
+<!-- Guest reviews: a heading, then a swipeable row of quotes. -->
+<section aria-labelledby="reviews-heading" class="pt-28 pb-20 lg:pt-24 lg:pb-40">
+  <SectionHeading {eyebrow} {title} headingId="reviews-heading" />
+  <div class="scrollbar-none mt-12 flex snap-x scroll-px-4 overflow-x-auto px-4 lg:mt-16 lg:scroll-px-6 lg:px-6">
   {testimonials.map((testimonial) => (
     <figure class="flex min-h-[272px] w-[313px] shrink-0 snap-start flex-col border-r border-black/12 pr-6 not-first:pl-12 box-content lg:w-[405px]">
       <blockquote class="line-clamp-4 font-display text-[1.25rem] leading-[1.1]">{testimonial.quote}</blockquote>
@@ -21,4 +27,5 @@ const { testimonials } = Astro.props as { testimonials: Testimonial[] };
       </figcaption>
     </figure>
   ))}
+  </div>
 </section>
