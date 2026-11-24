@@ -1,49 +1,113 @@
 import { IconArrowNarrowRight, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import type { HomePage, Link, Space } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
+import { centerFocus, focusStyle, wrapLoop } from "@/lib/center-focus";
 import { PlaceDialog, type Place } from "./PlaceDialog";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
-import { centerFocus, focusStyle } from "@/lib/center-focus";
 
 type SizedSpace = HomePage["network"]["spaces"][number];
 
-/**
- * Figma card sizes: the mix of large, medium and small cards keeps the asymmetric rhythm. On narrow
- * screens cards are capped to the viewport minus margins so the focused (scaled-up) card fits whole.
- */
-const SIZES: Record<SizedSpace["size"], { card: string; image: string }> = {
-  large: { card: "w-[min(540px,calc(100vw-4rem))]", image: "h-[488px]" },
-  medium: { card: "w-[min(316px,calc(100vw-4rem))]", image: "h-[388px]" },
-  small: { card: "w-[min(316px,calc(100vw-4rem))]", image: "h-[232px]" },
-};
+/** Every card shares one size; on narrow screens it is capped so the focused (scaled) card fits. */
+const CARD = { card: "w-[min(420px,calc(100vw-4rem))]", image: "h-[460px]" };
+/** Desktop auto-drift speed, in pixels per second: slow enough to read. */
+const DRIFT_SPEED = 40;
+/** How long the drift waits after the visitor drags, swipes or presses a key. */
+const RESUME_AFTER_MS = 2500;
+/** Pointer travel (px) after which a press counts as a drag rather than a click. */
+const DRAG_THRESHOLD = 6;
+/** Inertia keeps this fraction of its speed per second: a short glide, then the nearest card centres. */
+const FRICTION = 0.002;
+/** Below this speed (px/s) the glide hands over to smooth centring. */
+const SETTLE_SPEED = 60;
 
-/** Seconds each card takes to drift past on desktop: slow enough to read, never rushed. */
-const SECONDS_PER_CARD = 9;
-
 /**
- * Spaces carousel. Desktop: the cards drift slowly right to left in an endless loop (a second,
- * hidden copy closes the loop), pausing on hover, keyboard focus or the pause button. Mobile and
- * reduced motion: a swipeable row that snaps card by card. Motion lives in .spaces-* (global.css).
- * The card nearest the centre grows while the others shrink and dim (useCenterFocus), and hovering
- * a card reveals a short preview before opening its details.
+ * Spaces carousel: an endless row of equal cards (three identical groups; the middle one is the
+ * real, focusable copy). The card nearest the centre grows while the others shrink and dim.
+ * Desktop drifts slowly right to left; everyone can move it by dragging with the mouse, swiping,
+ * trackpad/shift+wheel or the arrow keys, and the drift pauses on hover, focus, interaction or the
+ * pause button. Reduced motion: no drift and no scaling, just a scrollable row.
  */
 export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: SizedSpace[]; defaultCta: Link; children?: ReactNode }) {
   const [selected, setSelected] = useState<Place | null>(null);
   const [paused, setPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
-  useCenterFocus(viewportRef);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const motion = useCarouselMotion(viewportRef, pausedRef);
+  const drag = useRef({ active: false, startX: 0, startScroll: 0, lastX: 0, lastTime: 0, velocity: 0, moved: false });
 
   function open(space: Space) {
     const { title, image, access, category, address, description, details } = space;
     setSelected({ title, image, access, category, address, details: { ...details, about: details?.about ?? description } });
   }
 
-  const cards = (copy: "main" | "loop") =>
-    spaces.map((space, index) => (
-      <SpaceCard key={`${copy}-${space.title}`} space={space} index={index} onOpen={open} hidden={copy === "loop"} />
-    ));
+  // Mouse drag (touch and pen keep native scrolling, which feels better on phones).
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0 || !viewportRef.current) return;
+    drag.current = { active: true, startX: event.clientX, startScroll: viewportRef.current.scrollLeft, lastX: event.clientX, lastTime: performance.now(), velocity: 0, moved: false };
+    motion.interact();
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const state = drag.current;
+    const viewport = viewportRef.current;
+    if (!state.active || !viewport) return;
+    const delta = event.clientX - state.startX;
+    if (!state.moved && Math.abs(delta) > DRAG_THRESHOLD) {
+      state.moved = true;
+      setDragging(true);
+      viewport.setPointerCapture(event.pointerId);
+    }
+    if (!state.moved) return;
+    const now = performance.now();
+    state.velocity = (event.clientX - state.lastX) / Math.max(now - state.lastTime, 1);
+    state.lastX = event.clientX;
+    state.lastTime = now;
+    motion.setPosition(state.startScroll - delta);
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    const state = drag.current;
+    if (!state.active) return;
+    state.active = false;
+    setDragging(false);
+    if (viewportRef.current?.hasPointerCapture(event.pointerId)) viewportRef.current.releasePointerCapture(event.pointerId);
+    if (state.moved) motion.fling(-state.velocity * 1000);
+  }
+
+  // A drag must not also open the card it started on.
+  function onClickCapture(event: MouseEvent<HTMLDivElement>) {
+    if (!drag.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    drag.current.moved = false;
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    motion.step(event.key === "ArrowRight" ? 1 : -1);
+  }
+
+  const group = (copy: "before" | "main" | "after") => (
+    <div className="spaces-group flex items-center gap-12 pr-12" aria-hidden={copy === "main" ? undefined : true}>
+      {spaces.map((space, index) => (
+        <SpaceCard key={`${copy}-${space.title}`} space={space} index={index} onOpen={open} hidden={copy !== "main"} />
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -60,18 +124,28 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
           </InteractiveButton>
         )}
       </div>
+      {/* Vertical padding leaves room for the focused card to grow and lift without being clipped. */}
       <div
         ref={viewportRef}
-        className="spaces-viewport scrollbar-none mt-20 snap-x snap-mandatory scroll-px-4 overflow-x-auto pt-8 pb-10 lg:mt-12 lg:pl-6"
-        data-paused={paused ? "" : undefined}
-        style={{ "--spaces-duration": `${Math.max(spaces.length, 3) * SECONDS_PER_CARD}s` } as CSSProperties}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Circles House spaces. Drag, swipe or use the arrow keys to browse."
+        tabIndex={0}
+        className="spaces-viewport scrollbar-none mt-20 overflow-x-auto pt-10 pb-12 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-12"
+        data-dragging={dragging ? "" : undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClickCapture={onClickCapture}
+        onKeyDown={onKeyDown}
+        onWheel={() => motion.interact()}
+        onTouchStart={() => motion.interact()}
       >
-        {/* Vertical padding leaves room for the focused card to grow and lift without being clipped. */}
-        {/* Both groups are identical (cards + trailing gap), so drifting by -50% loops seamlessly. */}
-        <div className="spaces-track flex w-max items-center px-4 lg:px-0">
-          <div className="spaces-group flex items-center gap-12 lg:pr-12">{cards("main")}</div>
-          {/* Desktop loop only: an identical copy (hidden from assistive tech, untabbable) so the drift never shows a gap. */}
-          <div className="spaces-group spaces-loop items-center gap-12 lg:pr-12" aria-hidden="true">{cards("loop")}</div>
+        <div className="spaces-track flex w-max items-center">
+          {group("before")}
+          {group("main")}
+          {group("after")}
         </div>
       </div>
 
@@ -81,10 +155,9 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
 }
 
 function SpaceCard({ space, index, onOpen, hidden }: { space: SizedSpace; index: number; onOpen: (space: Space) => void; hidden: boolean }) {
-  const size = SIZES[space.size];
   const showPlaceholder = USE_MEDIA_PLACEHOLDERS || !space.image;
   return (
-    <article className={`spaces-card group shrink-0 snap-start ${size.card}`} style={{ "--enter-index": Math.min(index, 6) } as CSSProperties}>
+    <article className={`spaces-card group shrink-0 ${CARD.card}`} style={{ "--enter-index": Math.min(index, 6) } as CSSProperties}>
       <p className="mb-1.5 flex gap-2 text-detail uppercase">
         {space.category}
         {space.comingSoon && <span className="text-red">Coming soon</span>}
@@ -94,18 +167,20 @@ function SpaceCard({ space, index, onOpen, hidden }: { space: SizedSpace; index:
         onClick={() => onOpen(space)}
         aria-haspopup="dialog"
         tabIndex={hidden ? -1 : undefined}
-        className={`spaces-card-media relative block w-full overflow-hidden text-left text-white ${size.image}`}
+        draggable={false}
+        className={`spaces-card-media relative block w-full overflow-hidden text-left text-white ${CARD.image}`}
       >
         {showPlaceholder ? (
           <span aria-hidden className={`absolute inset-0 ${mediaPlaceholderClass(alternatingMediaPlaceholder(index))}`} />
         ) : (
           <img
-            src={wixImageUrl(space.image, space.size === "large" ? 960 : 640)}
+            src={wixImageUrl(space.image, 840)}
             srcSet={wixImageSrcSet(space.image)}
-            sizes={space.size === "large" ? "540px" : "316px"}
+            sizes="420px"
             alt=""
             loading="lazy"
             decoding="async"
+            draggable={false}
             className="spaces-card-image absolute inset-0 size-full object-cover"
           />
         )}
@@ -134,40 +209,181 @@ function SpaceCard({ space, index, onOpen, hidden }: { space: SizedSpace; index:
   );
 }
 
+type CarouselMotion = {
+  /** Records a manual interaction: the drift waits before resuming. */
+  interact(): void;
+  /** Jumps to a scroll position (dragging). */
+  setPosition(position: number): void;
+  /** Continues with inertia (px/s), then centres the nearest card. */
+  fling(velocity: number): void;
+  /** Centres the next (1) or previous (-1) card. */
+  step(direction: 1 | -1): void;
+};
+
 /**
- * Scales and dims every card by its distance to the carousel centre, every frame while the section
- * is on screen (it follows both the desktop drift and mobile swiping). Off for reduced motion.
+ * One animation loop for the whole carousel while it is on screen: keeps the scroll inside the
+ * middle copy (endless loop), drifts on desktop, plays drag inertia and smooth centring, and scales
+ * every card by its distance to the centre.
  */
-function useCenterFocus(viewportRef: RefObject<HTMLDivElement | null>) {
+function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, pausedRef: { current: boolean }): CarouselMotion {
+  const api = useRef<CarouselMotion>({ interact() {}, setPosition() {}, fling() {}, step() {} });
+
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!viewport) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canDrift = !reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const groups = [...viewport.querySelectorAll<HTMLElement>(".spaces-group")];
     const cards = [...viewport.querySelectorAll<HTMLElement>(".spaces-card")];
+    const groupWidth = () => groups[1]?.offsetWidth ?? 0;
+
+    let position = 0; // our own float position: browsers may round scrollLeft
+    let lastWritten = -1;
+    let lastTime = performance.now();
+    let resumeAt = 0;
+    let velocity = 0; // inertia, px/s
+    let target: number | null = null; // smooth centring destination
+    let hovered = false;
+    let pointerDown = false;
+    let nativeScrollAt = 0; // last time native scrolling (wheel/trackpad/touch) moved the row
     let frame = 0;
 
-    const update = () => {
-      const bounds = viewport.getBoundingClientRect();
-      const center = bounds.left + bounds.width / 2;
-      for (const card of cards) {
-        const rect = card.getBoundingClientRect();
-        if (rect.width === 0) continue; // the loop copy is not rendered on mobile
-        // Layout width/offset are unaffected by the scale transform, so the measurement stays stable.
-        const cardCenter = rect.left + rect.width / 2;
-        const { scale, opacity } = focusStyle(centerFocus(cardCenter, center, bounds.width / 2));
-        card.style.setProperty("--focus-scale", String(scale));
-        card.style.setProperty("--focus-opacity", String(opacity));
-      }
-      frame = requestAnimationFrame(update);
+    /** Moves the row; when the loop wraps by one group, the centring destination moves with it. */
+    const write = (next: number) => {
+      const wrapped = wrapLoop(next, groupWidth());
+      if (target !== null) target += wrapped - next;
+      position = wrapped;
+      viewport.scrollLeft = position;
+      lastWritten = viewport.scrollLeft;
     };
 
+    /** Signed distance from the viewport centre to the nearest card centre (or the next one in a direction). */
+    const cardOffset = (direction: -1 | 0 | 1 = 0) => {
+      const center = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
+      const offsets = cards
+        .filter((card) => card.offsetWidth > 0)
+        .map((card) => {
+          const rect = card.getBoundingClientRect();
+          return rect.left + rect.width / 2 - center;
+        })
+        .filter((offset) => (direction > 0 ? offset > 8 : direction < 0 ? offset < -8 : true))
+        .sort((a, b) => Math.abs(a) - Math.abs(b));
+      return offsets[0] ?? 0;
+    };
+
+    // Start on the real (middle) copy.
+    write(groupWidth());
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // Native scrolling (touch, trackpad, wheel) moved the row: adopt it and keep it in the loop.
+      if (Math.abs(viewport.scrollLeft - lastWritten) > 1) {
+        target = null;
+        velocity = 0;
+        nativeScrollAt = now;
+        write(viewport.scrollLeft);
+      } else if (nativeScrollAt && now - nativeScrollAt > 160 && !pointerDown && !coarse) {
+        // Trackpad or wheel stopped: centre the nearest card (touch devices use CSS snapping).
+        nativeScrollAt = 0;
+        target = position + cardOffset();
+      }
+
+      if (Math.abs(velocity) > SETTLE_SPEED) {
+        write(position + velocity * dt);
+        velocity *= Math.pow(FRICTION, dt);
+        if (Math.abs(velocity) <= SETTLE_SPEED) {
+          velocity = 0;
+          target = position + cardOffset();
+        }
+      } else if (target !== null) {
+        const remaining = target - position;
+        if (Math.abs(remaining) < 0.5) {
+          target = null;
+        } else {
+          write(position + remaining * Math.min(1, dt * 8));
+        }
+      } else if (canDrift && !pausedRef.current && !hovered && now > resumeAt && !viewport.matches(":focus-within")) {
+        write(position + DRIFT_SPEED * dt);
+      }
+
+      if (!reducedMotion) {
+        const bounds = viewport.getBoundingClientRect();
+        const center = bounds.left + bounds.width / 2;
+        for (const card of cards) {
+          const rect = card.getBoundingClientRect();
+          if (rect.width === 0 || rect.right < bounds.left - rect.width || rect.left > bounds.right + rect.width) continue;
+          const { scale, opacity } = focusStyle(centerFocus(rect.left + rect.width / 2, center, bounds.width / 2));
+          card.style.setProperty("--focus-scale", String(scale));
+          card.style.setProperty("--focus-opacity", String(opacity));
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    const interact = () => {
+      resumeAt = performance.now() + RESUME_AFTER_MS;
+    };
+    api.current = {
+      interact,
+      setPosition(next) {
+        interact();
+        velocity = 0;
+        target = null;
+        write(next);
+      },
+      fling(next) {
+        interact();
+        velocity = Math.abs(next) > SETTLE_SPEED ? next : 0;
+        if (velocity === 0) target = position + cardOffset();
+      },
+      step(direction) {
+        interact();
+        velocity = 0;
+        target = position + cardOffset(direction);
+      },
+    };
+
+    const onEnter = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === "mouse") hovered = true;
+    };
+    const onLeave = () => {
+      hovered = false;
+    };
+    const onDown = () => {
+      pointerDown = true;
+    };
+    const onUp = () => {
+      pointerDown = false;
+    };
+    viewport.addEventListener("pointerenter", onEnter);
+    viewport.addEventListener("pointerleave", onLeave);
+    viewport.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
     const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
-      if (entry?.isIntersecting) frame = requestAnimationFrame(update);
+      if (entry?.isIntersecting) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
     });
     observer.observe(viewport);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      viewport.removeEventListener("pointerenter", onEnter);
+      viewport.removeEventListener("pointerleave", onLeave);
+      viewport.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
     };
-  }, [viewportRef]);
+  }, [viewportRef, pausedRef]);
+
+  return {
+    interact: () => api.current.interact(),
+    setPosition: (position) => api.current.setPosition(position),
+    fling: (velocity) => api.current.fling(velocity),
+    step: (direction) => api.current.step(direction),
+  };
 }

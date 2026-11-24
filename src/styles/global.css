@@ -370,16 +370,29 @@
 }
 
 /*
-  Spaces carousel (SpacesCarousel.tsx). Unlayered on purpose: these display rules must win over
-  Tailwind utilities. Desktop drifts in a loop; mobile and reduced motion keep a swipeable row.
+  Spaces carousel (SpacesCarousel.tsx). Unlayered on purpose: these rules must win over Tailwind
+  utilities. Scrolling, drift and centre focus are driven by JS; CSS handles looks and hover.
 */
-.spaces-loop,
 .spaces-toggle {
   display: none;
 }
 
+.spaces-viewport {
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+
+.spaces-viewport[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.spaces-viewport[data-dragging] .spaces-card-media {
+  pointer-events: none;
+}
+
 /*
-  Centre focus (useCenterFocus sets the variables; without JS every card stays at full size).
+  Centre focus (the carousel sets the variables; without JS every card stays at full size).
   The whole card scales so its label grows with it; only the image dims.
 */
 .spaces-card {
@@ -391,12 +404,6 @@
   opacity: var(--focus-opacity, 1);
 }
 
-/* Hover preview: description, access/address and "View details" unfold below the title. */
-.spaces-card-preview {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-
 /* The card being previewed always comes fully into focus, wherever it sits. */
 .spaces-card:hover,
 .spaces-card:has(:focus-visible) {
@@ -406,6 +413,12 @@
 .spaces-card:hover .spaces-card-media,
 .spaces-card:has(:focus-visible) .spaces-card-media {
   opacity: 1;
+}
+
+/* Hover preview: description, access/address and "View details" unfold below the title. */
+.spaces-card-preview {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 
 .spaces-card:hover .spaces-card-preview,
@@ -420,26 +433,39 @@
   --tw-gradient-from-position: 15%;
 }
 
+/* Touch: swipes settle with the nearest card centred (the loop jumps by whole groups, keeping alignment). */
+@media (pointer: coarse) {
+  .spaces-viewport {
+    scroll-snap-type: x mandatory;
+  }
+
+  .spaces-card {
+    scroll-snap-align: center;
+  }
+}
+
+/* The pause button only matters where the row drifts on its own. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spaces-toggle {
+    display: flex;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .spaces-card .spaces-card-media {
     transition:
       box-shadow 360ms ease-out,
-      opacity 260ms ease-out;
+      opacity 200ms ease-out;
   }
 
-  /* scale follows the per-frame centre focus; the drift is slow, so 260ms never lags visibly. */
   .spaces-card {
     transition:
-      scale 260ms ease-out,
+      scale 200ms ease-out,
       translate 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .spaces-card .spaces-card-image {
     transition: scale 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .spaces-card .spaces-card-title {
-    transition: translate 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .spaces-card .spaces-card-preview {
@@ -450,15 +476,6 @@
 
   .spaces-card .spaces-card-shade {
     transition: --tw-gradient-to 360ms ease-out, --tw-gradient-from-position 360ms ease-out;
-  }
-
-  /* Cards rise in as the section scrolls into view. */
-  @supports (animation-timeline: view()) {
-    .spaces-card {
-      animation: event-row-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
   }
 
   @media (hover: hover) {
@@ -477,39 +494,20 @@
       scale: 1.06;
     }
 
-
+    /* While dragging, hover effects would flicker under the moving pointer. */
+    .spaces-viewport[data-dragging] .spaces-card {
+      translate: none;
+    }
   }
 
   @media (min-width: 64rem) {
+    /* Soft edges so cards fade in and out instead of being cut. */
     .spaces-viewport {
-      overflow: hidden;
-      scroll-snap-type: none;
-      /* Soft edges so cards fade in and out instead of being cut. */
       mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
     }
-
-    .spaces-loop,
-    .spaces-toggle {
-      display: flex;
-    }
-
-    .spaces-track {
-      animation: spaces-drift var(--spaces-duration, 45s) linear infinite;
-    }
-
-    .spaces-viewport:hover .spaces-track,
-    .spaces-viewport:focus-within .spaces-track,
-    .spaces-viewport[data-paused] .spaces-track {
-      animation-play-state: paused;
-    }
   }
 }
 
-@keyframes spaces-drift {
-  to {
-    transform: translateX(-50%);
-  }
-}
 
 @keyframes event-row-in {
   from {
