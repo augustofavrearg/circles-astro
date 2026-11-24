@@ -111,23 +111,19 @@ export async function getBlogPostsPage(page = 1, pageSize = 18, categorySlug?: s
   };
 }
 
-export async function getFeaturedBlogPosts(limit = 6): Promise<NewsItem[]> {
-  let [result, categoryItems] = await Promise.all([
+/**
+ * Home "news" posts: always the latest published posts, newest first. The Wix "featured" flag is
+ * intentionally ignored so a new post shows up without anyone having to mark it.
+ */
+export async function getLatestBlogPosts(limit = 6): Promise<NewsItem[]> {
+  const [result, categoryItems] = await Promise.all([
     posts.listPosts({
-      featured: true,
       sort: "PUBLISHED_DATE_DESC",
       paging: { limit: Math.min(100, Math.max(1, limit)) },
       fieldsets: ["URL"],
     }),
     blogCategories(),
   ]);
-  if (!result.posts?.length) {
-    result = await posts.listPosts({
-      sort: "PUBLISHED_DATE_DESC",
-      paging: { limit: Math.min(100, Math.max(1, limit)) },
-      fieldsets: ["URL"],
-    });
-  }
   const labels = new Map(categoryItems.map((category) => [category.id, category.label]));
   return (result.posts ?? []).map((post) => mapBlogPost(post, labels));
 }

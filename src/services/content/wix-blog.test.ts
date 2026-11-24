@@ -10,7 +10,7 @@ vi.mock("@wix/blog", () => ({
   posts: { listPosts: mocks.listPosts },
 }));
 
-import { getBlogPostsPage } from "./wix-blog";
+import { getBlogPostsPage, getLatestBlogPosts } from "./wix-blog";
 
 describe("Wix Blog archive", () => {
   beforeEach(() => {
@@ -50,5 +50,14 @@ describe("Wix Blog archive", () => {
       items: [],
     });
     expect(missingCategory).not.toHaveProperty("activeCategory");
+  });
+
+  it("lists the latest published posts for the home, whether or not they are featured", async () => {
+    await getLatestBlogPosts(6);
+
+    expect(mocks.listPosts).toHaveBeenCalledTimes(1);
+    const options = mocks.listPosts.mock.calls[0]?.[0];
+    expect(options).toMatchObject({ sort: "PUBLISHED_DATE_DESC", paging: { limit: 6 } });
+    expect(options).not.toHaveProperty("featured");
   });
 });

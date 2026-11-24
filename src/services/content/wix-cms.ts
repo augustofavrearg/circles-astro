@@ -59,7 +59,7 @@ import {
 } from "./wix-mappers";
 import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withoutPostsNavigation } from "@/config/navigation";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
-import { getBlogPost, getBlogPostsPage, getFeaturedBlogPosts } from "./wix-blog";
+import { getBlogPost, getBlogPostsPage, getLatestBlogPosts } from "./wix-blog";
 import { parseEditorialEntityReference, parseSectionSource } from "@/domain/editorial";
 import { normalizeMembershipCta } from "./membership-cta";
 import { sectionDocumentKey } from "./wix-composition";
@@ -823,7 +823,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
     queryPublished(COLLECTIONS.spaces),
     queryPublished(COLLECTIONS.events, 100, "homeSortOrder"),
     queryPublished(COLLECTIONS.testimonials, 100, "homeSortOrder"),
-    getFeaturedBlogPosts(6),
+    getLatestBlogPosts(6),
   ]);
   const page = requireCompleteHomePage(composedPage);
   const locationById = new Map(locations.map((location) => [asText(location._id), location]));
