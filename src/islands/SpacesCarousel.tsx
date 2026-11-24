@@ -1,5 +1,5 @@
-import { IconArrowNarrowLeft, IconArrowNarrowRight } from "@tabler/icons-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { HomePage, Link, Space } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
@@ -8,80 +8,100 @@ import { InteractiveButton } from "@/components/ui/InteractiveButton";
 
 type SizedSpace = HomePage["network"]["spaces"][number];
 
-/** Figma card sizes; mobile uses the same ones and lets the track scroll. */
+/** Figma card sizes: the mix of large, medium and small cards keeps the asymmetric rhythm. */
 const SIZES: Record<SizedSpace["size"], { card: string; image: string }> = {
   large: { card: "w-[540px]", image: "h-[488px]" },
   medium: { card: "w-[316px]", image: "h-[388px]" },
   small: { card: "w-[316px]", image: "h-[232px]" },
 };
 
+/** Seconds each card takes to drift past on desktop: slow enough to read, never rushed. */
+const SECONDS_PER_CARD = 9;
+
+/**
+ * Spaces carousel. Desktop: the cards drift slowly right to left in an endless loop (a second,
+ * hidden copy closes the loop), pausing on hover, keyboard focus or the pause button. Mobile and
+ * reduced motion: a swipeable row that snaps card by card. Motion lives in .spaces-* (global.css).
+ */
 export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: SizedSpace[]; defaultCta: Link; children?: ReactNode }) {
-  const trackRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Place | null>(null);
-
-  // Figma's resting state on desktop: the second card starts at ~17% of the width, so the first one peeks in.
-  useEffect(() => {
-    const track = trackRef.current;
-    const second = track?.children[1] as HTMLElement | undefined;
-    if (!track || !second || !window.matchMedia("(min-width: 64rem)").matches) return;
-    track.scrollLeft = Math.max(0, second.offsetLeft - Math.round(track.clientWidth * 0.17));
-  }, []);
-
-  function move(direction: number) {
-    trackRef.current?.scrollBy({ left: direction * Math.min(window.innerWidth * 0.8, 564), behavior: "smooth" });
-  }
+  const [paused, setPaused] = useState(false);
 
   function open(space: Space) {
     const { title, image, access, category, address, description, details } = space;
     setSelected({ title, image, access, category, address, details: { ...details, about: details?.about ?? description } });
   }
 
+  const cards = (copy: "main" | "loop") =>
+    spaces.map((space, index) => (
+      <SpaceCard key={`${copy}-${space.title}`} space={space} index={index} onOpen={open} hidden={copy === "loop"} />
+    ));
+
   return (
     <>
       <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-end lg:gap-4 lg:pr-6">
         <div className="w-full min-w-0 lg:flex-1">{children}</div>
-        <div className="flex shrink-0 gap-4 lg:pb-2">
-          <InteractiveButton onClick={() => move(-1)} aria-label="Previous spaces" className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white">
-            <IconArrowNarrowLeft size={17} />
+        {spaces.length > 1 && (
+          <InteractiveButton
+            onClick={() => setPaused((value) => !value)}
+            aria-pressed={paused}
+            aria-label={paused ? "Play the spaces carousel" : "Pause the spaces carousel"}
+            className="spaces-toggle size-8.5 shrink-0 items-center justify-center rounded-full border border-black/20 lg:mb-2"
+          >
+            {paused ? <IconPlayerPlay size={15} stroke={1.75} /> : <IconPlayerPause size={15} stroke={1.75} />}
           </InteractiveButton>
-          <InteractiveButton onClick={() => move(1)} aria-label="Next spaces" className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white">
-            <IconArrowNarrowRight size={17} />
-          </InteractiveButton>
-        </div>
+        )}
       </div>
-      <div ref={trackRef} className="scrollbar-none mt-28 flex snap-x scroll-px-4 items-center gap-12 overflow-x-auto px-4 pb-4 lg:mt-20 lg:snap-none lg:px-6">
-        {spaces.map((space, index) => {
-          const size = SIZES[space.size];
-          const showPlaceholder = USE_MEDIA_PLACEHOLDERS || !space.image;
-          return (
-            <article key={space.title} className={`group shrink-0 snap-start ${size.card}`}>
-              <p className="mb-1.5 flex gap-2 text-detail uppercase">
-                {space.category}
-                {space.comingSoon && <span className="text-red">Coming soon</span>}
-              </p>
-              <InteractiveButton motion="card" onClick={() => open(space)} aria-haspopup="dialog" className={`relative block w-full overflow-hidden text-left text-white ${size.image}`}>
-                {showPlaceholder ? (
-                  <span aria-hidden className={`absolute inset-0 ${mediaPlaceholderClass(alternatingMediaPlaceholder(index))}`} />
-                ) : (
-                  <img
-                    src={wixImageUrl(space.image, space.size === "large" ? 960 : 640)}
-                    srcSet={wixImageSrcSet(space.image)}
-                    sizes={space.size === "large" ? "540px" : "316px"}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                )}
-                <span className="absolute inset-0 bg-linear-to-b from-black/0 from-55% to-black/40" />
-                <span className="absolute inset-x-0 bottom-0 p-4 font-display text-h4">{space.title}</span>
-              </InteractiveButton>
-            </article>
-          );
-        })}
+      <div
+        className="spaces-viewport scrollbar-none mt-28 snap-x snap-mandatory scroll-px-4 overflow-x-auto pb-4 lg:mt-20 lg:pl-6"
+        data-paused={paused ? "" : undefined}
+        style={{ "--spaces-duration": `${Math.max(spaces.length, 3) * SECONDS_PER_CARD}s` } as CSSProperties}
+      >
+        {/* Both groups are identical (cards + trailing gap), so drifting by -50% loops seamlessly. */}
+        <div className="spaces-track flex w-max items-center px-4 lg:px-0">
+          <div className="spaces-group flex items-center gap-12 lg:pr-12">{cards("main")}</div>
+          {/* Desktop loop only: an identical copy (hidden from assistive tech, untabbable) so the drift never shows a gap. */}
+          <div className="spaces-group spaces-loop items-center gap-12 lg:pr-12" aria-hidden="true">{cards("loop")}</div>
+        </div>
       </div>
 
       <PlaceDialog place={selected} onClose={() => setSelected(null)} defaultCta={defaultCta} />
     </>
+  );
+}
+
+function SpaceCard({ space, index, onOpen, hidden }: { space: SizedSpace; index: number; onOpen: (space: Space) => void; hidden: boolean }) {
+  const size = SIZES[space.size];
+  const showPlaceholder = USE_MEDIA_PLACEHOLDERS || !space.image;
+  return (
+    <article className={`spaces-card group shrink-0 snap-start ${size.card}`} style={{ "--enter-index": Math.min(index, 6) } as CSSProperties}>
+      <p className="mb-1.5 flex gap-2 text-detail uppercase">
+        {space.category}
+        {space.comingSoon && <span className="text-red">Coming soon</span>}
+      </p>
+      <InteractiveButton
+        motion="card"
+        onClick={() => onOpen(space)}
+        aria-haspopup="dialog"
+        tabIndex={hidden ? -1 : undefined}
+        className={`spaces-card-media relative block w-full overflow-hidden text-left text-white ${size.image}`}
+      >
+        {showPlaceholder ? (
+          <span aria-hidden className={`absolute inset-0 ${mediaPlaceholderClass(alternatingMediaPlaceholder(index))}`} />
+        ) : (
+          <img
+            src={wixImageUrl(space.image, space.size === "large" ? 960 : 640)}
+            srcSet={wixImageSrcSet(space.image)}
+            sizes={space.size === "large" ? "540px" : "316px"}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="spaces-card-image absolute inset-0 size-full object-cover"
+          />
+        )}
+        <span className="absolute inset-0 bg-linear-to-b from-black/0 from-55% to-black/40" />
+        <span className="spaces-card-title absolute inset-x-0 bottom-0 p-4 font-display text-h4">{space.title}</span>
+      </InteractiveButton>
+    </article>
   );
 }

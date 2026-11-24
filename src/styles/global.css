@@ -369,6 +369,84 @@
   }
 }
 
+/*
+  Spaces carousel (SpacesCarousel.tsx). Unlayered on purpose: these display rules must win over
+  Tailwind utilities. Desktop drifts in a loop; mobile and reduced motion keep a swipeable row.
+*/
+.spaces-loop,
+.spaces-toggle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spaces-card .spaces-card-media {
+    transition: translate 360ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 360ms ease-out;
+  }
+
+  .spaces-card .spaces-card-image {
+    transition: scale 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .spaces-card .spaces-card-title {
+    transition: translate 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Cards rise in as the section scrolls into view. */
+  @supports (animation-timeline: view()) {
+    .spaces-card {
+      animation: event-row-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+
+  @media (hover: hover) {
+    .spaces-card:hover .spaces-card-media,
+    .spaces-card:has(:focus-visible) .spaces-card-media {
+      translate: 0 -8px;
+      box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--color-black) 45%, transparent);
+    }
+
+    .spaces-card:hover .spaces-card-image {
+      scale: 1.06;
+    }
+
+    .spaces-card:hover .spaces-card-title {
+      translate: 6px 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .spaces-viewport {
+      overflow: hidden;
+      scroll-snap-type: none;
+      /* Soft edges so cards fade in and out instead of being cut. */
+      mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+    }
+
+    .spaces-loop,
+    .spaces-toggle {
+      display: flex;
+    }
+
+    .spaces-track {
+      animation: spaces-drift var(--spaces-duration, 45s) linear infinite;
+    }
+
+    .spaces-viewport:hover .spaces-track,
+    .spaces-viewport:focus-within .spaces-track,
+    .spaces-viewport[data-paused] .spaces-track {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes spaces-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @keyframes event-row-in {
   from {
     opacity: 0;
