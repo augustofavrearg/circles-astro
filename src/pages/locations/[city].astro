@@ -3,7 +3,6 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 import LocationHero from "@/components/sections/locations/LocationHero.astro";
 import LocationSpaces from "@/components/sections/locations/LocationSpaces.astro";
 import ExperiencesCarousel from "@/components/sections/locations/ExperiencesCarousel.astro";
-import HouseManager from "@/components/sections/locations/HouseManager.astro";
 import RoomCard from "@/components/sections/shared/RoomCard.astro";
 import MemberDiscounts from "@/components/sections/shared/MemberDiscounts.astro";
 import Testimonials from "@/components/sections/shared/Testimonials.astro";
@@ -125,7 +124,6 @@ const tabs = [
     <Testimonials testimonials={home.testimonials} />
   </div>
 
-  <HouseManager {...page.manager} />
   <Faq {...page.faq} centered uppercase={false} />
 
   {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}

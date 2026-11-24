@@ -868,14 +868,6 @@ export const locationPagesFixture: LocationPage[] = [
       address: "Camí de Vallvidrera al Tibidabo, 5, 08017 Barcelona, Spain",
       mapHref: "https://www.google.com/maps/search/?api=1&query=Cam%C3%AD%20de%20Vallvidrera%20al%20Tibidabo%2C%205%2C%2008017%20Barcelona",
     },
-    manager: {
-      eyebrow: "Meet your House Manager",
-      title: "Hi, I'm Teagan, community manager.",
-      paragraphs: [
-        "I’ll make sure you will enjoy your time in Circles House—whether that’s joining our events, discovering the best work spots, or connecting with like-minded members who make this place special.",
-        "Connect with fellow members who share your passions and interests, you’ll find that this community is what makes Circles House a truly special place to be.",
-      ],
-    },
     faq: locationFaq,
   },
 ];

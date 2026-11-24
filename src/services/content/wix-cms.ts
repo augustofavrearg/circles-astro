@@ -970,7 +970,7 @@ function requireCompleteLifePage(page: Partial<LifePage>): LifePage {
 }
 
 function requireCompleteLocationPage(page: Partial<LocationPage>, slug: string): LocationPage {
-  const requiredSections = ["seo", "hero", "space", "rooms", "band", "experiences", "location", "manager", "faq"] as const;
+  const requiredSections = ["seo", "hero", "space", "rooms", "band", "experiences", "location", "faq"] as const;
   for (const key of requiredSections) {
     if (!page[key] || typeof page[key] !== "object") {
       throw new Error(`CHPages item "location:${slug}" is missing the required "location.${key}" content.`);
@@ -990,9 +990,6 @@ function requireCompleteLocationPage(page: Partial<LocationPage>, slug: string):
   }
   if (!page.experiences?.items.length) {
     throw new Error(`CHPageSections item "location-${slug}.experiences" requires at least one published item.`);
-  }
-  if (!page.manager?.paragraphs.length) {
-    throw new Error(`CHPageSections item "location-${slug}.manager" requires manager copy or a related house manager.`);
   }
   if (!page.faq?.items.length) {
     throw new Error(`CHPages item "location:${slug}" requires at least one related FAQ.`);
@@ -1181,12 +1178,7 @@ export const wixCmsRepository: ContentRepository = {
     if (!composed) return undefined;
     const location = (await getPublishedLocations()).find((item) => asText(item.slug) === slug);
     if (!location) return undefined;
-    const locationId = asText(location._id);
     const amenities = amenityLabels(await queryReferences(COLLECTIONS.locations, location, "amenities"));
-    const managers = (await queryPublished(COLLECTIONS.people)).filter(
-      (person) => referenceId(person.location) === locationId && hasPersonType(person, "house-manager"),
-    );
-    const manager = managers[0];
     return requireCompleteLocationPage({
       ...composed,
       comingSoon: isComingSoonLocation(location),
@@ -1205,14 +1197,6 @@ export const wixCmsRepository: ContentRepository = {
         address: asText(location.address) || composed.location?.address,
         mapHref: wixUrl(location.mapUrl) || composed.location?.mapHref,
       },
-      manager: manager
-        ? {
-            ...composed.manager!,
-            title: `Hi, I'm ${asText(manager.name)}, ${asText(manager.role).toLowerCase()}.`,
-            paragraphs: [asText(manager.bio)].filter(Boolean),
-            image: wixUrl(manager.photo) || undefined,
-          }
-        : composed.manager,
     }, slug);
   },
   async getLocationSpaces(location) {
