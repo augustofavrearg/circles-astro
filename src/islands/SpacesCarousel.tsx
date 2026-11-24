@@ -18,8 +18,13 @@ import { InteractiveButton } from "@/components/ui/InteractiveButton";
 
 type SizedSpace = HomePage["network"]["spaces"][number];
 
-/** Every card shares one size; on narrow screens it is capped so the focused (scaled) card fits. */
-const CARD = { card: "w-[min(420px,calc(100vw-4rem))]", image: "h-[460px]" };
+/**
+ * Every card shares one size. Below lg it matches the events and posts carousels (389px, capped to
+ * the screen so the next card peeks in); on desktop 420px.
+ */
+const CARD = { card: "w-[389px] max-w-[calc(100vw-3rem)] snap-start lg:w-[420px] lg:max-w-none", image: "h-[460px]" };
+/** Desktop only: below this width the carousel is a plain swipeable row like the other carousels. */
+const DESKTOP_QUERY = "(min-width: 64rem)";
 /** Desktop auto-drift speed, in pixels per second: slow enough to read. */
 const DRIFT_SPEED = 40;
 /** How long the drift waits after the visitor drags, swipes or presses a key. */
@@ -32,11 +37,14 @@ const FRICTION = 0.002;
 const SETTLE_SPEED = 60;
 
 /**
- * Spaces carousel: an endless row of equal cards (three identical groups; the middle one is the
- * real, focusable copy). The card nearest the centre grows while the others shrink and dim.
- * Desktop drifts slowly right to left; everyone can move it by dragging with the mouse, swiping,
- * trackpad/shift+wheel or the arrow keys, and the drift pauses on hover, focus, interaction or the
- * pause button. Reduced motion: no drift and no scaling, just a scrollable row.
+ * Spaces carousel.
+ * Mobile/tablet (< lg): the same swipeable row as the events and posts carousels — snapping cards,
+ * the next one peeking in, no loop, no scaling, no auto motion.
+ * Desktop: an endless row of equal cards (three identical groups; the middle one is the real,
+ * focusable copy). The card nearest the centre grows while the others shrink and dim; it drifts
+ * slowly right to left and can be moved by dragging with the mouse, trackpad/shift+wheel or the
+ * arrow keys; the drift pauses on hover, focus, interaction or the pause button.
+ * Reduced motion: no drift and no scaling, just a scrollable row.
  */
 export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: SizedSpace[]; defaultCta: Link; children?: ReactNode }) {
   const [selected, setSelected] = useState<Place | null>(null);
@@ -45,7 +53,8 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
   const viewportRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
-  const motion = useCarouselMotion(viewportRef, pausedRef);
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const motion = useCarouselMotion(viewportRef, pausedRef, desktop);
   const drag = useRef({ active: false, startX: 0, startScroll: 0, lastX: 0, lastTime: 0, velocity: 0, moved: false });
 
   function open(space: Space) {
@@ -55,7 +64,7 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
 
   // Mouse drag (touch and pen keep native scrolling, which feels better on phones).
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || event.button !== 0 || !viewportRef.current) return;
+    if (!desktop || event.pointerType !== "mouse" || event.button !== 0 || !viewportRef.current) return;
     drag.current = { active: true, startX: event.clientX, startScroll: viewportRef.current.scrollLeft, lastX: event.clientX, lastTime: performance.now(), velocity: 0, moved: false };
     motion.interact();
   }
@@ -96,13 +105,16 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    if (!desktop || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
     event.preventDefault();
     motion.step(event.key === "ArrowRight" ? 1 : -1);
   }
 
   const group = (copy: "before" | "main" | "after") => (
-    <div className="spaces-group flex items-center gap-12 pr-12" aria-hidden={copy === "main" ? undefined : true}>
+    <div
+      className={`spaces-group items-center gap-4 lg:gap-12 lg:pr-12 ${copy === "main" ? "flex" : "hidden lg:flex"}`}
+      aria-hidden={copy === "main" ? undefined : true}
+    >
       {spaces.map((space, index) => (
         <SpaceCard key={`${copy}-${space.title}`} space={space} index={index} onOpen={open} hidden={copy !== "main"} />
       ))}
@@ -131,7 +143,7 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
         aria-roledescription="carousel"
         aria-label="Circles House spaces. Drag, swipe or use the arrow keys to browse."
         tabIndex={0}
-        className="spaces-viewport scrollbar-none mt-20 overflow-x-auto pt-10 pb-12 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-12"
+        className="spaces-viewport scrollbar-none mt-20 snap-x scroll-px-4 overflow-x-auto pb-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-12 lg:snap-none lg:scroll-px-0 lg:pt-10 lg:pb-12"
         data-dragging={dragging ? "" : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -142,7 +154,7 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
         onWheel={() => motion.interact()}
         onTouchStart={() => motion.interact()}
       >
-        <div className="spaces-track flex w-max items-center">
+        <div className="spaces-track flex w-max items-center px-4 lg:px-0">
           {group("before")}
           {group("main")}
           {group("after")}
@@ -225,12 +237,12 @@ type CarouselMotion = {
  * middle copy (endless loop), drifts on desktop, plays drag inertia and smooth centring, and scales
  * every card by its distance to the centre.
  */
-function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, pausedRef: { current: boolean }): CarouselMotion {
+function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, pausedRef: { current: boolean }, enabled: boolean): CarouselMotion {
   const api = useRef<CarouselMotion>({ interact() {}, setPosition() {}, fling() {}, step() {} });
 
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport) return;
+    if (!viewport || !enabled) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canDrift = !reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -373,12 +385,19 @@ function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, paus
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      api.current = { interact() {}, setPosition() {}, fling() {}, step() {} };
+      // Leaving desktop (resize): back to a plain row at the start, at full size.
+      for (const card of cards) {
+        card.style.removeProperty("--focus-scale");
+        card.style.removeProperty("--focus-opacity");
+      }
+      viewport.scrollLeft = 0;
       viewport.removeEventListener("pointerenter", onEnter);
       viewport.removeEventListener("pointerleave", onLeave);
       viewport.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
     };
-  }, [viewportRef, pausedRef]);
+  }, [viewportRef, pausedRef, enabled]);
 
   return {
     interact: () => api.current.interact(),
@@ -386,4 +405,17 @@ function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, paus
     fling: (velocity) => api.current.fling(velocity),
     step: (direction) => api.current.step(direction),
   };
+}
+
+/** Tracks a media query (false during SSR and the first render, so markup matches the server). */
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
 }

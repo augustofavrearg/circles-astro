@@ -377,9 +377,11 @@
   display: none;
 }
 
-.spaces-viewport {
-  cursor: grab;
-  overscroll-behavior-x: contain;
+@media (min-width: 64rem) {
+  .spaces-viewport {
+    cursor: grab;
+    overscroll-behavior-x: contain;
+  }
 }
 
 .spaces-viewport[data-dragging] {
@@ -433,8 +435,8 @@
   --tw-gradient-from-position: 15%;
 }
 
-/* Touch: swipes settle with the nearest card centred (the loop jumps by whole groups, keeping alignment). */
-@media (pointer: coarse) {
+/* Desktop-size touch screens: swipes settle with the nearest card centred (the loop jumps by whole groups, keeping alignment). */
+@media (min-width: 64rem) and (pointer: coarse) {
   .spaces-viewport {
     scroll-snap-type: x mandatory;
   }
@@ -445,7 +447,7 @@
 }
 
 /* The pause button only matters where the row drifts on its own. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .spaces-toggle {
     display: flex;
   }
