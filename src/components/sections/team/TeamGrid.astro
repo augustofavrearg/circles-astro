@@ -6,18 +6,23 @@ type Props = { eyebrow?: string; title?: string; members: TeamMember[] };
 const { eyebrow, title, members } = Astro.props;
 ---
 
-<!-- Editorial team portrait grid: generous portraits, concise bios and three columns on desktop. -->
+<!--
+  Editorial team portrait grid: generous portraits, concise bios and three columns on desktop.
+  `#team-members` (the heading, or the grid when there is none) is the target of the intro's
+  "Meet the team" button; scroll-mt keeps it just below the fixed header.
+-->
 <section class="pt-28 lg:pt-30">
   {(eyebrow || title) && (
-    <header class="px-4 text-center lg:px-6">
+    <header id="team-members" class="scroll-mt-28 px-4 text-center lg:px-6">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       {title && <h2 class:list={["font-display text-h2", eyebrow && "mt-3"]}>{title}</h2>}
     </header>
   )}
   <ul
+    id={eyebrow || title ? undefined : "team-members"}
     aria-label={eyebrow || title || "Circles House team"}
     class:list={[
-      "grid gap-x-8 gap-y-16 px-4 lg:grid-cols-3 lg:gap-y-20 lg:px-10",
+      "scroll-mt-28 grid gap-x-8 gap-y-16 px-4 lg:grid-cols-3 lg:gap-y-20 lg:px-10",
       eyebrow || title ? "mt-18 lg:mt-20" : "lg:mt-0",
     ]}
   >

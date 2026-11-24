@@ -216,6 +216,9 @@ const pageSectionOverrides = {
   },
   "team.intro": {
     eyebrow: "Our team",
+    primaryCtaLabel: "Meet the team",
+    primaryRouteKey: "team",
+    primaryAnchor: "team-members",
     title: "BEHIND CIRCLES",
     lead: "Countless personal adventures.",
     body:

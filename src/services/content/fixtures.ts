@@ -507,6 +507,7 @@ export const teamPageFixture: TeamPage = {
   intro: {
     eyebrow: "Our team",
     title: "BEHIND CIRCLES",
+    cta: { label: "Meet the team", href: "/team#team-members" },
     lead: "Countless personal adventures.",
     body: "Circles was shaped by people who have lived, built companies, and created homes across different cities and cultures. Together, they combine entrepreneurship, design, community building, and coliving expertise to create places where ambitious people can connect and grow.",
     note: "Different paths, one shared belief: meaningful homes begin with the people and relationships inside them.",

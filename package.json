@@ -41,7 +41,7 @@
     "cms:migrate:coworking-spaces-andorra": "node scripts/cms/migrate-coworking-spaces-andorra.mjs",
     "cms:migrate:location-priority": "node scripts/cms/migrate-location-priority.mjs",
     "cms:migrate:page-faqs": "node scripts/cms/migrate-page-faqs.mjs",
-    "cms:migrate:rooms-intro": "node scripts/cms/migrate-rooms-intro.mjs",
+    "cms:migrate:page-sections": "node scripts/cms/migrate-page-sections.mjs",
     "cms:migrate:space-access-scopes": "node scripts/cms/migrate-space-access-scopes.mjs",
     "cms:migrate:page-section-galleries": "node scripts/cms/migrate-page-section-galleries.mjs",
     "pretest": "node scripts/check-node-version.mjs",
