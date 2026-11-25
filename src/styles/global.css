@@ -638,6 +638,67 @@
   }
 }
 
+@layer components {
+  /* Home "Become a Member" (Memberships.astro): highlight tabs swap the background photo. */
+  .membership-bg {
+    opacity: 0;
+  }
+
+  .membership-bg[data-active] {
+    opacity: 1;
+  }
+
+  .membership-tab {
+    border-color: color-mix(in srgb, var(--color-white) 0%, transparent);
+    cursor: pointer;
+  }
+
+  .membership-tab[aria-pressed="true"] {
+    border-color: var(--color-white);
+  }
+
+  .membership-tab:focus-visible {
+    border-color: color-mix(in srgb, var(--color-white) 55%, transparent);
+  }
+
+  .membership-tab[aria-pressed="true"]:focus-visible {
+    border-color: var(--color-white);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .membership-bg {
+      transition: opacity 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .membership-tab {
+      transition: border-color 240ms ease-out;
+    }
+  }
+
+  @media (hover: hover) {
+    .membership-tab:not([aria-pressed="true"]):hover {
+      border-color: color-mix(in srgb, var(--color-white) 55%, transparent);
+    }
+  }
+}
+
+/* News carousel mouse drag. Touch devices retain native horizontal scrolling and snap. */
+@media (hover: hover) and (pointer: fine) {
+  .news-track {
+    cursor: grab;
+  }
+
+  .news-track[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .news-track[data-dragging] a {
+    pointer-events: none;
+  }
+}
+
 @keyframes booking-popover-in {
   from {
     opacity: 0;

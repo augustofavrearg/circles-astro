@@ -1,7 +1,8 @@
-import type { ContentRepository, EventSummary, SiteSettings } from "@/domain/content";
+import type { ContentRepository, EventSummary, Link, SiteSettings } from "@/domain/content";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
 import type { FeatureFlags } from "@/config/features";
 import { routes, siteNavigation } from "../../config/navigation";
+import { whatsappLinks } from "../../lib/whatsapp";
 
 const PROGRAMS_PREFIX = routes.program("");
 
@@ -38,13 +39,31 @@ export function withoutEventProgram<T extends EventSummary>(event: T): T {
   return rest as T;
 }
 
+/** Until memberships launch, the Home invitation is a "Coming soon" card that joins the waiting list. */
+export const membershipWaitlistCta: Link = { label: "Join the waiting list", href: whatsappLinks.membershipWaitlist };
+
 /**
  * Hides disabled features from every page by gating the repository the frontend reads.
  * The underlying repository (and the CMS data) still supports them.
  */
 export function withFeatureGates(repository: ContentRepository, flags: FeatureFlags): ContentRepository {
-  if (flags.eventPrograms) return repository;
+  let gated = repository;
+  if (!flags.eventPrograms) gated = withoutEventPrograms(gated);
+  if (!flags.memberships) gated = withMembershipWaitlist(gated);
+  return gated;
+}
 
+function withMembershipWaitlist(repository: ContentRepository): ContentRepository {
+  return {
+    ...repository,
+    async getHomePage() {
+      const page = await repository.getHomePage();
+      return { ...page, memberships: { ...page.memberships, comingSoon: true, cta: membershipWaitlistCta } };
+    },
+  };
+}
+
+function withoutEventPrograms(repository: ContentRepository): ContentRepository {
   return {
     ...repository,
     async getSiteSettings(): Promise<SiteSettings> {

@@ -1,11 +1,10 @@
 ---
-import { IconChevronDown } from "@tabler/icons-react";
 import type { HomePage } from "@/domain/content";
 import { BookingSearch } from "@/islands/BookingSearch";
 import { VideoTeaser } from "@/islands/VideoTeaser";
 
-type Props = HomePage["hero"] & { searchLocations: HomePage["searchLocations"]; nextSectionId?: string };
-const { title, description, video, searchLocations, nextSectionId } = Astro.props;
+type Props = HomePage["hero"] & { searchLocations: HomePage["searchLocations"] };
+const { title, description, video, searchLocations } = Astro.props;
 ---
 
 <!-- Mobile order (Figma): title, video, description, search. Desktop: video in its own column, search across both.
@@ -23,14 +22,4 @@ const { title, description, video, searchLocations, nextSectionId } = Astro.prop
       <BookingSearch client:load locations={searchLocations} />
     </div>
   </div>
-  {/* Sits below the full-width search bar so it never covers the search button. */}
-  {nextSectionId && (
-    <a
-      href={`#${nextSectionId}`}
-      aria-label="Scroll to the next section"
-      class="absolute right-4 bottom-12 hidden size-6 items-center justify-center lg:right-6 lg:bottom-5 lg:flex"
-    >
-      <IconChevronDown size={18} stroke={1.5} />
-    </a>
-  )}
 </section>

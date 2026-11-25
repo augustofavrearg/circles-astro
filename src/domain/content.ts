@@ -25,6 +25,8 @@ export type Location = {
   href: string;
   image?: string;
   access?: string;
+  /** A house that is not open yet (e.g. Andorra): its card shows "Coming soon" and links nowhere. */
+  comingSoon?: boolean;
   /** When present, the slider card opens the detail panel instead of following `href`. */
   details?: PlaceDetails;
 };
@@ -198,10 +200,13 @@ export type HomePage = {
     title: string;
     description: string;
     cta: Link;
-    highlights: string[];
+    /** Tabs over the photo; each may bring its own background (falls back to `image`). */
+    highlights: { label: string; image?: string }[];
     image?: string;
     thumbnail?: string;
     video?: string;
+    /** Memberships not launched yet: the card shows "Coming soon" (see FEATURE_MEMBERSHIPS). */
+    comingSoon?: boolean;
   };
   introduction: {
     title: string;

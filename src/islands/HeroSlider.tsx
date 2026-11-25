@@ -19,9 +19,13 @@ function CardBody({ slide }: { slide: Location }) {
           <span className="block font-display text-h4">{slide.name}</span>
           <span className="mt-1 block text-detail">{slide.address}</span>
         </span>
-        <span aria-hidden="true" className="flex h-7.5 w-12 shrink-0 items-center justify-center rounded-full bg-black text-white transition-transform group-hover:-translate-y-0.5">
-          <IconArrowUpRight size={14} stroke={1.75} />
-        </span>
+        {slide.comingSoon ? (
+          <span className="shrink-0 rounded-full bg-red px-4 py-2 text-detail text-black">Coming soon</span>
+        ) : (
+          <span aria-hidden="true" className="flex h-7.5 w-12 shrink-0 items-center justify-center rounded-full bg-black text-white transition-transform group-hover:-translate-y-0.5">
+            <IconArrowUpRight size={14} stroke={1.75} />
+          </span>
+        )}
       </span>
     </>
   );
@@ -60,7 +64,12 @@ export function HeroSlider({ slides, id, defaultCta }: { slides: Location[]; id?
           />
         )}
 
-      {slide.details ? (
+      {/* A house that is not open yet has nothing to visit: its card is plain text. */}
+      {slide.comingSoon ? (
+        <div className={CARD_CLASS}>
+          <CardBody slide={slide} />
+        </div>
+      ) : slide.details ? (
         <InteractiveButton motion="card" aria-haspopup="dialog" onClick={() => setSelected({ title: slide.name, image: slide.image, access: slide.access, address: slide.address, details: slide.details })} className={`${CARD_CLASS} text-left`}>
           <CardBody slide={slide} />
         </InteractiveButton>

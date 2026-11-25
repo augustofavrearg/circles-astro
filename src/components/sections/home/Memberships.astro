@@ -3,17 +3,27 @@ import type { HomePage } from "@/domain/content";
 import Button from "@/components/ui/Button.astro";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
 import Media from "@/components/ui/Media.astro";
+import ComingSoonBadge from "@/components/ui/ComingSoonBadge.astro";
 
 type Props = HomePage["memberships"];
-const { eyebrow, title, description, cta, highlights, image, thumbnail, video } = Astro.props;
+const { eyebrow, title, description, cta, highlights, image, thumbnail, video, comingSoon } = Astro.props;
+// One background per tab (its own photo or the section photo); a single layer when none differ.
+const backgrounds = highlights.length > 1 && highlights.some((highlight) => highlight.image && highlight.image !== image)
+  ? highlights.map((highlight) => highlight.image ?? image)
+  : [image];
 ---
 
-<section id="membership" class="relative isolate flex min-h-[960px] flex-col gap-4 p-4 lg:min-h-[768px] lg:flex-row lg:items-end lg:p-6">
-  <Media src={image} alt="Circles House members" class="-z-10" placeholderTone="blue" />
+<section id="membership" data-membership class="relative isolate flex min-h-[960px] flex-col gap-4 p-4 lg:min-h-[768px] lg:flex-row lg:items-end lg:p-6">
+  {backgrounds.map((src, index) => (
+    <div class="membership-bg absolute inset-0 -z-10" data-membership-bg={index} data-active={index === 0 ? "" : undefined}>
+      <Media src={src} alt={index === 0 ? "Circles House members" : ""} placeholderTone="blue" />
+    </div>
+  ))}
   <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-b from-black/0 to-black/35"></div>
   <div class="flex w-full flex-col items-center bg-background px-7 pt-7 pb-6 text-center lg:min-h-[716px] lg:w-[540px] lg:self-stretch">
     <Eyebrow>{eyebrow}</Eyebrow>
     <h2 class="mt-12 font-display text-[2.5rem] leading-[1.15]">{title}</h2>
+    {comingSoon && <ComingSoonBadge class="mt-4" />}
     <!-- The video fills the card's free space: 4:3 at full width on mobile, the remaining height on desktop. -->
     <div class="relative my-10 aspect-[4/3] w-full max-w-[460px] shrink-0 overflow-hidden lg:aspect-auto lg:min-h-[260px] lg:flex-1 lg:shrink">
 
@@ -29,10 +39,36 @@ const { eyebrow, title, description, cta, highlights, image, thumbnail, video } 
     <Button href={cta.href} class="mt-10">{cta.label}</Button>
   </div>
   {highlights.length > 0 && (
-    <ul class="mt-auto flex gap-4 text-white lg:flex-1 lg:pb-3">
+    <ul class="mt-auto flex gap-4 text-white lg:flex-1 lg:pb-3" aria-label="Membership highlights">
       {highlights.map((highlight, index) => (
-        <li class:list={["flex-1 border-t pt-2 text-[0.9375rem]", index === 0 ? "border-white" : "border-transparent"]}>{highlight}</li>
+        <li class="flex-1">
+          <button
+            type="button"
+            class="membership-tab w-full border-t pt-2 text-left text-[0.9375rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            data-membership-tab={index}
+            aria-pressed={index === 0 ? "true" : "false"}
+          >
+            {highlight.label}
+          </button>
+        </li>
       ))}
     </ul>
   )}
 </section>
+
+<script>
+  // Tabs over the membership photo: the chosen one is underlined and, when tabs have their own
+  // photos, the background cross-fades to it.
+  for (const section of document.querySelectorAll<HTMLElement>("[data-membership]")) {
+    const tabs = [...section.querySelectorAll<HTMLButtonElement>("[data-membership-tab]")];
+    const layers = [...section.querySelectorAll<HTMLElement>("[data-membership-bg]")];
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        const index = Number(tab.dataset.membershipTab);
+        for (const other of tabs) other.setAttribute("aria-pressed", String(other === tab));
+        if (layers.length < 2) return;
+        for (const layer of layers) layer.toggleAttribute("data-active", Number(layer.dataset.membershipBg) === index);
+      });
+    }
+  }
+</script>

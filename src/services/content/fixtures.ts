@@ -101,6 +101,7 @@ export const homePageFixture: HomePage = {
       address: "Andorra la Vella, Andorra",
       href: "/rooms/andorra",
       image: "/images/locations/andorra/landscape.png",
+      comingSoon: true,
     },
   ],
   searchLocations: [
@@ -190,7 +191,11 @@ export const homePageFixture: HomePage = {
     title: "Become a Member",
     description: "Our digital community is where ambitious entrepreneurs come together with seamless opportunities to engage, share ideas, spark connections, and turn visions into reality.",
     cta: { label: "Join on WhatsApp", href: whatsappLinks.community },
-    highlights: ["Instant Community", "Focused Channels", "Collaboration"],
+    highlights: [
+      { label: "Instant Community", image: "/images/home/membership/rooftop-community.png" },
+      { label: "Focused Channels", image: "/images/home/introduction/balcony-view.png" },
+      { label: "Collaboration", image: "/images/home/introduction/circles-house-aerial.png" },
+    ],
     image: "/images/home/membership/rooftop-community.png",
     thumbnail: "/images/home/membership/house-exterior.png",
     video: "/images/home/hero/circles-house.mp4",

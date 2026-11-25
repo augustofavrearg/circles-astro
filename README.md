@@ -93,6 +93,7 @@ pages read. A disabled feature keeps its code, CMS model and data untouched.
 | Variable | Default | Effect when not `true` |
 |---|---|---|
 | `FEATURE_EVENT_PROGRAMS` | `false` | Event programs (planned for 2027) are hidden: `/programs/*` returns 404, `/events` has no program filter and ignores `?program=`, navigation drops program links, and events show no program label. |
+| `FEATURE_MEMBERSHIPS` | `false` | Memberships are not launched: the Home "Become a Member" section shows "Coming soon" and its button becomes "Join the waiting list" (a WhatsApp message to the business number) instead of the CMS invitation. |
 
 Enable a feature in the Wix-hosted environment with
 `npx wix env set --key FEATURE_EVENT_PROGRAMS --value true`.

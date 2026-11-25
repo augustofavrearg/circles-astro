@@ -407,7 +407,9 @@ function composeSection(section: WixRecord, sectionItems: WixRecord[]): unknown 
       title: asText(section.title),
       description: body,
       cta: primaryCta,
-      highlights: sectionItems.map((item) => asText(item.title) || asText(item.label)).filter(Boolean),
+      highlights: sectionItems
+        .map((item) => ({ label: asText(item.title) || asText(item.label), image: wixUrl(item.image) || undefined }))
+        .filter((highlight) => highlight.label),
       image: image || undefined,
       thumbnail: gallery[0] || undefined,
       video: wixUrl(section.video) || undefined,
@@ -867,6 +869,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
       href: `/locations/${encodeURIComponent(asText(location.slug))}`,
       image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
       access: asText(location.accessLabel) || undefined,
+      comingSoon: isComingSoonLocation(location) || undefined,
     })),
     searchLocations: locations.map(toSearchLocation),
     network: { ...page.network, spaces: featuredSpaces },

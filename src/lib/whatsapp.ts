@@ -8,6 +8,7 @@ export const whatsappMessages = {
   referral:
     "Hey I have a friend that wants to come to the house, can I get a referral code for both of us?",
   general: "Hey! I'd like to know more about Circles House.",
+  membershipWaitlist: "Hey! I'd like to join the waiting list for the Circles House membership.",
 } as const;
 
 export function createWhatsAppUrl(message: string, phone = WHATSAPP_PHONE): string {
@@ -50,5 +51,6 @@ export const whatsappLinks = {
   coworkingTour: createWhatsAppUrl(whatsappMessages.coworkingTour),
   referral: createWhatsAppUrl(whatsappMessages.referral),
   general: createWhatsAppUrl(whatsappMessages.general),
+  membershipWaitlist: createWhatsAppUrl(whatsappMessages.membershipWaitlist),
   community: "https://chat.whatsapp.com/IC3c9ZibNzz4hEcZOXHzYc?mode=ems_copy_c",
 } as const;
