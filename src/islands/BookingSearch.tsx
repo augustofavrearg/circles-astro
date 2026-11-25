@@ -66,6 +66,39 @@ function useKeepInViewport(ref: RefObject<HTMLElement>, open: boolean) {
   }, [ref, open]);
 }
 
+/**
+ * Replaces the results block with the server's version for `url` (same page, new stay), keeps the
+ * URL in sync and brings the results into view and focus. Any failure falls back to a page load.
+ */
+async function refreshResults(resultsId: string, url: string, hash = ""): Promise<boolean> {
+  const current = document.getElementById(resultsId);
+  if (!current) {
+    window.location.assign(url);
+    return false;
+  }
+  current.setAttribute("aria-busy", "true");
+  try {
+    const response = await fetch(url, { headers: { Accept: "text/html" } });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const next = new DOMParser().parseFromString(await response.text(), "text/html").getElementById(resultsId);
+    if (!next) throw new Error("Results block missing");
+    // Islands inside the new block (galleries, date buttons) hydrate when connected.
+    const imported = document.importNode(next, true);
+    current.replaceWith(imported);
+    window.history.replaceState(window.history.state, "", url);
+    // Back to the card the search came from (#room-…), otherwise the top of the results.
+    const target = (hash && imported.querySelector<HTMLElement>(hash)) || imported;
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+    return true;
+  } catch {
+    window.location.assign(url);
+    return false;
+  }
+}
+
 /** Figma: segment with a label, its current value (placeholder in grey) and a chevron. */
 function Segment({
   label,
@@ -94,9 +127,9 @@ function Segment({
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
       onClick={onToggle}
-      className={`booking-segment flex h-14.5 w-full min-w-0 cursor-pointer items-center gap-2 px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${className}`}
+      className={`booking-segment flex h-12 w-full min-w-0 cursor-pointer items-center gap-2 px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${className}`}
     >
-      <span className="flex min-w-0 flex-1 flex-col text-[0.9375rem] leading-[1.45]">
+      <span className="flex min-w-0 flex-1 flex-col text-[0.8125rem] leading-[1.35]">
         <span>{label}</span>
         <span className={`truncate ${value ? "text-black" : "text-black/45"}`}>{value || placeholder}</span>
       </span>
@@ -302,7 +335,22 @@ type BookingSearchProps = {
   initialCheckOut?: string;
   initialGuests?: Guests;
   className?: string;
+  /** Where the search goes (default: the house's rooms page), e.g. the page a room card's modal sits on. */
+  targetPath?: string;
+  /** Appended to the search URL, e.g. "#room-king-studio" to come back to that card. */
+  targetHash?: string;
+  /**
+   * Id of the results block on this page (the rooms grid). A search that stays on this page
+   * refreshes only that block from the server, updates the URL and scrolls to it, without reloading.
+   */
+  resultsId?: string;
+  /** Called when a search starts (e.g. close the modal the bar lives in before its block is replaced). */
+  onSearch?: () => void;
 };
+
+/** Every bar on the page follows a search made elsewhere (e.g. a room card's "Change"). */
+const STAY_EVENT = "booking:stay";
+type StayEventDetail = { location: string; checkIn: string; checkOut: string; guests: Guests };
 
 export function BookingSearch({
   locations = [],
@@ -312,6 +360,10 @@ export function BookingSearch({
   initialCheckOut = "",
   initialGuests,
   className = "",
+  targetPath,
+  targetHash = "",
+  resultsId,
+  onSearch,
 }: BookingSearchProps) {
   const available = locations.filter((location) => !location.comingSoon);
   const [location, setLocation] = useState(fixedLocation ?? initialLocation ?? "");
@@ -346,6 +398,18 @@ export function BookingSearch({
     },
     [panel, triggerFor],
   );
+
+  useEffect(() => {
+    const onStay = (event: Event) => {
+      const detail = (event as CustomEvent<StayEventDetail>).detail;
+      if (!detail || detail.location !== location) return;
+      setCheckIn(detail.checkIn);
+      setCheckOut(detail.checkOut);
+      setGuests(detail.guests);
+    };
+    window.addEventListener(STAY_EVENT, onStay);
+    return () => window.removeEventListener(STAY_EVENT, onStay);
+  }, [location]);
 
   // Closes on Escape, on a click elsewhere and when keyboard focus leaves the bar.
   useEffect(() => {
@@ -426,7 +490,18 @@ export function BookingSearch({
     if (checkOut) params.set("checkout", checkOut);
     params.set("adults", String(guests.adults));
     if (guests.children) params.set("children", String(guests.children));
-    window.location.assign(`${routes.cityRooms(location)}?${params}`);
+    const path = targetPath ?? routes.cityRooms(location);
+    const url = `${path}?${params}${targetHash}`;
+    onSearch?.();
+    if (resultsId && path === window.location.pathname) {
+      void refreshResults(resultsId, url, targetHash).then((refreshed) => {
+        if (!refreshed) return;
+        const detail: StayEventDetail = { location, checkIn, checkOut, guests };
+        window.dispatchEvent(new CustomEvent(STAY_EVENT, { detail }));
+      });
+    } else {
+      window.location.assign(url);
+    }
   }
 
   return (
@@ -441,11 +516,11 @@ export function BookingSearch({
             }}
             aria-expanded={false}
             aria-controls="booking-search"
-            className="flex h-14.5 min-w-0 flex-1 items-center rounded-lg bg-black/12 px-4 text-left text-[0.9375rem] text-black/45"
+            className="flex h-12 min-w-0 flex-1 items-center rounded-lg bg-black/12 px-4 text-left text-[0.8125rem] text-black/45"
           >
             Start your search
           </InteractiveButton>
-          <a href="/rooms" aria-label="See all rooms" className="inline-flex size-14.5 shrink-0 items-center justify-center rounded-full bg-black text-white">
+          <a href="/rooms" aria-label="See all rooms" className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-black text-white">
             <IconSearch size={16} stroke={2} />
           </a>
         </div>
@@ -457,7 +532,7 @@ export function BookingSearch({
       aria-label="Search stays"
       className={
         fixedLocation
-          ? `relative z-30 grid w-full grid-cols-[minmax(0,1fr)_3.625rem] items-center gap-0.75 sm:flex ${className}`
+          ? `relative z-30 grid w-full grid-cols-[minmax(0,1fr)_3rem] items-center gap-0.75 sm:flex ${className}`
           : `${expanded ? "grid" : "hidden lg:grid"} relative z-30 w-full grid-cols-2 gap-0.75 xl:flex xl:items-center ${className}`
       }
     >
@@ -542,7 +617,7 @@ export function BookingSearch({
           </Popover>
         )}
       </div>
-      <InteractiveButton type="submit" aria-label="Search rooms" className="inline-flex size-14.5 shrink-0 items-center justify-center justify-self-end rounded-full bg-black text-white xl:ml-px">
+      <InteractiveButton type="submit" aria-label="Search rooms" className="inline-flex size-12 shrink-0 items-center justify-center justify-self-end rounded-full bg-black text-white xl:ml-px">
         <IconSearch size={16} stroke={2} />
       </InteractiveButton>
     </form>

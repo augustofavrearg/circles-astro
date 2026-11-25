@@ -10,6 +10,8 @@ type Props = RoomsPage["intro"] & {
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: Guests;
+  /** The rooms grid's id: searching for this same house refreshes it in place (see BookingSearch). */
+  resultsId?: string;
 };
 
 const {
@@ -21,10 +23,11 @@ const {
   initialCheckIn,
   initialCheckOut,
   initialGuests,
+  resultsId,
 } = Astro.props;
 ---
 
-<!-- Figma "Book a stay" (868:5979): eyebrow, a two-line headline, then the full-width search bar. -->
+<!-- Figma "Book a stay" (868:5979): eyebrow, a two-line headline, then the search bar (centred, 1040px max on desktop). -->
 <section class="px-4 pt-14 pb-14 lg:px-6 lg:pt-15 lg:pb-24">
   <Eyebrow>{eyebrow}</Eyebrow>
   <!-- Line breaks typed in the CMS title are kept (Figma breaks after "Circles:"). -->
@@ -38,6 +41,7 @@ const {
     {initialCheckIn}
     {initialCheckOut}
     {initialGuests}
-    className="mt-8 lg:mt-12"
+    {resultsId}
+    className="mx-auto mt-8 lg:mt-12 xl:max-w-[1040px]"
   />
 </section>
