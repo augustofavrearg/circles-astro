@@ -7,21 +7,27 @@ import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 
 const CARD_CLASS =
-  "group absolute inset-x-4 bottom-23 flex min-h-[237px] flex-col justify-between bg-white p-6 lg:inset-x-auto lg:top-1/2 lg:right-6 lg:bottom-auto lg:w-[429px] lg:-translate-y-1/2";
+  "group absolute inset-x-4 bottom-23 flex min-h-[237px] flex-col justify-between overflow-hidden p-6 lg:inset-x-auto lg:top-1/2 lg:right-6 lg:bottom-auto lg:w-[429px] lg:-translate-y-1/2";
 
 /** Slider card content; spans only, so it is valid inside both a link and a button. */
 function CardBody({ slide }: { slide: Location }) {
   return (
     <>
-      <span className="text-detail uppercase">Our locations</span>
+      <span className="flex items-center justify-between gap-4 text-detail uppercase">
+        <span>Our locations</span>
+        {slide.comingSoon && (
+          <span className="inline-flex shrink-0 items-center gap-2 tracking-[0.04em]">
+            <span aria-hidden="true" className="size-2 rounded-full bg-red" />
+            Coming soon
+          </span>
+        )}
+      </span>
       <span className="flex items-end gap-4">
         <span className="min-w-0 flex-1">
           <span className="block font-display text-h4">{slide.name}</span>
           <span className="mt-1 block text-detail">{slide.address}</span>
         </span>
-        {slide.comingSoon ? (
-          <span className="shrink-0 rounded-full bg-red px-4 py-2 text-detail text-black">Coming soon</span>
-        ) : (
+        {!slide.comingSoon && (
           <span aria-hidden="true" className="flex h-7.5 w-12 shrink-0 items-center justify-center rounded-full bg-black text-white transition-transform group-hover:-translate-y-0.5">
             <IconArrowUpRight size={14} stroke={1.75} />
           </span>
@@ -66,15 +72,15 @@ export function HeroSlider({ slides, id, defaultCta }: { slides: Location[]; id?
 
       {/* A house that is not open yet has nothing to visit: its card is plain text. */}
       {slide.comingSoon ? (
-        <div className={CARD_CLASS}>
+        <div className={`${CARD_CLASS} border-t-[3px] border-red bg-background`}>
           <CardBody slide={slide} />
         </div>
       ) : slide.details ? (
-        <InteractiveButton motion="card" aria-haspopup="dialog" onClick={() => setSelected({ title: slide.name, image: slide.image, access: slide.access, address: slide.address, details: slide.details })} className={`${CARD_CLASS} text-left`}>
+        <InteractiveButton motion="card" aria-haspopup="dialog" onClick={() => setSelected({ title: slide.name, image: slide.image, access: slide.access, address: slide.address, details: slide.details })} className={`${CARD_CLASS} bg-white text-left`}>
           <CardBody slide={slide} />
         </InteractiveButton>
       ) : (
-        <a href={slide.href} className={CARD_CLASS}>
+        <a href={slide.href} className={`${CARD_CLASS} bg-white`}>
           <CardBody slide={slide} />
         </a>
       )}
