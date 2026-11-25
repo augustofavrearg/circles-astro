@@ -157,7 +157,7 @@ export const homePageFixture: HomePage = {
     eyebrow: "Happening now",
     title: "Here's what's coming up",
     cities: ["Barcelona"],
-    viewAll: { label: "View all", href: "/#events" },
+    viewAll: { label: "View all", href: "/events" },
     events: [
       {
         ...eventDate,

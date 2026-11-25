@@ -33,7 +33,7 @@ const [settings, home] = await Promise.all([repository.getSiteSettings(), reposi
     <section id="events" class="py-28">
       <SectionHeading eyebrow={home.happeningNow.eyebrow} title={home.happeningNow.title} />
       <div class="mt-7">
-        <EventsFilter client:visible events={home.happeningNow.events} cities={home.happeningNow.cities} />
+        <EventsFilter client:visible events={home.happeningNow.events} cities={home.happeningNow.cities} viewAll={{ ...home.happeningNow.viewAll, href: "/events" }} />
       </div>
     </section>
   )}

@@ -5,7 +5,6 @@ import CoworkingPricing from "@/components/sections/coworking/CoworkingPricing.a
 import MemberDiscounts from "@/components/sections/shared/MemberDiscounts.astro";
 import Faq from "@/components/sections/shared/Faq.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
-import Button from "@/components/ui/Button.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
 import { CoworkingSpaces } from "@/islands/CoworkingSpaces";
 import { EventsFilter } from "@/islands/EventsFilter";
@@ -29,12 +28,9 @@ const { happeningNow } = home;
   {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}
   {!page.comingSoon && happeningNow.events.length > 0 && (
     <section class="pt-28">
-      <div class="flex items-end justify-between gap-4 lg:pr-6">
-        <SectionHeading eyebrow={happeningNow.eyebrow} title={happeningNow.title} class="w-full lg:w-auto" />
-        <Button href="/events" variant="secondary" class="hidden lg:inline-flex">{happeningNow.viewAll.label}</Button>
-      </div>
+      <SectionHeading eyebrow={happeningNow.eyebrow} title={happeningNow.title} />
       <div class="mt-7">
-        <EventsFilter client:visible events={happeningNow.events} cities={happeningNow.cities} />
+        <EventsFilter client:visible events={happeningNow.events} cities={happeningNow.cities} viewAll={{ ...happeningNow.viewAll, href: "/events" }} />
       </div>
     </section>
   )}
