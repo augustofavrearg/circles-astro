@@ -6,6 +6,7 @@ import RoomsGrid from "@/components/sections/rooms/RoomsGrid.astro";
 import MemberDiscounts from "@/components/sections/shared/MemberDiscounts.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import { createCloudbedsProvider } from "@/services/booking/cloudbeds";
+import { guestsFromParams, isIsoDate } from "@/lib/booking-search";
 import { getContentRepository } from "@/services/content/repository";
 
 const repository = await getContentRepository();
@@ -14,11 +15,10 @@ const selectedLocation = locations.find((location) => location.slug === Astro.pa
 if (!selectedLocation) return new Response("Not found", { status: 404 });
 
 const dateParam = (key: string) => {
-  const value = Astro.url.searchParams.get(key) ?? "";
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+  const value = Astro.url.searchParams.get(key);
+  return isIsoDate(value) ? value : undefined;
 };
-const guestParam = Astro.url.searchParams.get("guests") ?? undefined;
-const initialGuests = guestParam && ["1", "2", "3", "4"].includes(guestParam) ? guestParam : undefined;
+const initialGuests = guestsFromParams(Astro.url.searchParams);
 const [settings, page, rooms] = await Promise.all([
   repository.getSiteSettings(),
   repository.getRoomsPage(),

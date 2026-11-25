@@ -2,13 +2,14 @@
 import type { RoomsPage, SearchLocation } from "@/domain/content";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
 import { BookingSearch } from "@/islands/BookingSearch";
+import type { Guests } from "@/lib/booking-search";
 
 type Props = RoomsPage["intro"] & {
   locations: SearchLocation[];
   initialLocation?: string;
   initialCheckIn?: string;
   initialCheckOut?: string;
-  initialGuests?: string;
+  initialGuests?: Guests;
 };
 
 const {

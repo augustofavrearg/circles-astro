@@ -13,6 +13,8 @@ export type SearchLocation = {
   slug: string;
   name: string;
   city: string;
+  /** "Barcelona, Spain": the short city name and the country, as the location dropdown shows it. */
+  place?: string;
   comingSoon?: boolean;
   image?: string;
 };

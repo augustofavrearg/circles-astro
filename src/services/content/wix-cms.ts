@@ -19,6 +19,7 @@ import type {
   ProgramPage,
   ProgramSummary,
   RoomsPage,
+  SearchLocation,
   SpaceAmenity,
   StayCampaign,
   TeamPage,
@@ -188,6 +189,20 @@ async function getPublishedLocations(): Promise<WixRecord[]> {
 /** Slugs of Coming soon houses. Their events stay hidden, and they get no event filter, until they open. */
 function comingSoonLocationSlugs(locations: WixRecord[]): Set<string> {
   return new Set(locations.filter(isComingSoonLocation).map((location) => asText(location.slug)));
+}
+
+/** Booking search entry: "Barcelona, Spain" uses the short city name, as Figma "Dropdown - Locations" (868:5565). */
+function toSearchLocation(location: WixRecord): SearchLocation {
+  const city = asText(location.city) || asText(location.shortName);
+  const place = [asText(location.shortName) || city, asText(location.country)].filter(Boolean).join(", ");
+  return {
+    slug: asText(location.slug),
+    name: asText(location.name),
+    city,
+    place: place || undefined,
+    comingSoon: isComingSoonLocation(location),
+    image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
+  };
 }
 
 const isAtOpenLocation = (hidden: Set<string>) => (event: { city: string }) => !hidden.has(event.city);
@@ -853,13 +868,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
       image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
       access: asText(location.accessLabel) || undefined,
     })),
-    searchLocations: locations.map((location) => ({
-      slug: asText(location.slug),
-      name: asText(location.name),
-      city: asText(location.city),
-      comingSoon: isComingSoonLocation(location),
-      image: wixUrl(location.cardImage) || undefined,
-    })),
+    searchLocations: locations.map(toSearchLocation),
     network: { ...page.network, spaces: featuredSpaces },
     happeningNow: {
       ...page.happeningNow,
@@ -1090,13 +1099,7 @@ export const wixCmsRepository: ContentRepository = {
     return { ...page, faq: optionalFaq(page.faq) };
   },
   async getSearchLocations() {
-    return (await getPublishedLocations()).map((location) => ({
-      slug: asText(location.slug),
-      name: asText(location.name),
-      city: asText(location.city) || asText(location.shortName),
-      comingSoon: isComingSoonLocation(location),
-      image: wixUrl(location.cardImage) || undefined,
-    }));
+    return (await getPublishedLocations()).map(toSearchLocation);
   },
   async getAmbassadorsPage() {
     return requireCompleteAmbassadorsPage(

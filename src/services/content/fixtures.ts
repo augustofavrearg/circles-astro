@@ -104,8 +104,8 @@ export const homePageFixture: HomePage = {
     },
   ],
   searchLocations: [
-    { slug: "barcelona", name: "Circles House Barcelona", city: "Barcelona" },
-    { slug: "andorra", name: "Circles House Andorra", city: "Andorra", comingSoon: true },
+    { slug: "barcelona", name: "Circles House Barcelona", city: "Barcelona", place: "Barcelona, Spain", image: "/images/locations/barcelona/house-exterior.png" },
+    { slug: "andorra", name: "Circles House Andorra", city: "Andorra", place: "Andorra, Andorra", comingSoon: true, image: "/images/locations/andorra/landscape.png" },
   ],
   network: {
     eyebrow: "The Circles House network",
