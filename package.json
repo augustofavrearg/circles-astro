@@ -44,6 +44,7 @@
     "cms:migrate:page-sections": "node scripts/cms/migrate-page-sections.mjs",
     "cms:migrate:space-access-scopes": "node scripts/cms/migrate-space-access-scopes.mjs",
     "cms:migrate:page-section-galleries": "node scripts/cms/migrate-page-section-galleries.mjs",
+    "cms:migrate:site-copyright": "node scripts/cms/migrate-site-copyright.mjs",
     "pretest": "node scripts/check-node-version.mjs",
     "test": "vitest run",
     "astro": "astro",

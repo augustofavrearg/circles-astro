@@ -616,7 +616,7 @@ export const seedCollections = [
           contactEmail: "hello@circles.house",
           contactAddress:
             "Camí de Vallvidrera al Tibidabo, 5 · 08017 Barcelona, Spain",
-          copyrightTemplate: "© {year} circles.house · All rights reserved",
+          copyrightTemplate: "© {year} Circles House · All rights reserved",
           newsletterTitle: "Join our Newsletter",
           newsletterDescription:
             "Join our newsletter to connect with a vibrant community of entrepreneurs and innovators at Circles House. Stay updated and be part of our unique ecosystem!",
