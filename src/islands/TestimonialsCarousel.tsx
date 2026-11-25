@@ -1,14 +1,14 @@
 import { IconArrowNarrowLeft, IconArrowNarrowRight, IconArrowUpRight } from "@tabler/icons-react";
-import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { InteractiveButton } from "../components/ui/InteractiveButton";
 import type { Testimonial } from "../domain/content";
 import { wrapLoop } from "../lib/center-focus";
 import { scrollByCard } from "../lib/scroll-by-card";
+import { attachDragScroll } from "../lib/drag-scroll";
 
 const DESKTOP_QUERY = "(min-width: 64rem)";
 const DRIFT_SPEED = 24;
 const RESUME_AFTER_MS = 2500;
-const DRAG_THRESHOLD = 6;
 const GOOGLE_REVIEWS_URL =
   "https://www.google.com/maps/search/?api=1&query=Circles%20House%20Coliving%20Coworking%20Barcelona";
 
@@ -18,45 +18,17 @@ const GOOGLE_REVIEWS_URL =
  * useful until their individual source links are completed in Wix.
  */
 export function TestimonialsCarousel({ testimonials }: { testimonials: Testimonial[] }) {
-  const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const drag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
 
   useAutoDrift(viewportRef, desktop);
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!desktop || event.pointerType !== "mouse" || event.button !== 0 || !viewportRef.current) return;
-    drag.current = { active: true, moved: false, startX: event.clientX, startScroll: viewportRef.current.scrollLeft };
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+  // The shared mouse drag (lib/drag-scroll); the drift notices the movement and waits.
+  useEffect(() => {
     const viewport = viewportRef.current;
-    const state = drag.current;
-    if (!viewport || !state.active) return;
-    const delta = event.clientX - state.startX;
-    if (!state.moved && Math.abs(delta) > DRAG_THRESHOLD) {
-      state.moved = true;
-      setDragging(true);
-      viewport.setPointerCapture(event.pointerId);
-    }
-    if (state.moved) viewport.scrollLeft = state.startScroll - delta;
-  }
-
-  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (!drag.current.active) return;
-    drag.current.active = false;
-    setDragging(false);
-    if (viewportRef.current?.hasPointerCapture(event.pointerId)) viewportRef.current.releasePointerCapture(event.pointerId);
-  }
-
-  function onClickCapture(event: MouseEvent<HTMLDivElement>) {
-    if (!drag.current.moved) return;
-    event.preventDefault();
-    event.stopPropagation();
-    drag.current.moved = false;
-  }
+    return viewport ? attachDragScroll(viewport) : undefined;
+  }, []);
 
   function move(direction: 1 | -1) {
     const viewport = viewportRef.current;
@@ -109,12 +81,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
         role="region"
         aria-roledescription="carousel"
         aria-label="Member reviews. Swipe or drag to browse."
-        className={`scrollbar-none mt-6 snap-x scroll-px-4 overflow-x-auto px-4 lg:mt-8 lg:snap-none lg:scroll-px-0 lg:px-0 ${dragging ? "cursor-grabbing select-none" : "lg:cursor-grab"}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onClickCapture={onClickCapture}
+        className="scrollbar-none mt-6 snap-x scroll-px-4 overflow-x-auto px-4 lg:mt-8 lg:snap-none lg:scroll-px-0 lg:px-0"
       >
         <div className="flex w-max lg:px-0">
           {group("before")}

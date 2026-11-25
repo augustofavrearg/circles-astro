@@ -6,8 +6,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
   type ReactNode,
 } from "react";
 import type { HomePage, Link, Space } from "@/domain/content";
@@ -15,6 +13,7 @@ import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLD
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { centerFocus, focusStyle, wrapLoop } from "@/lib/center-focus";
 import { scrollByCard } from "@/lib/scroll-by-card";
+import { attachDragScroll, FRICTION, SETTLE_SPEED } from "@/lib/drag-scroll";
 import { PlaceDialog, type Place } from "./PlaceDialog";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 
@@ -31,12 +30,6 @@ const DESKTOP_QUERY = "(min-width: 64rem)";
 const DRIFT_SPEED = 40;
 /** How long the drift waits after the visitor drags, swipes or presses a key. */
 const RESUME_AFTER_MS = 2500;
-/** Pointer travel (px) after which a press counts as a drag rather than a click. */
-const DRAG_THRESHOLD = 6;
-/** Inertia keeps this fraction of its speed per second: a short glide, then the nearest card centres. */
-const FRICTION = 0.002;
-/** Below this speed (px/s) the glide hands over to smooth centring. */
-const SETTLE_SPEED = 60;
 
 /**
  * Spaces carousel.
@@ -50,59 +43,30 @@ const SETTLE_SPEED = 60;
  */
 export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: SizedSpace[]; defaultCta: Link; children?: ReactNode }) {
   const [selected, setSelected] = useState<Place | null>(null);
-  const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const motion = useCarouselMotion(viewportRef, desktop);
-  const drag = useRef({ active: false, startX: 0, startScroll: 0, lastX: 0, lastTime: 0, velocity: 0, moved: false });
 
   function open(space: Space) {
     const { title, image, access, category, address, description, details } = space;
     setSelected({ title, image, access, category, address, details: { ...details, about: details?.about ?? description } });
   }
 
-  // Mouse drag (touch and pen keep native scrolling, which feels better on phones).
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!desktop || event.pointerType !== "mouse" || event.button !== 0 || !viewportRef.current) return;
-    drag.current = { active: true, startX: event.clientX, startScroll: viewportRef.current.scrollLeft, lastX: event.clientX, lastTime: performance.now(), velocity: 0, moved: false };
-    motion.interact();
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
+  // The shared mouse drag (lib/drag-scroll). On desktop it moves the endless loop through its own
+  // engine (wrap, inertia, centring); below lg it is the plain row every other carousel uses.
+  const motionRef = useRef(motion);
+  motionRef.current = motion;
+  useEffect(() => {
     const viewport = viewportRef.current;
-    if (!state.active || !viewport) return;
-    const delta = event.clientX - state.startX;
-    if (!state.moved && Math.abs(delta) > DRAG_THRESHOLD) {
-      state.moved = true;
-      setDragging(true);
-      viewport.setPointerCapture(event.pointerId);
-    }
-    if (!state.moved) return;
-    const now = performance.now();
-    state.velocity = (event.clientX - state.lastX) / Math.max(now - state.lastTime, 1);
-    state.lastX = event.clientX;
-    state.lastTime = now;
-    motion.setPosition(state.startScroll - delta);
-  }
-
-  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    if (!state.active) return;
-    state.active = false;
-    setDragging(false);
-    if (viewportRef.current?.hasPointerCapture(event.pointerId)) viewportRef.current.releasePointerCapture(event.pointerId);
-    if (state.moved) motion.fling(-state.velocity * 1000);
-  }
-
-  // A drag must not also open the card it started on.
-  function onClickCapture(event: MouseEvent<HTMLDivElement>) {
-    if (!drag.current.moved) return;
-    event.preventDefault();
-    event.stopPropagation();
-    drag.current.moved = false;
-  }
+    if (!viewport) return;
+    if (!desktop) return attachDragScroll(viewport);
+    return attachDragScroll(viewport, {
+      onStart: () => motionRef.current.interact(),
+      scrollBy: (delta) => motionRef.current.setPosition(viewport.scrollLeft + delta),
+      fling: (velocity) => motionRef.current.fling(velocity),
+    });
+  }, [desktop]);
 
   // Arrow buttons: the desktop loop centres the next card; the mobile row scrolls by one card.
   function move(direction: 1 | -1) {
@@ -153,12 +117,6 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
         aria-label="Circles House spaces. Drag, swipe or use the arrow keys to browse."
         tabIndex={0}
         className="spaces-viewport scrollbar-none mt-20 snap-x scroll-px-4 overflow-x-auto pb-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-12 lg:snap-none lg:scroll-px-0 lg:pt-10 lg:pb-12"
-        data-dragging={dragging ? "" : undefined}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onClickCapture={onClickCapture}
         onKeyDown={onKeyDown}
         onWheel={() => motion.interact()}
         onTouchStart={() => motion.interact()}

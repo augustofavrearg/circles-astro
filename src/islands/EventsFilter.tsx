@@ -6,6 +6,7 @@ import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 import { EventDialog } from "./EventDialog";
 import { ScrollButtons } from "./ScrollButtons";
+import { VIEW_ALL_CLASS } from "@/lib/view-all";
 
 const MAX_VISIBLE_EVENTS = 10;
 
@@ -122,7 +123,7 @@ export function EventsFilter({
         <div className="ml-auto flex shrink-0 items-center gap-4">
           <a
             href={viewAll.href}
-            className="inline-flex h-8.5 items-center justify-center rounded-full border border-black px-5 text-cta transition-transform duration-200 hover:-translate-y-0.5 hover:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            className={VIEW_ALL_CLASS}
           >
             {viewAll.label || "View all"}
           </a>

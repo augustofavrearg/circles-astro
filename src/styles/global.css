@@ -373,24 +373,10 @@
   Spaces carousel (SpacesCarousel.tsx). Unlayered on purpose: these rules must win over Tailwind
   utilities. Scrolling, drift and centre focus are driven by JS; CSS handles looks and hover.
 */
-.spaces-toggle {
-  display: none;
-}
-
 @media (min-width: 64rem) {
   .spaces-viewport {
-    cursor: grab;
     overscroll-behavior-x: contain;
   }
-}
-
-.spaces-viewport[data-dragging] {
-  cursor: grabbing;
-  user-select: none;
-}
-
-.spaces-viewport[data-dragging] .spaces-card-media {
-  pointer-events: none;
 }
 
 /*
@@ -443,13 +429,6 @@
 
   .spaces-card {
     scroll-snap-align: center;
-  }
-}
-
-/* The pause button only matters where the row drifts on its own. */
-@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .spaces-toggle {
-    display: flex;
   }
 }
 
@@ -682,21 +661,26 @@
   }
 }
 
-/* News carousel mouse drag. Touch devices retain native horizontal scrolling and snap. */
+/*
+  Carousel drag (lib/drag-scroll): every track with data-drag-scroll shows a grab cursor to mouse
+  users; while dragging or gliding, snapping is off so it cannot fight the hand. Unlayered so it
+  wins over Tailwind's snap utilities. Touch keeps native swiping and snapping.
+*/
 @media (hover: hover) and (pointer: fine) {
-  .news-track {
+  [data-drag-scroll] {
     cursor: grab;
   }
+}
 
-  .news-track[data-dragging] {
-    cursor: grabbing;
-    scroll-snap-type: none;
-    user-select: none;
-  }
+[data-drag-scroll][data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
 
-  .news-track[data-dragging] a {
-    pointer-events: none;
-  }
+[data-drag-scroll][data-dragging] a,
+[data-drag-scroll][data-dragging] button {
+  pointer-events: none;
 }
 
 @keyframes booking-popover-in {
