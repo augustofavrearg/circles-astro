@@ -8,9 +8,13 @@ type Props = {
   class?: string;
   target?: string;
   rel?: string;
+  /** Navbar hover: the label drops out downwards while a copy falls in from above (.nav-drop). */
+  drop?: boolean;
 };
 
-const { href, variant = "primary", class: className, target, rel } = Astro.props;
+const { href, variant = "primary", class: className, target, rel, drop = false } = Astro.props;
+// The falling copy repeats the label as text, so a drop button takes a plain-text label.
+const dropLabel = drop ? (await Astro.slots.render("default")).replace(/<[^>]*>/g, "").trim() : "";
 const linkAttributes = getWhatsAppLinkAttributes(href, target, rel);
 const variants = {
   primary: "h-10 min-w-37 rounded-full bg-black px-6 text-cta text-white",
@@ -19,13 +23,20 @@ const variants = {
   large: "font-display text-h3 text-black",
 };
 const classes = cn(
+  drop && "nav-drop",
   "group inline-flex shrink-0 items-center justify-center whitespace-nowrap text-center transition-transform duration-200 hover:-translate-y-0.5",
   variants[variant],
   className,
 );
 ---
 
-{href ? (
+{drop ? (
+  href ? (
+    <a href={href} target={linkAttributes.target} rel={linkAttributes.rel} class={classes}><span class="nav-drop-clip"><span class="nav-drop-text" data-text={dropLabel}>{dropLabel}</span></span></a>
+  ) : (
+    <button type="button" class={classes}><span class="nav-drop-clip"><span class="nav-drop-text" data-text={dropLabel}>{dropLabel}</span></span></button>
+  )
+) : href ? (
   <a href={href} target={linkAttributes.target} rel={linkAttributes.rel} class={classes}><span class="group-hover:font-semibold"><slot /></span></a>
 ) : (
   <button type="button" class={classes}><span class="group-hover:font-semibold"><slot /></span></button>
