@@ -3,30 +3,40 @@ import type { Room } from "@/domain/booking";
 import type { RoomsPage } from "@/domain/content";
 import Button from "@/components/ui/Button.astro";
 import RoomCard from "@/components/sections/shared/RoomCard.astro";
-import { whatsappLinks } from "@/lib/whatsapp";
+import type { Stay } from "@/lib/booking-search";
 
 type Props = {
   rooms: { room: Room; bookingHref: string }[];
   locationLabel: string;
   empty: RoomsPage["empty"];
+  stay?: Stay;
 };
 
-const { rooms, locationLabel, empty } = Astro.props;
+const { rooms, locationLabel, empty, stay } = Astro.props;
+// The "band" slot (the members' discount banner) sits between the rooms: after the first row of
+// two, or after the last room when there are fewer.
+const BAND_AFTER = 2;
+const bandIndex = Math.min(BAND_AFTER, rooms.length) - 1;
+const band = Astro.slots.has("band") ? await Astro.slots.render("band") : "";
 ---
 
 <!-- Figma "Book a stay": room cards follow the search bar directly; the location is chosen in the search. -->
-<section aria-labelledby="rooms-heading" class="px-4 pb-24 lg:px-6 lg:pb-36">
+<section id="rooms-results" tabindex="-1" aria-labelledby="rooms-heading" class="rooms-results scroll-mt-28 px-4 pb-24 outline-none lg:px-6 lg:pb-36">
   <h2 id="rooms-heading" class="sr-only">{rooms.length} {rooms.length === 1 ? "room" : "rooms"} at {locationLabel}</h2>
 
   {rooms.length > 0 ? (
     <div class="grid gap-x-3 gap-y-12 lg:grid-cols-2 lg:gap-y-16">
       {rooms.map(({ room, bookingHref }, index) => (
-        <RoomCard
-          {room}
-          {bookingHref}
-          supportHref={whatsappLinks.flexibleStay}
-          placeholderTone={index % 2 === 0 ? "yellow" : "blue"}
-        />
+        <>
+          <RoomCard
+            {room}
+            {bookingHref}
+            {stay}
+            resultsId="rooms-results"
+            placeholderTone={index % 2 === 0 ? "yellow" : "blue"}
+          />
+          {band && index === bandIndex && <div class="min-w-0 lg:col-span-2"><Fragment set:html={band} /></div>}
+        </>
       ))}
     </div>
   ) : (

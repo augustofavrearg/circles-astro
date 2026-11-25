@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createDealWhatsAppUrl,
+  createRoomEnquiryUrl,
   createWhatsAppUrl,
   getWhatsAppLinkAttributes,
   isWhatsAppUrl,
@@ -57,5 +58,22 @@ describe("WhatsApp links", () => {
       target: "_self",
       rel: "nofollow",
     });
+  });
+});
+
+describe("room enquiry", () => {
+  const room = { name: "King Studio + Terrace", locationName: "Circles House Barcelona" };
+  const text = (url: string) => new URL(url).searchParams.get("text");
+
+  it("names the room, dates and party when the visitor searched", () => {
+    expect(text(createRoomEnquiryUrl(room, { checkIn: "2026-12-03", checkOut: "2026-12-09", guests: { adults: 2, children: 0 } }))).toBe(
+      "Hey! I'm interested in the King Studio + Terrace at Circles House Barcelona.\nDates: 3 Dec 2026 – 9 Dec 2026\nGuests: 2 adults\nIs it available for these dates?",
+    );
+  });
+
+  it("asks about availability without a search", () => {
+    expect(text(createRoomEnquiryUrl(room))).toBe(
+      "Hey! I'm interested in the King Studio + Terrace at Circles House Barcelona.\nCould you tell me about availability?",
+    );
   });
 });

@@ -730,6 +730,47 @@
   }
 }
 
+/* Room card gallery (RoomGallery.tsx): the photo opens the enlarged gallery. */
+@media (prefers-reduced-motion: no-preference) {
+  .room-gallery-image {
+    transition: scale 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .room-gallery-zoom {
+    transition: opacity 200ms ease-out;
+  }
+}
+
+.room-gallery-zoom {
+  opacity: 0.85;
+}
+
+.room-gallery-photo:focus-visible .room-gallery-zoom {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .room-gallery-photo:hover .room-gallery-image {
+    scale: 1.03;
+  }
+
+  .room-gallery-photo:hover .room-gallery-zoom {
+    opacity: 1;
+  }
+}
+
+/* Rooms results refreshing in place after a search (BookingSearch resultsId). */
+.rooms-results[aria-busy="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rooms-results {
+    transition: opacity 200ms ease-out;
+  }
+}
+
 @keyframes booking-popover-in {
   from {
     opacity: 0;

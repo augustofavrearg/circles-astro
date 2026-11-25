@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, clampGuests, guestsFromParams, guestsLabel, isIsoDate, monthGrid, pickDate } from "./booking-search";
+import { addDays, clampGuests, guestsDetail, guestsFromParams, guestsLabel, isIsoDate, monthGrid, pickDate, stayDatesLabel, stayFromParams } from "./booking-search";
 
 describe("booking search calendar", () => {
   it("starts weeks on Monday and fills the edges with the neighbouring months (Figma November 2025)", () => {
@@ -51,5 +51,22 @@ describe("booking search guests", () => {
   it("summarises the party", () => {
     expect(guestsLabel({ adults: 1, children: 0 })).toBe("1 guest");
     expect(guestsLabel({ adults: 2, children: 1 })).toBe("3 guests");
+  });
+});
+
+describe("booking search stay", () => {
+  it("reads a valid stay and drops a check-out before check-in", () => {
+    expect(stayFromParams(new URLSearchParams("checkin=2026-12-03&checkout=2026-12-09&adults=2&children=1"))).toEqual({
+      checkIn: "2026-12-03", checkOut: "2026-12-09", guests: { adults: 2, children: 1 },
+    });
+    expect(stayFromParams(new URLSearchParams("checkin=2026-12-09&checkout=2026-12-03")).checkOut).toBeUndefined();
+    expect(stayFromParams(new URLSearchParams(""))).toEqual({ checkIn: undefined, checkOut: undefined, guests: undefined });
+  });
+
+  it("labels the chosen dates and party", () => {
+    expect(stayDatesLabel({ checkIn: "2026-12-03", checkOut: "2026-12-09" })).toBe("3 Dec – 9 Dec");
+    expect(stayDatesLabel({ checkIn: "2026-12-03" })).toBeUndefined();
+    expect(guestsDetail({ adults: 1, children: 0 })).toBe("1 adult");
+    expect(guestsDetail({ adults: 2, children: 1 })).toBe("2 adults, 1 child");
   });
 });

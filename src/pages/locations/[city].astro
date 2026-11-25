@@ -1,4 +1,5 @@
 ---
+import { stayFromParams } from "@/lib/booking-search";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import LocationHero from "@/components/sections/locations/LocationHero.astro";
 import LocationSpaces from "@/components/sections/locations/LocationSpaces.astro";
@@ -19,7 +20,6 @@ import { SectionTabs } from "@/islands/SectionTabs";
 import { createCloudbedsProvider } from "@/services/booking/cloudbeds";
 import { getContentRepository } from "@/services/content/repository";
 import { resolveEditorialSource } from "@/services/content/editorial-sources";
-import { whatsappLinks } from "@/lib/whatsapp";
 import type { LocationSpacePage } from "@/domain/content";
 
 const repository = await getContentRepository();
@@ -50,6 +50,10 @@ const tabs = [
   { label: "Reviews", href: "#reviews" },
   { label: "FAQ", href: "#faq" },
 ];
+const stay = stayFromParams(Astro.url.searchParams);
+// Both search bars stay on this page: they refresh the rooms block in place and bring the grid
+// into view and focus (as on /rooms/[city]) instead of going to the rooms page.
+const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid", resultsId: "rooms" };
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
@@ -59,7 +63,7 @@ const tabs = [
     <h1 class="mx-auto mt-2 max-w-[1100px] text-balance font-display text-h1 leading-[1.2] lg:leading-(--text-h1--line-height)">{page.hero.title}</h1>
     {page.comingSoon
       ? <ComingSoonBadge class="mt-6" />
-      : <BookingSearch client:load fixedLocation={page.slug} className="mt-8 text-left lg:mt-14" />}
+      : <BookingSearch client:load fixedLocation={page.slug} initialCheckIn={stay.checkIn} initialCheckOut={stay.checkOut} initialGuests={stay.guests} {...roomsSearch} className="mx-auto mt-8 text-left sm:max-w-[760px] lg:mt-14" />}
   </section>
 
   <LocationHero {...page.hero.card} image={page.hero.image} photosAlt={`${page.hero.title} building`} />
@@ -80,20 +84,22 @@ const tabs = [
   </section>
 
   <section id="rooms" class="scroll-mt-32 px-4 pt-14 lg:px-6 lg:pt-14">
-    <header>
+    <!-- Centred like the rooms page: heading, text and a 760px search bar above the grid. -->
+    <header class="text-center">
       <Eyebrow>{page.rooms.eyebrow}</Eyebrow>
-      <h2 class="mt-3 max-w-[1180px] text-balance font-display text-h1 leading-[1.02]">{page.rooms.title}</h2>
-      <p class="mt-6 max-w-[760px] text-[0.9375rem] leading-[1.45] lg:text-[0.875rem]">{page.rooms.text}</p>
+      <h2 class="mx-auto mt-3 max-w-[1180px] text-balance font-display text-h1 leading-[1.02]">{page.rooms.title}</h2>
+      <p class="mx-auto mt-6 max-w-[760px] text-[0.9375rem] leading-[1.45] lg:text-[0.875rem]">{page.rooms.text}</p>
       {!page.comingSoon && (
         <BookingSearch
           client:load
-          fixedLocation={page.slug}
-          className="mt-10 text-left lg:mt-12"
+          fixedLocation={page.slug} initialCheckIn={stay.checkIn} initialCheckOut={stay.checkOut} initialGuests={stay.guests}
+          {...roomsSearch}
+          className="mx-auto mt-10 text-left sm:max-w-[760px] lg:mt-12"
         />
       )}
     </header>
-    <div class="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-2 lg:gap-3">
-      {rooms.map((room, index) => <RoomCard room={room} bookingHref={page.comingSoon ? undefined : booking.getRedirect(room).toString()} supportHref={whatsappLinks.flexibleStay} placeholderTone={index % 2 === 0 ? "yellow" : "blue"} />)}
+    <div id="rooms-grid" class="mt-14 grid scroll-mt-32 gap-4 lg:mt-20 lg:grid-cols-2 lg:gap-3">
+      {rooms.map((room, index) => <RoomCard room={room} bookingHref={page.comingSoon ? undefined : booking.getRedirect(room).toString()} stay={stay} resultsId="rooms" placeholderTone={index % 2 === 0 ? "yellow" : "blue"} />)}
     </div>
   </section>
 

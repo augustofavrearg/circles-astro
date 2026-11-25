@@ -89,3 +89,30 @@ export function guestsLabel({ adults, children }: Guests): string {
   const total = adults + children;
   return `${total} ${total === 1 ? "guest" : "guests"}`;
 }
+
+/** The stay a visitor searched for, read from ?checkin=&checkout=&adults=&children= (any part may be missing). */
+export type Stay = { checkIn?: string; checkOut?: string; guests?: Guests };
+
+export function stayFromParams(params: URLSearchParams): Stay {
+  const checkIn = params.get("checkin");
+  const checkOut = params.get("checkout");
+  const validIn = isIsoDate(checkIn) ? checkIn : undefined;
+  const validOut = isIsoDate(checkOut) && (!validIn || checkOut > validIn) ? checkOut : undefined;
+  return { checkIn: validIn, checkOut: validOut, guests: guestsFromParams(params) };
+}
+
+const shortDate = (iso: string, withYear = false) =>
+  fromIsoDate(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
+
+/** "3 Dec – 9 Dec" when both dates are chosen, otherwise undefined. */
+export function stayDatesLabel(stay: Stay | undefined, withYear = false): string | undefined {
+  if (!stay?.checkIn || !stay.checkOut) return undefined;
+  return `${shortDate(stay.checkIn, withYear)} – ${shortDate(stay.checkOut, withYear)}`;
+}
+
+/** "2 adults, 1 child". */
+export function guestsDetail({ adults, children }: Guests): string {
+  const parts = [`${adults} ${adults === 1 ? "adult" : "adults"}`];
+  if (children) parts.push(`${children} ${children === 1 ? "child" : "children"}`);
+  return parts.join(", ");
+}

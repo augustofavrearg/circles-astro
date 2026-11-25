@@ -6,7 +6,7 @@ import RoomsGrid from "@/components/sections/rooms/RoomsGrid.astro";
 import MemberDiscounts from "@/components/sections/shared/MemberDiscounts.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import { createCloudbedsProvider } from "@/services/booking/cloudbeds";
-import { guestsFromParams, isIsoDate } from "@/lib/booking-search";
+import { stayFromParams } from "@/lib/booking-search";
 import { getContentRepository } from "@/services/content/repository";
 
 const repository = await getContentRepository();
@@ -14,11 +14,7 @@ const locations = await repository.getSearchLocations();
 const selectedLocation = locations.find((location) => location.slug === Astro.params.city && !location.comingSoon);
 if (!selectedLocation) return new Response("Not found", { status: 404 });
 
-const dateParam = (key: string) => {
-  const value = Astro.url.searchParams.get(key);
-  return isIsoDate(value) ? value : undefined;
-};
-const initialGuests = guestsFromParams(Astro.url.searchParams);
+const stay = stayFromParams(Astro.url.searchParams);
 const [settings, page, rooms] = await Promise.all([
   repository.getSiteSettings(),
   repository.getRoomsPage(),
@@ -33,16 +29,20 @@ const roomListings = rooms.map((room) => ({ room, bookingHref: booking.getRedire
     {...page.intro}
     {locations}
     initialLocation={selectedLocation.slug}
-    initialCheckIn={dateParam("checkin")}
-    initialCheckOut={dateParam("checkout")}
-    {initialGuests}
+    initialCheckIn={stay.checkIn}
+    initialCheckOut={stay.checkOut}
+    initialGuests={stay.guests}
+    resultsId="rooms-results"
   />
   <RoomsGrid
     rooms={roomListings}
     locationLabel={selectedLocation.name}
     empty={page.empty}
-  />
-  <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-0" />
+    {stay}
+  >
+    <!-- Between the rooms; "Explore <city>" is left out: the visitor is already browsing that house. -->
+    <MemberDiscounts slot="band" {...page.band} secondaryCta={undefined} text={settings.promotion} compact class="mt-0 px-0 lg:mt-0 lg:px-0" />
+  </RoomsGrid>
   {page.faq && <Faq {...page.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
 </SiteLayout>

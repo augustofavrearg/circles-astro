@@ -1,3 +1,5 @@
+import { guestsDetail, stayDatesLabel, type Stay } from "./booking-search";
+
 const WHATSAPP_PHONE = "34623328787";
 
 export const whatsappMessages = {
@@ -18,6 +20,23 @@ export function createWhatsAppUrl(message: string, phone = WHATSAPP_PHONE): stri
   const url = new URL(`https://wa.me/${normalizedPhone}`);
   url.searchParams.set("text", message);
   return url.toString();
+}
+
+/**
+ * "Contact" on a room card: a WhatsApp message to the business number naming the room and house
+ * and, when the visitor already searched, the dates and party.
+ */
+export function createRoomEnquiryUrl(
+  room: { name: string; locationName?: string; houseLabel?: string },
+  stay: Stay = {},
+): string {
+  const house = room.locationName || room.houseLabel;
+  const lines = [`Hey! I'm interested in the ${room.name}${house ? ` at ${house}` : ""}.`];
+  const dates = stayDatesLabel(stay, true);
+  if (dates) lines.push(`Dates: ${dates}`);
+  if (stay.guests) lines.push(`Guests: ${guestsDetail(stay.guests)}`);
+  lines.push(dates ? "Is it available for these dates?" : "Could you tell me about availability?");
+  return createWhatsAppUrl(lines.join("\n"));
 }
 
 export function createDealWhatsAppUrl(title: string): string {
