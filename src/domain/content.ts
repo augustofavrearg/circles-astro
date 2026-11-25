@@ -331,6 +331,8 @@ export type EventSummary = {
   timeLabel: string;
   image?: string;
   href?: string;
+  /** External registration page (CHEvents.externalUrl, e.g. the event on Luma); HTTPS only. */
+  bookingUrl?: string;
 };
 
 export type EventFilters = {

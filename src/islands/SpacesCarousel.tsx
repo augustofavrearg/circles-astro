@@ -1,6 +1,7 @@
-import { IconArrowNarrowRight, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { IconArrowNarrowLeft, IconArrowNarrowRight, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -13,6 +14,7 @@ import type { HomePage, Link, Space } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { centerFocus, focusStyle, wrapLoop } from "@/lib/center-focus";
+import { scrollByCard } from "@/lib/scroll-by-card";
 import { PlaceDialog, type Place } from "./PlaceDialog";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 
@@ -51,6 +53,7 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
   const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const viewportId = useId();
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const desktop = useMediaQuery(DESKTOP_QUERY);
@@ -104,6 +107,14 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
     drag.current.moved = false;
   }
 
+  // Arrow buttons: the desktop loop centres the next card; the mobile row scrolls by one card.
+  function move(direction: 1 | -1) {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    if (desktop) motion.step(direction);
+    else scrollByCard(viewport, direction, viewport.querySelector(".spaces-group:not([aria-hidden]) .spaces-card"));
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (!desktop || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
     event.preventDefault();
@@ -126,19 +137,28 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
       <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-end lg:gap-4 lg:pr-6">
         <div className="w-full min-w-0 lg:flex-1">{children}</div>
         {spaces.length > 1 && (
-          <InteractiveButton
-            onClick={() => setPaused((value) => !value)}
-            aria-pressed={paused}
-            aria-label={paused ? "Play the spaces carousel" : "Pause the spaces carousel"}
-            className="spaces-toggle size-8.5 shrink-0 items-center justify-center rounded-full border border-black/20 lg:mb-2"
-          >
-            {paused ? <IconPlayerPlay size={15} stroke={1.75} /> : <IconPlayerPause size={15} stroke={1.75} />}
-          </InteractiveButton>
+          <div className="flex shrink-0 items-center gap-4 lg:mb-2">
+            <InteractiveButton
+              onClick={() => setPaused((value) => !value)}
+              aria-pressed={paused}
+              aria-label={paused ? "Play the spaces carousel" : "Pause the spaces carousel"}
+              className="spaces-toggle size-8.5 shrink-0 items-center justify-center rounded-full border border-black/20"
+            >
+              {paused ? <IconPlayerPlay size={15} stroke={1.75} /> : <IconPlayerPause size={15} stroke={1.75} />}
+            </InteractiveButton>
+            <InteractiveButton onClick={() => move(-1)} aria-controls={viewportId} aria-label="Previous space" className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white">
+              <IconArrowNarrowLeft size={17} />
+            </InteractiveButton>
+            <InteractiveButton onClick={() => move(1)} aria-controls={viewportId} aria-label="Next space" className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white">
+              <IconArrowNarrowRight size={17} />
+            </InteractiveButton>
+          </div>
         )}
       </div>
       {/* Vertical padding leaves room for the focused card to grow and lift without being clipped. */}
       <div
         ref={viewportRef}
+        id={viewportId}
         role="region"
         aria-roledescription="carousel"
         aria-label="Circles House spaces. Drag, swipe or use the arrow keys to browse."

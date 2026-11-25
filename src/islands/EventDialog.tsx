@@ -1,4 +1,4 @@
-import { IconX } from "@tabler/icons-react";
+import { IconArrowUpRight, IconX } from "@tabler/icons-react";
 import { useId, useMemo } from "react";
 import type { EventSummary } from "@/domain/content";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
@@ -83,9 +83,17 @@ export function EventDialog({ event, onClose }: Props) {
                 <a
                   key={action.href}
                   href={action.href}
-                  className={`inline-flex h-10 min-w-37 items-center justify-center rounded-full px-6 text-cta ${index === 0 ? "bg-black text-white" : "border border-black"}`}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noopener noreferrer" : undefined}
+                  className={`inline-flex h-10 min-w-37 items-center justify-center gap-2 rounded-full px-6 text-cta ${index === 0 ? "bg-black text-white" : "border border-black"}`}
                 >
                   {action.label}
+                  {action.external && (
+                    <>
+                      <IconArrowUpRight aria-hidden size={16} stroke={1.75} />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </>
+                  )}
                 </a>
               ))}
             </div>

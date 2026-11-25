@@ -226,6 +226,14 @@ describe("Wix CMS canonical mappers", () => {
     expect(event.dateLabel).toContain("August 18");
   });
 
+  it("exposes only absolute HTTPS registration links from externalUrl", () => {
+    const base = { slug: "hiit", title: "HIIT", location: "location-id", startsAt: "2026-08-18T07:00:00.000Z", timezone: "Europe/Madrid" };
+    expect(mapEvent({ ...base, externalUrl: "https://lu.ma/hiit" }, locations).bookingUrl).toBe("https://lu.ma/hiit");
+    expect(mapEvent({ ...base, externalUrl: "http://lu.ma/hiit" }, locations).bookingUrl).toBeUndefined();
+    expect(mapEvent({ ...base, externalUrl: "/events/hiit" }, locations).bookingUrl).toBeUndefined();
+    expect(mapEvent(base, locations).bookingUrl).toBeUndefined();
+  });
+
   it("accepts Wix extended-date payloads and rejects invalid timezones", () => {
     const event = mapEvent(
       {

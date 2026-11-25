@@ -2,6 +2,7 @@
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { routes } from "@/config/navigation";
 import { getContentRepository } from "@/services/content/repository";
 
@@ -28,7 +29,14 @@ const settings = await repository.getSiteSettings();
       <p class="mt-12 text-detail uppercase text-white/50">Date</p>
       <p class="mt-2 font-display text-[2.25rem] leading-tight">{event.dateLabel}</p>
       <p class="mt-2 text-[0.9375rem] text-white/70">{event.timeLabel}</p>
-      <a href={routes.cityEvents(event.city)} class="mt-10 w-fit rounded-full border border-white/50 px-5 py-2 text-[0.875rem] hover:bg-white hover:text-black">More events at this location</a>
+      {event.bookingUrl && (
+        <a href={event.bookingUrl} target="_blank" rel="noopener noreferrer" class="mt-10 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-[0.875rem] text-black transition-colors hover:bg-white/85">
+          Book now
+          <IconArrowUpRight aria-hidden size={16} stroke={1.75} />
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      )}
+      <a href={routes.cityEvents(event.city)} class:list={[event.bookingUrl ? "mt-3" : "mt-10", "w-fit rounded-full border border-white/50 px-5 py-2 text-[0.875rem] hover:bg-white hover:text-black"]}>More events at this location</a>
     </aside>
   </article>
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} />

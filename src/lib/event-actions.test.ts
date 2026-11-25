@@ -17,4 +17,11 @@ describe("eventDialogActions", () => {
     ]);
     expect(eventDialogActions({ city: "andorra" }, "/events?location=andorra")).toEqual([]);
   });
+
+  it("puts the external registration page first when the event has one", () => {
+    expect(eventDialogActions({ ...event, bookingUrl: "https://lu.ma/abc" }, "/events?location=barcelona")).toEqual([
+      { label: "Book now", href: "https://lu.ma/abc", external: true },
+      { label: "View Founders Program", href: "/programs/founders" },
+    ]);
+  });
 });

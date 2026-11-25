@@ -1,10 +1,11 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useId, useMemo, useState, type MouseEvent } from "react";
 import type { CircleEvent, EventSummary } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { isPlainClick } from "@/lib/plain-click";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 import { EventDialog } from "./EventDialog";
+import { ScrollButtons } from "./ScrollButtons";
 
 /**
  * "Happening now" carousel. `initialCity`: the city selected on load (the location pages start on
@@ -15,6 +16,7 @@ export function EventsFilter({ events, cities, initialCity = "all" }: { events: 
   const [city, setCity] = useState(initialCity);
   const [selected, setSelected] = useState<EventSummary | null>(null);
   const visible = useMemo(() => (city === "all" ? events : events.filter((event) => event.city === city)), [city, events]);
+  const trackId = useId();
 
   function open(clickEvent: MouseEvent<HTMLAnchorElement>, event: CircleEvent) {
     if (!event.detail || !isPlainClick(clickEvent)) return;
@@ -24,7 +26,7 @@ export function EventsFilter({ events, cities, initialCity = "all" }: { events: 
 
   return (
     <div>
-      <div className="flex justify-center px-4 lg:justify-start lg:px-6">
+      <div className="flex items-center justify-between gap-4 px-4 lg:px-6">
         <div className="inline-flex rounded-lg bg-black/8 p-0.5" role="group" aria-label="Filter events by city">
           {["all", ...cities].map((option) => (
             <InteractiveButton
@@ -32,14 +34,15 @@ export function EventsFilter({ events, cities, initialCity = "all" }: { events: 
               key={option}
               onClick={() => setCity(option)}
               aria-pressed={city === option}
-              className={`h-6.5 min-w-22 rounded-md px-4 text-detail ${city === option ? "bg-black text-white" : "text-black/45 hover:text-black"}`}
+              className={`h-6.5 min-w-22 rounded-md px-4 text-detail capitalize ${city === option ? "bg-black text-white" : "text-black/45 hover:text-black"}`}
             >
               {option === "all" ? "All" : option}
             </InteractiveButton>
           ))}
         </div>
+        {visible.length > 1 && <ScrollButtons targetId={trackId} label="event" byCard className="shrink-0" />}
       </div>
-      <div className="scrollbar-none mt-20 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mt-18 lg:scroll-px-6 lg:gap-12 lg:px-6">
+      <div id={trackId} className="scrollbar-none mt-20 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mt-18 lg:scroll-px-6 lg:gap-12 lg:px-6">
         {visible.map((event, index) => (
           <article
             key={`${event.city}-${event.title}`}

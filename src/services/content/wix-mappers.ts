@@ -393,7 +393,20 @@ export function mapEvent(item: WixRecord, locations: LocationLookup, programs = 
     timeLabel: endTime ? `${startTime} - ${endTime}` : startTime,
     image: wixUrl(item.image) || undefined,
     href: routes.event(slug),
+    bookingUrl: httpsUrl(item.externalUrl),
   };
+}
+
+/** An absolute HTTPS URL, or undefined: registration links must never be relative or insecure. */
+function httpsUrl(value: unknown): string | undefined {
+  const text = asText(value).trim();
+  if (!text) return undefined;
+  try {
+    const url = new URL(text);
+    return url.protocol === "https:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function mapTeamMember(item: WixRecord): TeamMember {

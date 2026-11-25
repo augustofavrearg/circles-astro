@@ -1014,6 +1014,8 @@ const foundersMonthEventsFixture: EventSummary[] = [
     city: "barcelona",
     title: "HIIT Workout",
     subtitle: "A high-energy community training session",
+    // Placeholder: points only at the Luma host until the CMS has the real event link.
+    bookingUrl: "https://lu.ma/",
     month: "Jun",
     day: 7,
     dateLabel: "Monday, June 7",
