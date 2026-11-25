@@ -1,8 +1,9 @@
-import { IconArrowUpRight, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { IconArrowNarrowLeft, IconArrowNarrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { InteractiveButton } from "../components/ui/InteractiveButton";
 import type { Testimonial } from "../domain/content";
 import { wrapLoop } from "../lib/center-focus";
+import { scrollByCard } from "../lib/scroll-by-card";
 
 const DESKTOP_QUERY = "(min-width: 64rem)";
 const DRIFT_SPEED = 24;
@@ -17,16 +18,13 @@ const GOOGLE_REVIEWS_URL =
  * useful until their individual source links are completed in Wix.
  */
 export function TestimonialsCarousel({ testimonials }: { testimonials: Testimonial[] }) {
-  const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
-  const pausedRef = useRef(paused);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const drag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
-  pausedRef.current = paused;
 
-  useAutoDrift(viewportRef, pausedRef, desktop);
+  useAutoDrift(viewportRef, desktop);
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!desktop || event.pointerType !== "mouse" || event.button !== 0 || !viewportRef.current) return;
@@ -60,6 +58,13 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
     drag.current.moved = false;
   }
 
+  function move(direction: 1 | -1) {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const card = viewport.querySelector(".testimonial-group:not([aria-hidden]) figure");
+    scrollByCard(viewport, direction, card);
+  }
+
   const group = (copy: "before" | "main" | "after") => (
     <div
       className={`testimonial-group pr-12 lg:pl-6 ${copy === "main" ? "flex" : "hidden lg:flex"}`}
@@ -78,15 +83,22 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
   return (
     <div className="mt-8 lg:mt-10">
       {testimonials.length > 1 && (
-        <div className="hidden justify-end px-6 lg:flex">
+        <div className="flex justify-end gap-4 px-4 lg:px-6">
           <InteractiveButton
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => move(-1)}
             aria-controls={viewportId}
-            aria-pressed={paused}
-            aria-label={paused ? "Play the reviews carousel" : "Pause the reviews carousel"}
-            className="flex size-8.5 items-center justify-center rounded-full border border-black/20"
+            aria-label="Previous review"
+            className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white"
           >
-            {paused ? <IconPlayerPlay size={15} stroke={1.75} /> : <IconPlayerPause size={15} stroke={1.75} />}
+            <IconArrowNarrowLeft aria-hidden size={17} />
+          </InteractiveButton>
+          <InteractiveButton
+            onClick={() => move(1)}
+            aria-controls={viewportId}
+            aria-label="Next review"
+            className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white"
+          >
+            <IconArrowNarrowRight aria-hidden size={17} />
           </InteractiveButton>
         </div>
       )}
@@ -97,7 +109,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
         role="region"
         aria-roledescription="carousel"
         aria-label="Member reviews. Swipe or drag to browse."
-        className={`scrollbar-none mt-4 snap-x scroll-px-4 overflow-x-auto px-4 lg:mt-6 lg:snap-none lg:scroll-px-0 lg:px-0 ${dragging ? "cursor-grabbing select-none" : "lg:cursor-grab"}`}
+        className={`scrollbar-none mt-6 snap-x scroll-px-4 overflow-x-auto px-4 lg:mt-8 lg:snap-none lg:scroll-px-0 lg:px-0 ${dragging ? "cursor-grabbing select-none" : "lg:cursor-grab"}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -132,7 +144,7 @@ function TestimonialCard({ testimonial, hidden }: { testimonial: Testimonial; hi
           aria-label={`View the source of ${testimonial.author}'s review`}
           className="group/source flex h-8.5 shrink-0 items-center gap-2 rounded-full bg-black px-4 text-[0.75rem] text-white outline-offset-3 transition-colors focus-visible:outline-2 focus-visible:outline-black"
         >
-          <span><span className="hidden sm:inline">View </span>source</span>
+          <span>View</span>
           <IconArrowUpRight className="transition-transform group-hover/source:-translate-y-0.5 group-hover/source:translate-x-0.5 group-focus-visible/source:-translate-y-0.5 group-focus-visible/source:translate-x-0.5" size={14} stroke={1.75} />
         </a>
       </figcaption>
@@ -140,11 +152,7 @@ function TestimonialCard({ testimonial, hidden }: { testimonial: Testimonial; hi
   );
 }
 
-function useAutoDrift(
-  viewportRef: { current: HTMLDivElement | null },
-  pausedRef: { current: boolean },
-  enabled: boolean,
-) {
+function useAutoDrift(viewportRef: { current: HTMLDivElement | null }, enabled: boolean) {
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport || !enabled) return;
@@ -173,7 +181,7 @@ function useAutoDrift(
       if (Math.abs(viewport.scrollLeft - lastWritten) > 1) {
         resumeAt = now + RESUME_AFTER_MS;
         write(viewport.scrollLeft);
-      } else if (canDrift && !pausedRef.current && !hovered && now > resumeAt && !viewport.matches(":focus-within")) {
+      } else if (canDrift && !hovered && now > resumeAt && !viewport.matches(":focus-within")) {
         write(position + DRIFT_SPEED * dt);
       }
       frame = requestAnimationFrame(tick);
@@ -205,7 +213,7 @@ function useAutoDrift(
       viewport.removeEventListener("pointerenter", onEnter);
       viewport.removeEventListener("pointerleave", onLeave);
     };
-  }, [viewportRef, pausedRef, enabled]);
+  }, [viewportRef, enabled]);
 }
 
 function useMediaQuery(query: string): boolean {

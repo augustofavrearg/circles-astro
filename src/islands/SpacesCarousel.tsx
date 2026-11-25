@@ -1,4 +1,4 @@
-import { IconArrowNarrowLeft, IconArrowNarrowRight, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { IconArrowNarrowLeft, IconArrowNarrowRight } from "@tabler/icons-react";
 import {
   useEffect,
   useId,
@@ -45,19 +45,16 @@ const SETTLE_SPEED = 60;
  * Desktop: an endless row of equal cards (three identical groups; the middle one is the real,
  * focusable copy). The card nearest the centre grows while the others shrink and dim; it drifts
  * slowly right to left and can be moved by dragging with the mouse, trackpad/shift+wheel or the
- * arrow keys; the drift pauses on hover, focus, interaction or the pause button.
+ * arrow keys; the drift pauses on hover, focus or interaction.
  * Reduced motion: no drift and no scaling, just a scrollable row.
  */
 export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: SizedSpace[]; defaultCta: Link; children?: ReactNode }) {
   const [selected, setSelected] = useState<Place | null>(null);
-  const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const motion = useCarouselMotion(viewportRef, pausedRef, desktop);
+  const motion = useCarouselMotion(viewportRef, desktop);
   const drag = useRef({ active: false, startX: 0, startScroll: 0, lastX: 0, lastTime: 0, velocity: 0, moved: false });
 
   function open(space: Space) {
@@ -138,14 +135,6 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
         <div className="w-full min-w-0 lg:flex-1">{children}</div>
         {spaces.length > 1 && (
           <div className="flex shrink-0 items-center gap-4 lg:mb-2">
-            <InteractiveButton
-              onClick={() => setPaused((value) => !value)}
-              aria-pressed={paused}
-              aria-label={paused ? "Play the spaces carousel" : "Pause the spaces carousel"}
-              className="spaces-toggle size-8.5 shrink-0 items-center justify-center rounded-full border border-black/20"
-            >
-              {paused ? <IconPlayerPlay size={15} stroke={1.75} /> : <IconPlayerPause size={15} stroke={1.75} />}
-            </InteractiveButton>
             <InteractiveButton onClick={() => move(-1)} aria-controls={viewportId} aria-label="Previous space" className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white">
               <IconArrowNarrowLeft size={17} />
             </InteractiveButton>
@@ -257,7 +246,7 @@ type CarouselMotion = {
  * middle copy (endless loop), drifts on desktop, plays drag inertia and smooth centring, and scales
  * every card by its distance to the centre.
  */
-function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, pausedRef: { current: boolean }, enabled: boolean): CarouselMotion {
+function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, enabled: boolean): CarouselMotion {
   const api = useRef<CarouselMotion>({ interact() {}, setPosition() {}, fling() {}, step() {} });
 
   useEffect(() => {
@@ -337,7 +326,7 @@ function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, paus
         } else {
           write(position + remaining * Math.min(1, dt * 8));
         }
-      } else if (canDrift && !pausedRef.current && !hovered && now > resumeAt && !viewport.matches(":focus-within")) {
+      } else if (canDrift && !hovered && now > resumeAt && !viewport.matches(":focus-within")) {
         write(position + DRIFT_SPEED * dt);
       }
 
@@ -417,7 +406,7 @@ function useCarouselMotion(viewportRef: { current: HTMLDivElement | null }, paus
       viewport.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
     };
-  }, [viewportRef, pausedRef, enabled]);
+  }, [viewportRef, enabled]);
 
   return {
     interact: () => api.current.interact(),

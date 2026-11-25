@@ -8,19 +8,22 @@ const DRAG_THRESHOLD = 6;
 /**
  * Previous / next pills that scroll a track by its id (a static Astro track or one inside an island).
  * `byCard`: move exactly one card per press instead of most of the visible width.
- * `mouseDrag`: allow desktop visitors to grab the static track without turning its cards into React.
+ * Mouse drag is enabled by default so every horizontal carousel shares the same interaction.
+ * `mouseDrag`: opt out only for tracks that must preserve a different pointer behaviour.
  */
 export function ScrollButtons({
   targetId,
   label,
   className = "",
   byCard = false,
-  mouseDrag = false,
+  cardSelector,
+  mouseDrag = true,
 }: {
   targetId: string;
   label: string;
   className?: string;
   byCard?: boolean;
+  cardSelector?: string;
   mouseDrag?: boolean;
 }) {
   useMouseDrag(targetId, mouseDrag);
@@ -28,7 +31,7 @@ export function ScrollButtons({
   function move(direction: 1 | -1) {
     const track = document.getElementById(targetId);
     if (!track) return;
-    if (byCard) scrollByCard(track, direction);
+    if (byCard) scrollByCard(track, direction, cardSelector ? track.querySelector(cardSelector) : undefined);
     else track.scrollBy({ left: direction * Math.min(track.clientWidth * 0.9, 564), behavior: "smooth" });
   }
 
