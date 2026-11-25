@@ -58,7 +58,8 @@ import {
   compareLocations,
   isComingSoonLocation,
 } from "./wix-mappers";
-import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withoutPostsNavigation } from "@/config/navigation";
+import { withWhatsAppSocial } from "@/lib/whatsapp";
+import { routes, siteNavigation, withAmbassadorsFooterNavigation, withAboutInFooterExtras, withDealsNavigation, withLaunchNavigation, withoutPostsNavigation } from "@/config/navigation";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
 import { getBlogPost, getBlogPostsPage, getLatestBlogPosts } from "./wix-blog";
 import { parseEditorialEntityReference, parseSectionSource } from "@/domain/editorial";
@@ -800,11 +801,15 @@ function buildNavigation(records: WixRecord[], locations: WixRecord[], pages: Wi
     return mapNavigationItem(mappedItem, children);
   };
   const roots = records.filter((item) => !asText(item.parentKey));
+  const comingSoonPlaces = locations
+    .filter((location) => asBoolean(location.published) && isComingSoonLocation(location))
+    .map((location) => asText(location.shortName) || asText(location.city))
+    .filter(Boolean);
   const inAreas = (...areas: string[]) => roots.filter((item) => areas.includes(navigationArea(item))).map(mapTree);
   const cmsPrimary = normalizeCmsPrimaryNavigation(inAreas("headerprimary", "header"), coworkingItems);
   const primary = cmsPrimary.length
-    ? withDealsNavigation(withoutPostsNavigation(cmsPrimary))
-    : siteNavigation.header.primary;
+    ? withDealsNavigation(withLaunchNavigation(withoutPostsNavigation(cmsPrimary), comingSoonPlaces))
+    : withLaunchNavigation(siteNavigation.header.primary, comingSoonPlaces);
   const headerLocations = inAreas("headerlocations");
   const derivedLocations = roots
     .filter((item) => asText(item.routeKey) === "location")
@@ -826,8 +831,10 @@ function buildNavigation(records: WixRecord[], locations: WixRecord[], pages: Wi
       },
     },
     footer: {
-      main: footerMain.length ? footerMain : siteNavigation.footer.main,
-      extras: withAmbassadorsFooterNavigation(footerExtras.length ? footerExtras : siteNavigation.footer.extras),
+      ...withAboutInFooterExtras(
+        footerMain.length ? footerMain : siteNavigation.footer.main,
+        withAmbassadorsFooterNavigation(footerExtras.length ? footerExtras : siteNavigation.footer.extras),
+      ),
       legal: footerLegal.length ? footerLegal : siteNavigation.footer.legal,
     },
   };
@@ -1083,8 +1090,10 @@ async function loadSiteSettings() {
     getPublishedLocations(),
     queryPublished(COLLECTIONS.pages),
   ]);
+  const mapped = mapSiteSettings(settings, socialResult);
   return {
-    ...mapSiteSettings(settings, socialResult),
+    ...mapped,
+    socials: withWhatsAppSocial(mapped.socials),
     interfaceCopy: Object.fromEntries(
       copyResult.map((item) => [asText(item.copyKey), asText(item.value)]).filter(([key]) => Boolean(key)),
     ),

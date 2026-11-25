@@ -45,6 +45,12 @@ export function getWhatsAppLinkAttributes(
   return { target, rel };
 }
 
+/** The footer always offers WhatsApp (the business number) after the CMS social links. */
+export function withWhatsAppSocial<T extends { network: string; label: string; href: string }>(socials: T[]): T[] {
+  if (socials.some((social) => social.network === "whatsapp")) return socials;
+  return [...socials, { network: "whatsapp", label: "WhatsApp", href: whatsappLinks.general } as T];
+}
+
 export const whatsappLinks = {
   flexibleStay: createWhatsAppUrl(whatsappMessages.flexibleStay),
   coworkingPass: createWhatsAppUrl(whatsappMessages.coworkingPass),

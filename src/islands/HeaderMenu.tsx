@@ -24,9 +24,18 @@ function visibleChildren(item: NavigationLink) {
 
 function happeningGroups(children: NavigationItem[]) {
   return [
-    { label: "Events", items: children.filter((child) => isNavigationLink(child) && child.href.startsWith("/events")) },
+    { label: "Events", items: children.filter((child) => child.status === "comingSoon" || (isNavigationLink(child) && child.href.startsWith("/events"))) },
     { label: "Programs", items: children.filter((child) => isNavigationLink(child) && child.href.startsWith("/programs/")) },
   ].filter((group) => group.items.length > 0);
+}
+
+/** Navbar label that drops out downwards on hover while a copy falls in from above (see .nav-drop). */
+function DropLabel({ label }: { label: string }) {
+  return (
+    <span className="nav-drop-clip">
+      <span className="nav-drop-text" data-text={label}>{label}</span>
+    </span>
+  );
 }
 
 function MenuItem({ item, currentPath, onNavigate }: { item: NavigationItem; currentPath: string; onNavigate: () => void }) {
@@ -277,8 +286,8 @@ export function HeaderMenu({ navigation, currentPath }: Props) {
 
             if (children.length === 0) {
               return (
-                <a key={item.label} href={item.href} aria-current={isActive ? "page" : undefined} className={`text-sm transition-opacity hover:opacity-50 ${isActive ? "underline underline-offset-4" : ""}`}>
-                  {item.label}
+                <a key={item.label} href={item.href} aria-current={isActive ? "page" : undefined} className={`nav-drop text-sm ${isActive ? "underline underline-offset-4" : ""}`}>
+                  <DropLabel label={item.label} />
                 </a>
               );
             }
@@ -304,9 +313,9 @@ export function HeaderMenu({ navigation, currentPath }: Props) {
                       focusFirstPanelItem(panelId);
                     }
                   }}
-                  className={`text-sm transition-opacity hover:opacity-50 ${isActive ? "underline underline-offset-4" : ""}`}
+                  className={`nav-drop text-sm ${isActive ? "underline underline-offset-4" : ""}`}
                 >
-                  {item.label}
+                  <DropLabel label={item.label} />
                 </InteractiveButton>
                 {isOpen && <DesktopDropdown item={item} panelId={panelId} currentPath={currentPath} onNavigate={closeDesktop} />}
               </div>
@@ -318,9 +327,10 @@ export function HeaderMenu({ navigation, currentPath }: Props) {
           <a
             href={book.href}
             aria-current={isPathCurrent(currentPath, book.href) ? "page" : undefined}
-            className="ml-auto inline-flex h-10 min-w-0 shrink-0 items-center justify-center rounded-full bg-black px-3 text-sm text-white sm:min-w-37 sm:px-5 xl:ml-1"
+            className="group ml-auto inline-flex h-10 min-w-0 shrink-0 items-center justify-center rounded-full bg-black px-3 text-sm text-white transition-transform duration-200 hover:-translate-y-0.5 sm:min-w-37 sm:px-5 xl:ml-1"
           >
-            {book.label}
+            {/* Same hover as Button.astro: a small lift and semibold label. */}
+            <span className="group-hover:font-semibold">{book.label}</span>
           </a>
         )}
       </div>

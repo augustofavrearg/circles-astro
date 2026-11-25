@@ -97,6 +97,36 @@ export function withoutPostsNavigation(items: readonly NavigationItem[]): readon
   return items.filter((item) => !(item.status === "link" && item.href === routes.posts));
 }
 
+/**
+ * Header adjustments while the site is pre-launch: memberships are still in development (no header
+ * link), "Events" reads "Happening now", and houses not open yet are listed in its menu as
+ * Coming soon (e.g. "Andorra").
+ */
+export function withLaunchNavigation(items: readonly NavigationItem[], comingSoonPlaces: readonly string[] = []): readonly NavigationItem[] {
+  return items
+    .filter((item) => !(item.status === "link" && item.href === routes.memberships))
+    .map((item) => {
+      if (item.status !== "link" || item.href !== routes.events) return item;
+      const children = item.children ?? [];
+      const soon = comingSoonPlaces
+        .filter((place) => !children.some((child) => child.label.toLowerCase().startsWith(place.toLowerCase())))
+        .map((place): NavigationItem => ({ status: "comingSoon", label: place, badge: "Coming soon" }));
+      return { ...item, label: "Happening now", children: [...children, ...soon] };
+    });
+}
+
+/** "About" sits at the top of the footer Extras (with its Team, Partnerships… pages), not in Main. */
+export function withAboutInFooterExtras(
+  main: readonly NavigationItem[],
+  extras: readonly NavigationItem[],
+): { main: readonly NavigationItem[]; extras: readonly NavigationItem[] } {
+  const isAbout = (item: NavigationItem) => item.status === "link" && (item.href === routes.whatIsCircles || item.label.toLowerCase() === "about");
+  const about = main.find(isAbout);
+  if (!about || extras.some(isAbout)) return { main: main.filter((item) => !isAbout(item)), extras };
+  const { children: _children, ...link } = about as NavigationItem & { children?: unknown };
+  return { main: main.filter((item) => !isAbout(item)), extras: [link as NavigationItem, ...extras] };
+}
+
 export function withDealsNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
   if (items.some((item) => item.status === "link" && item.href === routes.deals)) return items;
   return [...items, dealsNavigation];
