@@ -89,7 +89,7 @@ const occupancyLabel = room.occupancyType === "private" ? "Private" : room.occup
         )}
         {bookingHref && datesLabel && (
           <div class="room-stay mt-2 flex flex-wrap items-center gap-x-1.5 text-[0.8125rem]">
-            <IconCalendarEvent aria-hidden size={15} stroke={1.5} class="shrink-0" />
+            <IconCalendarEvent aria-hidden size={15} stroke={1.5} className="shrink-0" />
             <span>{datesLabel}{stay?.guests && ` · ${guestsLabel(stay.guests)}`}</span>
             <span aria-hidden="true" class="text-black/30">·</span>
             <RoomDatesButton client:visible roomName={room.name} locationSlug={room.locationId} anchorId={anchorId} variant="link" label="Change" ariaLabel={`Change dates for ${room.name}`} {stay} {resultsId} />
