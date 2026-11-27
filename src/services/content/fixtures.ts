@@ -713,6 +713,9 @@ export const coworkingPagesFixture: CoworkingPage[] = [
       eyebrow: "Coworking @ Circles Barcelona",
       title: "Work Surrounded by Nature",
       subtitle: "See What Makes our Inspiring Coworking Spaces Perfect for Entrepreneurs and Innovators",
+      image: "/images/shared/footer/coworking-office.png",
+      // Provisional local photos so the hero gallery can be exercised offline.
+      gallery: ["/images/locations/barcelona/house-exterior.png", "/images/locations/barcelona/rooftop-community.png"],
       cta: { label: "Book a tour", href: whatsappLinks.coworkingTour },
     },
     spaces: barcelonaCoworkingSpaces,

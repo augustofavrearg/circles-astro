@@ -13,6 +13,12 @@ type Props = {
   placeholderTone?: MediaPlaceholderTone;
   /** Tags drawn over the photo (house, occupancy). */
   children?: ReactNode;
+  /** Load the first photo eagerly (page heroes, where it is the largest paint). */
+  eager?: boolean;
+  /** `sizes` for the main photo; defaults to the half-width room cards. */
+  sizes?: string;
+  /** Extra classes for the thumbnail strip, e.g. page gutters on a full-bleed hero. */
+  stripClass?: string;
 };
 
 /**
@@ -20,7 +26,7 @@ type Props = {
  * see how many photos there are, and a click on the photo opens the enlarged gallery (Figma
  * "Gallery modal", GalleryDialog) on the same photo.
  */
-export function RoomGallery({ images, title, frameClass, placeholderTone = "yellow", children }: Props) {
+export function RoomGallery({ images, title, frameClass, placeholderTone = "yellow", children, eager = false, sizes = "(min-width: 1024px) 50vw, 100vw", stripClass = "px-1" }: Props) {
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -56,9 +62,11 @@ export function RoomGallery({ images, title, frameClass, placeholderTone = "yell
               key={images[current]}
               src={wixImageUrl(images[current], 1280)}
               srcSet={wixImageSrcSet(images[current])}
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes={sizes}
               alt=""
-              loading="lazy"
+              loading={eager && current === 0 ? "eager" : "lazy"}
+              // React 18 only passes the lowercase attribute through (camelCase triggers an unknown-prop warning).
+              {...{ fetchpriority: eager && current === 0 ? "high" : "auto" }}
               decoding="async"
               className="room-gallery-image absolute inset-0 size-full object-cover"
             />
@@ -92,7 +100,7 @@ export function RoomGallery({ images, title, frameClass, placeholderTone = "yell
       </div>
 
       {!showPlaceholder && count > 1 && (
-        <div ref={stripRef} role="group" aria-label={`${title} photos`} className="scrollbar-none flex gap-1 overflow-x-auto px-1 pt-1">
+        <div ref={stripRef} role="group" aria-label={`${title} photos`} className={`scrollbar-none flex gap-1 overflow-x-auto pt-1 ${stripClass}`}>
           {images.map((image, index) => (
             <InteractiveButton
               motion="toggle"

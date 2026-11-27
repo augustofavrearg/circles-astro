@@ -507,7 +507,8 @@ export type CoworkingPage = {
   /** The house is not open yet: the page is marked Coming soon. */
   comingSoon?: boolean;
   seo: { title: string; description: string };
-  hero: { eyebrow: string; title: string; subtitle: string; image?: string; cta?: Link };
+  /** `gallery` (CHPageSections.gallery) follows `image` in the hero gallery; duplicates are dropped. */
+  hero: { eyebrow: string; title: string; subtitle: string; image?: string; gallery?: string[]; cta?: Link };
   spaces: {
     eyebrow: string;
     items: { title: string; text: string; images: string[] }[];

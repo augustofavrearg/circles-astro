@@ -1,12 +1,15 @@
 ---
 import type { CoworkingPage } from "@/domain/content";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
-import Media from "@/components/ui/Media.astro";
 import Button from "@/components/ui/Button.astro";
 import ComingSoonBadge from "@/components/ui/ComingSoonBadge.astro";
+import { RoomGallery } from "@/islands/RoomGallery";
 
 type Props = CoworkingPage["hero"] & { comingSoon?: boolean };
-const { eyebrow, title, subtitle, image, cta, comingSoon = false } = Astro.props;
+const { eyebrow, title, subtitle, image, gallery = [], cta, comingSoon = false } = Astro.props;
+// Figma "Coworking - Barcelona" 868:6390: the full-bleed photo becomes a gallery (as on room cards):
+// arrows, a thumbnail strip and the enlarged view on click. One photo shows no arrows or thumbnails.
+const images = [...new Set([image, ...gallery].filter((src): src is string => Boolean(src)))];
 ---
 
 <section aria-labelledby="coworking-title">
@@ -16,11 +19,18 @@ const { eyebrow, title, subtitle, image, cta, comingSoon = false } = Astro.props
     <h1 id="coworking-title" class="mt-3 max-w-[1050px] text-balance font-display text-h1 leading-[1.12] lg:leading-(--text-h1--line-height)">
       {title}
     </h1>
-    <p class="mt-4 max-w-[680px] text-[0.9375rem] leading-[1.4] lg:text-[0.8125rem]">{subtitle}</p>
+    {subtitle && <p class="mt-4 max-w-[680px] text-[0.9375rem] leading-[1.4] lg:text-[0.8125rem]">{subtitle}</p>}
     {cta && <Button href={cta.href} target="_blank" rel="noreferrer" class="mt-7">{cta.label}</Button>}
   </header>
 
-  <div class="relative h-[520px] overflow-hidden lg:h-[765px]">
-    <Media src={image} alt={`${eyebrow}: ${title}`} eager placeholderTone="yellow" />
-  </div>
+  <RoomGallery
+    client:load
+    images={images}
+    title={title}
+    frameClass="h-[520px] lg:h-[765px]"
+    placeholderTone="yellow"
+    eager
+    sizes="100vw"
+    stripClass="px-4 lg:px-6"
+  />
 </section>
