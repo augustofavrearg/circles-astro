@@ -13,7 +13,7 @@ const { eyebrow, title, includesLabel, plans, house } = Astro.props;
 ---
 
 <!--
-  Figma "Coworking Pricing Options" (868:6458): four plan cards. The black card is the active state: it
+  Figma "Coworking Pricing Options" (868:6458): four plan cards. The red card is the active state: it
   rests on the highlighted plan (Monthly pass, marked "Most popular") and moves to whichever card
   is hovered or holds keyboard focus (.pricing-card in global.css). Each card ends with two
   WhatsApp actions that name the pass, its price and the house.
@@ -24,8 +24,8 @@ const { eyebrow, title, includesLabel, plans, house } = Astro.props;
     {plans.map((plan) => (
       <li class="pricing-card relative flex flex-col p-4 pb-6" data-highlighted={plan.highlighted ? "" : undefined}>
         {plan.highlighted && (
-          <span class="pricing-badge absolute -top-3 left-4 inline-flex items-center gap-1.5 rounded-full bg-red px-3 py-1 text-detail uppercase text-black">
-            <span aria-hidden="true" class="pricing-badge-dot size-1.5 rounded-full bg-black"></span>
+          <span class="pricing-badge absolute -top-3 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-detail uppercase">
+            <span aria-hidden="true" class="pricing-badge-dot size-1.5 rounded-full"></span>
             Most popular
           </span>
         )}

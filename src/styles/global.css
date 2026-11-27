@@ -776,7 +776,7 @@
 
 /*
  * Coworking pricing cards (CoworkingPricing.astro). Unlayered so the colours win over utilities.
- * The "lit" state (black card, cream copy, red accents) rests on the highlighted plan and travels
+ * The "lit" state (red card, black copy) rests on the highlighted plan and travels
  * to the card under the pointer or holding keyboard focus; the card it leaves fades back to grey.
  */
 .pricing-card {
@@ -786,43 +786,69 @@
   --pricing-rule: color-mix(in srgb, var(--color-black) 12%, transparent);
   --pricing-cta-bg: var(--color-black);
   --pricing-cta-fg: var(--color-white);
+  --pricing-badge-bg: var(--color-black);
+  --pricing-badge-fg: var(--color-white);
+  --pricing-badge-dot: var(--color-white);
+  --pricing-shadow: 0 0 0 transparent;
   background-color: var(--pricing-bg);
+  box-shadow: var(--pricing-shadow);
   color: var(--pricing-fg);
 }
 
 .pricing-card[data-highlighted],
 .pricing-card:has(:focus-visible) {
-  --pricing-bg: var(--color-black);
-  --pricing-fg: var(--color-background);
-  --pricing-rule: color-mix(in srgb, var(--color-background) 22%, transparent);
-  --pricing-cta-bg: var(--color-background);
-  --pricing-cta-fg: var(--color-black);
+  --pricing-bg: var(--color-red);
+  --pricing-fg: var(--color-black);
+  --pricing-accent: var(--color-white);
+  --pricing-rule: color-mix(in srgb, var(--color-black) 20%, transparent);
+  --pricing-badge-bg: var(--color-black);
+  --pricing-badge-fg: var(--color-white);
+  --pricing-badge-dot: var(--color-white);
+  --pricing-shadow: 0 18px 42px -28px color-mix(in srgb, var(--color-black) 55%, transparent);
 }
 
 .pricing-list:has(:focus-visible) .pricing-card[data-highlighted]:not(:has(:focus-visible)) {
   --pricing-bg: var(--color-surface);
   --pricing-fg: var(--color-black);
+  --pricing-accent: var(--color-red);
   --pricing-rule: color-mix(in srgb, var(--color-black) 12%, transparent);
-  --pricing-cta-bg: var(--color-black);
-  --pricing-cta-fg: var(--color-white);
+  --pricing-badge-bg: var(--color-black);
+  --pricing-badge-fg: var(--color-white);
+  --pricing-badge-dot: var(--color-white);
+  --pricing-shadow: 0 0 0 transparent;
 }
 
 @media (hover: hover) {
   .pricing-card:hover {
-    --pricing-bg: var(--color-black);
-    --pricing-fg: var(--color-background);
-    --pricing-rule: color-mix(in srgb, var(--color-background) 22%, transparent);
-    --pricing-cta-bg: var(--color-background);
-    --pricing-cta-fg: var(--color-black);
+    --pricing-bg: var(--color-red);
+    --pricing-fg: var(--color-black);
+    --pricing-accent: var(--color-white);
+    --pricing-rule: color-mix(in srgb, var(--color-black) 20%, transparent);
+    --pricing-badge-bg: var(--color-black);
+    --pricing-badge-fg: var(--color-white);
+    --pricing-badge-dot: var(--color-white);
+    --pricing-shadow: 0 18px 42px -28px color-mix(in srgb, var(--color-black) 55%, transparent);
   }
 
   .pricing-list:has(.pricing-card:hover) .pricing-card[data-highlighted]:not(:hover) {
     --pricing-bg: var(--color-surface);
     --pricing-fg: var(--color-black);
+    --pricing-accent: var(--color-red);
     --pricing-rule: color-mix(in srgb, var(--color-black) 12%, transparent);
-    --pricing-cta-bg: var(--color-black);
-    --pricing-cta-fg: var(--color-white);
+    --pricing-badge-bg: var(--color-black);
+    --pricing-badge-fg: var(--color-white);
+    --pricing-badge-dot: var(--color-white);
+    --pricing-shadow: 0 0 0 transparent;
   }
+}
+
+.pricing-card .pricing-badge {
+  background-color: var(--pricing-badge-bg);
+  color: var(--pricing-badge-fg);
+}
+
+.pricing-card .pricing-badge-dot {
+  background-color: var(--pricing-badge-dot);
 }
 
 .pricing-card .pricing-accent,
@@ -834,7 +860,7 @@
   border-color: var(--pricing-rule);
 }
 
-/* Outlined "Contact" follows the copy colour; "Apply now" flips to cream on the black card. */
+/* Both actions retain their familiar black treatment while the card changes state. */
 .pricing-card .pricing-contact {
   border-color: var(--pricing-fg);
   color: var(--pricing-fg);
@@ -849,13 +875,18 @@
   .pricing-card {
     transition:
       background-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
       color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
       translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .pricing-card .pricing-accent,
-  .pricing-card .pricing-check {
-    transition: color 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  .pricing-card .pricing-check,
+  .pricing-card .pricing-badge,
+  .pricing-card .pricing-badge-dot {
+    transition:
+      background-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .pricing-card .pricing-rule,
@@ -897,10 +928,10 @@
 @keyframes pricing-badge-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-black) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pricing-badge-dot) 70%, transparent);
   }
   60% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-black) 0%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--pricing-badge-dot) 0%, transparent);
   }
 }
 
