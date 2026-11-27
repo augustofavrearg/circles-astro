@@ -1,6 +1,7 @@
 import { IconX } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { DropLabel } from "@/components/ui/DropLabel";
 import { BookingSearch } from "./BookingSearch";
 import { useModalDialog } from "./useModalDialog";
 import type { Stay } from "@/lib/booking-search";
@@ -48,9 +49,9 @@ export function RoomDatesButton({ roomName, locationSlug, anchorId, label = "Cho
           aria-haspopup="dialog"
           aria-label={ariaLabel}
           onClick={() => setOpen(true)}
-          className="group inline-flex h-10 min-w-37 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-black px-6 text-center text-cta text-white transition-transform duration-200 hover:-translate-y-0.5"
+          className="nav-drop group inline-flex h-10 min-w-37 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-black px-6 text-center text-cta text-white transition-transform duration-200 hover:-translate-y-0.5"
         >
-          <span className="group-hover:font-semibold">{label}</span>
+          <DropLabel label={label} />
         </button>
       )}
       <dialog

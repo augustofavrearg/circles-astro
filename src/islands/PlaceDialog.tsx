@@ -5,6 +5,7 @@ import { USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageUrl } from "@/lib/wix-image";
 import { GoogleMapEmbed } from "@/components/ui/GoogleMapEmbed";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { DropLabel } from "@/components/ui/DropLabel";
 
 export type Place = {
   title: string;
@@ -120,12 +121,12 @@ export function PlaceDialog({ place, onClose, defaultCta }: { place: Place | nul
           </div>
 
           <div className="flex shrink-0 justify-center gap-2 px-5 pt-3 pb-6">
-            <a href={cta.href} className="inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-[0.9375rem] text-white">
-              {cta.label}
+            <a href={cta.href} className="nav-drop inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-[0.9375rem] text-white">
+              <DropLabel label={cta.label} />
             </a>
             {details?.page && (
-              <a href={details.page.href} className="inline-flex h-10 min-w-37 items-center justify-center rounded-full border border-black px-6 text-[0.9375rem]">
-                {details.page.label}
+              <a href={details.page.href} className="nav-drop inline-flex h-10 min-w-37 items-center justify-center rounded-full border border-black px-6 text-[0.9375rem]">
+                <DropLabel label={details.page.label} />
               </a>
             )}
           </div>

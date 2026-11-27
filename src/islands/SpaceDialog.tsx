@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import type { LocationSpacePage } from "@/domain/content";
 import { spaceDetails, spaceImages } from "@/domain/location-spaces";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { DropLabel } from "@/components/ui/DropLabel";
 import { mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { GalleryDialog } from "./GalleryDialog";
@@ -127,8 +128,8 @@ export function SpaceDialog({ space, onClose }: Props) {
 
           {showCta && space.cta && (
             <div className="flex shrink-0 justify-center px-4 pt-3 pb-6">
-              <a href={space.cta.href} className="inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
-                {space.cta.label}
+              <a href={space.cta.href} className="nav-drop inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
+                <DropLabel label={space.cta.label} />
               </a>
             </div>
           )}

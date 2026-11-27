@@ -102,7 +102,7 @@ const occupancyLabel = room.occupancyType === "private" ? "Private" : room.occup
         {!bookingHref
           ? <ComingSoonBadge />
           : datesLabel
-            ? <Button href={bookingHref} rel="external"><span class="inline-flex items-center gap-1.5">Book now <IconArrowUpRight aria-hidden size={15} stroke={1.75} /></span></Button>
+            ? <Button href={bookingHref} rel="external" drop={false} class="nav-drop"><span class="inline-flex items-center gap-1.5"><span class="nav-drop-clip"><span class="nav-drop-text" data-text="Book now">Book now</span></span><IconArrowUpRight aria-hidden size={15} stroke={1.75} /></span></Button>
             : <RoomDatesButton client:visible roomName={room.name} locationSlug={room.locationId} anchorId={anchorId} label={buttonLabel} {resultsId} />}
       </div>
     </div>

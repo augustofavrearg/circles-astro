@@ -684,8 +684,8 @@
 }
 
 /*
-  Navbar items (HeaderMenu.tsx): on hover or keyboard focus the label drops out downwards while a
-  copy falls in from above. The clip keeps a little room below for the active item's underline.
+  Navbar items and CTAs: on hover or keyboard focus the label drops out downwards while a copy
+  falls in from above. The clip keeps a little room below for the active item's underline.
 */
 .nav-drop-clip {
   display: inline-block;

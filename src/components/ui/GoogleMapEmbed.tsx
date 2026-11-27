@@ -1,5 +1,6 @@
 import { IconExternalLink, IconMapPin } from "@tabler/icons-react";
 import { googleMapsEmbedUrl, googleMapsSearchUrl } from "@/lib/google-maps";
+import { DropLabel } from "@/components/ui/DropLabel";
 
 type Props = {
   address: string;
@@ -36,10 +37,10 @@ export function GoogleMapEmbed({ address, title, mapHref, className = "" }: Prop
         href={directionsHref}
         target="_blank"
         rel="noreferrer"
-        className="absolute right-3 bottom-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-black px-4 py-2 text-sm text-white shadow-lg transition-opacity hover:opacity-80"
+        className="nav-drop absolute right-3 bottom-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-black px-4 py-2 text-sm text-white shadow-lg transition-opacity hover:opacity-80"
       >
         <IconExternalLink size={16} stroke={1.5} aria-hidden />
-        Open directions
+        <DropLabel label="Open directions" />
       </a>
     </div>
   );

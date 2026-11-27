@@ -1,5 +1,6 @@
 import { IconArrowNarrowLeft, IconArrowNarrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { DropLabel } from "../components/ui/DropLabel";
 import { InteractiveButton } from "../components/ui/InteractiveButton";
 import type { Testimonial } from "../domain/content";
 import { wrapLoop } from "../lib/center-focus";
@@ -109,9 +110,9 @@ function TestimonialCard({ testimonial, hidden }: { testimonial: Testimonial; hi
           rel="noreferrer"
           tabIndex={hidden ? -1 : undefined}
           aria-label={`View the source of ${testimonial.author}'s review`}
-          className="group/source flex h-8.5 shrink-0 items-center gap-2 rounded-full bg-black px-4 text-[0.75rem] text-white outline-offset-3 transition-colors focus-visible:outline-2 focus-visible:outline-black"
+          className="nav-drop group/source flex h-8.5 shrink-0 items-center gap-2 rounded-full bg-black px-4 text-[0.75rem] text-white outline-offset-3 transition-colors focus-visible:outline-2 focus-visible:outline-black"
         >
-          <span>View</span>
+          <DropLabel label="View" />
           <IconArrowUpRight className="transition-transform group-hover/source:-translate-y-0.5 group-hover/source:translate-x-0.5 group-focus-visible/source:-translate-y-0.5 group-focus-visible/source:translate-x-0.5" size={14} stroke={1.75} />
         </a>
       </figcaption>

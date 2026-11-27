@@ -12,6 +12,7 @@ import type { CoworkingAmenity, CoworkingPage } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { DropLabel } from "@/components/ui/DropLabel";
 
 const ICONS: Record<CoworkingAmenity, typeof IconWifi> = {
   wifi: IconWifi,
@@ -75,8 +76,8 @@ export function CoworkingSpaces({ eyebrow, items, amenities, cta }: CoworkingPag
             })}
           </ul>
           {cta && (
-            <a href={cta.href} className="inline-flex h-10 min-w-37 shrink-0 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
-              {cta.label}
+            <a href={cta.href} className="nav-drop inline-flex h-10 min-w-37 shrink-0 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
+              <DropLabel label={cta.label} />
             </a>
           )}
         </div>

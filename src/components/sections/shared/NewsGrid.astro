@@ -14,7 +14,9 @@ const { eyebrow, title, items } = Astro.props;
   <div class="lg:flex lg:items-end lg:justify-between lg:gap-8">
     <SectionHeading {eyebrow} {title} />
     <div class="mt-10 flex items-center justify-center gap-4 px-4 lg:mt-0 lg:mr-6 lg:px-0 lg:pb-2">
-      <a href={routes.posts} class={VIEW_ALL_CLASS}>View all</a>
+      <a href={routes.posts} class={VIEW_ALL_CLASS}>
+        <span class="nav-drop-clip"><span class="nav-drop-text" data-text="View all">View all</span></span>
+      </a>
       {items.length > 1 && (
         <ScrollButtons client:visible targetId="news-track" label="announcements" byCard />
       )}
