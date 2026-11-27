@@ -85,6 +85,14 @@ describe("event month groups", () => {
       ["Date to be announced", ["d"]],
     ]);
   });
+
+  it("reverses months and events for the past list, keeping undated items last", () => {
+    expect(groupEventsByMonth(events, "desc").map((group) => [group.label, ids(group.events)])).toEqual([
+      ["February 2027", ["a", "c"]],
+      ["December 2026", ["b"]],
+      ["Date to be announced", ["d"]],
+    ]);
+  });
 });
 
 describe("events heading", () => {

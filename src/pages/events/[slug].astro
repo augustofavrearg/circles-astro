@@ -5,6 +5,7 @@ import Eyebrow from "@/components/ui/Eyebrow.astro";
 import { IconArrowUpRight } from "@tabler/icons-react";
 import { routes } from "@/config/navigation";
 import { getContentRepository } from "@/services/content/repository";
+import { isPastEvent } from "@/domain/event-time";
 
 const repository = await getContentRepository();
 const slug = Astro.params.slug ?? "";
@@ -15,6 +16,7 @@ if (legacyLocation) return Astro.redirect(routes.cityEvents(legacyLocation.slug)
 const event = await repository.getEvent(slug);
 if (!event) return new Response("Not found", { status: 404 });
 const settings = await repository.getSiteSettings();
+const past = isPastEvent(event);
 ---
 
 <SiteLayout settings={settings} title={`${event.title} · Circles House`} description={event.subtitle ?? `${event.title} at ${event.locationName ?? event.city}.`}>
@@ -29,14 +31,21 @@ const settings = await repository.getSiteSettings();
       <p class="mt-12 text-detail uppercase text-white/50">Date</p>
       <p class="mt-2 font-display text-[2.25rem] leading-tight">{event.dateLabel}</p>
       <p class="mt-2 text-[0.9375rem] text-white/70">{event.timeLabel}</p>
-      {event.bookingUrl && (
-        <a href={event.bookingUrl} target="_blank" rel="noopener noreferrer" class="mt-10 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-[0.875rem] text-black transition-colors hover:bg-white/85">
-          Book now
+      {past ? (
+        <p class="mt-10 flex w-fit items-center gap-2 text-detail uppercase text-white/65">
+          <span aria-hidden="true" class="size-2 rounded-full bg-white/65"></span>
+          Event ended
+        </p>
+      ) : event.bookingUrl && (
+        <a href={event.bookingUrl} target="_blank" rel="noopener noreferrer" class="nav-drop mt-10 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-[0.875rem] text-black transition-colors hover:bg-white/85">
+          <span class="nav-drop-clip"><span class="nav-drop-text" data-text="Book now">Book now</span></span>
           <IconArrowUpRight aria-hidden size={16} stroke={1.75} />
           <span class="sr-only">(opens in a new tab)</span>
         </a>
       )}
-      <a href={routes.cityEvents(event.city)} class:list={[event.bookingUrl ? "mt-3" : "mt-10", "w-fit rounded-full border border-white/50 px-5 py-2 text-[0.875rem] hover:bg-white hover:text-black"]}>More events at this location</a>
+      <a href={routes.cityEvents(event.city)} class:list={[past || event.bookingUrl ? "mt-3" : "mt-10", "nav-drop w-fit rounded-full border border-white/50 px-5 py-2 text-[0.875rem] hover:bg-white hover:text-black"]}>
+        <span class="nav-drop-clip"><span class="nav-drop-text" data-text="More events at this location">More events at this location</span></span>
+      </a>
     </aside>
   </article>
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} />

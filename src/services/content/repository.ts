@@ -1,5 +1,6 @@
 import type { ContentRepository } from "@/domain/content";
 import { features } from "../../config/features";
+import { isPastEvent } from "../../domain/event-time";
 import { withFeatureGates } from "./feature-gates";
 import {
   ambassadorsPageFixture,
@@ -113,6 +114,8 @@ export const fixtureRepository: ContentRepository = {
     return events.filter((event) => {
       // Coming soon houses keep their events hidden until they open, as in the Wix repository.
       if (isComingSoonFixtureLocation(event.city)) return false;
+      // Ended events are left out unless asked for, as in the Wix repository.
+      if (!filters.includePast && isPastEvent(event)) return false;
       if (filters.locations?.length && !filters.locations.includes(event.city)) return false;
       if (filters.programs?.length && (!event.program || !filters.programs.includes(event.program.slug))) return false;
       if (filters.month && event.monthKey !== filters.month) return false;
@@ -120,7 +123,8 @@ export const fixtureRepository: ContentRepository = {
     });
   },
   async getEvent(slug: string) {
-    return (await this.getEvents()).find((event) => event.slug === slug);
+    // An event page stays reachable after the event, as in the Wix repository.
+    return (await this.getEvents({ includePast: true })).find((event) => event.slug === slug);
   },
   async getRooms(location?: string) {
     return location ? roomsFixture.filter((room) => room.locationId === location) : roomsFixture;

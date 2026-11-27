@@ -31,6 +31,7 @@ import {
   asText,
   hasAccessScope,
   hasPersonType,
+  hasValidEventDates,
   isCurrentOrUpcomingEvent,
   mapCmsLink,
   mapCoworkingAmenityIcon,
@@ -1403,7 +1404,7 @@ export const wixCmsRepository: ContentRepository = {
     const eventRecords = await queryItems(COLLECTIONS.events, { filter: { published: true }, sortField: "sortOrder", limit: 100 });
     eventRecords.forEach((event) => validateEventProgramReference(event, programsById));
     return eventRecords
-      .filter((item) => isCurrentOrUpcomingEvent(item))
+      .filter((item) => (filters.includePast ? hasValidEventDates(item) : isCurrentOrUpcomingEvent(item)))
       .map((item) => mapEvent(item, lookup, programsById))
       .filter(isAtOpenLocation(comingSoonLocationSlugs(locations)))
       .filter((event) => {

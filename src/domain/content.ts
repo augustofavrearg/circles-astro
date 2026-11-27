@@ -342,6 +342,8 @@ export type EventFilters = {
   programs?: string[];
   /** Calendar month at each event's location, formatted as YYYY-MM. */
   month?: string;
+  /** Also return events that have already ended (only `/events` lists them, in "Past events"). */
+  includePast?: boolean;
 };
 
 export type ProgramSummary = {

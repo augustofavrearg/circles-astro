@@ -28,4 +28,11 @@ describe("eventDialogActions", () => {
       { label: "View Founders Program", href: "/programs/founders" },
     ]);
   });
+
+  it("replaces registration with the upcoming-events link after an event has started", () => {
+    expect(eventDialogActions({ ...event, bookingUrl: "https://lu.ma/expired" }, "/events?location=barcelona", true)).toEqual([
+      { label: "View upcoming events", href: "/events?location=barcelona#events-upcoming" },
+      { label: "View Founders Program", href: "/programs/founders" },
+    ]);
+  });
 });

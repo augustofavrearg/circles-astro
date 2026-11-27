@@ -5,6 +5,7 @@ export type EventExplorerFilters = { location?: string; program?: string; month?
 
 export type FilterOption = { slug: string; name: string; count: number };
 export type EventMonthGroup = { key: string; label: string; events: EventSummary[] };
+export type EventSortOrder = "asc" | "desc";
 
 type Named = { slug: string; name: string };
 type ExplorerEvent = Pick<EventSummary, "city" | "program" | "monthKey" | "startsAt">;
@@ -87,16 +88,26 @@ export function monthLabel(monthKey: string): string {
   return new Date(`${monthKey}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-/** Chronological month sections; events without a date go last under "Date to be announced". */
-export function groupEventsByMonth<T extends ExplorerEvent>(events: T[]): (Omit<EventMonthGroup, "events"> & { events: T[] })[] {
-  const sorted = [...events].sort((left, right) => (left.startsAt ?? "￿").localeCompare(right.startsAt ?? "￿"));
+/** Month sections in the requested direction; undated events always stay last. */
+export function groupEventsByMonth<T extends ExplorerEvent>(events: T[], order: EventSortOrder = "asc"): (Omit<EventMonthGroup, "events"> & { events: T[] })[] {
+  const sorted = [...events].sort((left, right) => {
+    const leftTime = Date.parse(left.startsAt ?? "");
+    const rightTime = Date.parse(right.startsAt ?? "");
+    const leftDated = Number.isFinite(leftTime);
+    const rightDated = Number.isFinite(rightTime);
+    if (!leftDated || !rightDated) return leftDated ? -1 : rightDated ? 1 : 0;
+    return order === "asc" ? leftTime - rightTime : rightTime - leftTime;
+  });
   const groups = new Map<string, T[]>();
   for (const event of sorted) {
     const key = event.monthKey && MONTH_KEY.test(event.monthKey) ? event.monthKey : UNDATED;
     groups.set(key, [...(groups.get(key) ?? []), event]);
   }
   return [...groups.entries()]
-    .sort(([left], [right]) => (left === UNDATED ? 1 : right === UNDATED ? -1 : left.localeCompare(right)))
+    .sort(([left], [right]) => {
+      if (left === UNDATED || right === UNDATED) return left === UNDATED ? 1 : -1;
+      return order === "asc" ? left.localeCompare(right) : right.localeCompare(left);
+    })
     .map(([key, items]) => ({ key, label: key === UNDATED ? "Date to be announced" : monthLabel(key), events: items }));
 }
 

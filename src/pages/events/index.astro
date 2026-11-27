@@ -4,11 +4,12 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import { EventsExplorer } from "@/islands/EventsExplorer";
 import { parseEventExplorerFilters } from "@/domain/event-explorer";
+import { splitPastEvents } from "@/domain/event-time";
 import { getContentRepository } from "@/services/content/repository";
 import { features } from "@/config/features";
 
 const repository = await getContentRepository();
-// Every upcoming event is loaded once; the explorer filters them in the browser. The URL filters
+// Every event is loaded once; the explorer filters them in the browser. The URL filters
 // only set the initial state, so shared links, reloads and no-JS visits render the same result.
 const parsedFilters = parseEventExplorerFilters(Astro.url.searchParams);
 // Event programs are a future feature: a stale ?program= link falls back to all events.
@@ -16,16 +17,20 @@ const filters = features.eventPrograms ? parsedFilters : { ...parsedFilters, pro
 const [settings, page, events, programs] = await Promise.all([
   repository.getSiteSettings(),
   repository.getEventsPage(),
-  repository.getEvents(),
+  repository.getEvents({ includePast: true }),
   repository.getPrograms(),
 ]);
+// Upcoming events (including those in progress) form the agenda; recent ended ones follow in
+// "Past events". Split here, at request time, so server and browser render the same rows.
+const { upcoming, past } = splitPastEvents(events);
 ---
 
 <SiteLayout settings={settings} title="Events · Circles House" description={page.subtitle}>
   <EventsExplorer
     client:load
     page={{ title: page.title, subtitle: page.subtitle, eyebrows: page.eyebrows, cities: page.cities, listingHeadings: page.listingHeadings }}
-    {events}
+    events={upcoming}
+    pastEvents={past}
     programs={programs.map(({ slug, name }) => ({ slug, name }))}
     initialFilters={filters}
   />

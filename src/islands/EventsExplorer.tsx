@@ -15,6 +15,7 @@ import {
   type EventExplorerFilters,
 } from "@/domain/event-explorer";
 import { isPlainClick } from "@/lib/plain-click";
+import { DropLabel } from "@/components/ui/DropLabel";
 import { EventDialog } from "./EventDialog";
 import { EventRow } from "./EventList";
 
@@ -22,6 +23,8 @@ type Props = {
   page: Pick<EventsPage, "title" | "subtitle" | "eyebrows" | "cities" | "listingHeadings">;
   /** Every upcoming event; filtering happens here, instantly, without reloading the page. */
   events: EventSummary[];
+  /** Recent events that have ended, most recent first; listed last under "Past events". */
+  pastEvents?: EventSummary[];
   programs: { slug: string; name: string }[];
   initialFilters: EventExplorerFilters;
 };
@@ -32,19 +35,25 @@ type Props = {
  * a real `/events?…` link, so the server-rendered page still filters without JavaScript; with it,
  * a plain click filters in place and keeps the URL in sync for sharing and reloads.
  */
-export function EventsExplorer({ page, events, programs, initialFilters }: Props) {
+export function EventsExplorer({ page, events, pastEvents = [], programs, initialFilters }: Props) {
   const [filters, setFilters] = useState(initialFilters);
   const [selected, setSelected] = useState<EventSummary | null>(null);
 
+  const allEvents = useMemo(() => [...events, ...pastEvents], [events, pastEvents]);
   const visible = useMemo(() => filterEvents(events, filters), [events, filters]);
   const groups = useMemo(() => groupEventsByMonth(visible), [visible]);
+  const visiblePast = useMemo(() => filterEvents(pastEvents, filters), [pastEvents, filters]);
+  const pastGroups = useMemo(() => groupEventsByMonth(visiblePast, "desc"), [visiblePast]);
   // Stagger position of each month heading: its rows follow it, the next month continues the count.
   const enterOffsets = useMemo(() => groups.reduce<number[]>((offsets, _group, index) =>
     [...offsets, index === 0 ? 0 : offsets[index - 1]! + groups[index - 1]!.events.length + 1], []), [groups]);
-  const locations = useMemo(() => locationOptions(events, page.cities, filters.location), [events, page.cities, filters.location]);
-  const programChoices = useMemo(() => programOptions(events, filters, programs), [events, filters, programs]);
+  const pastEnterOffsets = useMemo(() => pastGroups.reduce<number[]>((offsets, _group, index) =>
+    [...offsets, index === 0 ? 0 : offsets[index - 1]! + pastGroups[index - 1]!.events.length + 1], []), [pastGroups]);
+  const locations = useMemo(() => locationOptions(allEvents, page.cities, filters.location), [allEvents, page.cities, filters.location]);
+  const programChoices = useMemo(() => programOptions(allEvents, filters, programs), [allEvents, filters, programs]);
   const heading = eventsHeading(page, filters, programs);
   const active = hasActiveFilters(filters);
+  const visibleCount = visible.length + visiblePast.length;
 
   function apply(clickEvent: MouseEvent<HTMLAnchorElement>, next: EventExplorerFilters) {
     if (!isPlainClick(clickEvent)) return;
@@ -82,15 +91,15 @@ export function EventsExplorer({ page, events, programs, initialFilters }: Props
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
           <nav aria-label="Location" className="scrollbar-none -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 lg:mx-0 lg:max-w-full lg:px-0">
             <div className="inline-flex rounded-lg bg-black/8 p-0.5">
-              {link(selectLocation(events, filters, undefined), "All", segment(!filters.location), !filters.location)}
+              {link(selectLocation(allEvents, filters, undefined), "All", segment(!filters.location), !filters.location)}
               {locations.map((location) =>
                 <span key={location.slug} className="contents">
-                  {link(selectLocation(events, filters, location.slug), location.name, segment(filters.location === location.slug), filters.location === location.slug)}
+                  {link(selectLocation(allEvents, filters, location.slug), location.name, segment(filters.location === location.slug), filters.location === location.slug)}
                 </span>)}
             </div>
           </nav>
           <p className="flex items-center gap-4 text-detail text-black/55" aria-live="polite">
-            <span>{visible.length === 1 ? "1 event" : `${visible.length} events`}</span>
+            <span>{visibleCount === 1 ? "1 event" : `${visibleCount} events`}</span>
             {active && link({}, "Clear filters", "text-black underline underline-offset-4 hover:opacity-55")}
           </p>
         </div>
@@ -118,31 +127,65 @@ export function EventsExplorer({ page, events, programs, initialFilters }: Props
       </section>
 
       <section aria-label="Events" className="mt-12 px-4 lg:mt-14 lg:px-6">
-        {groups.length > 0 ? (
-          // Keyed by the filters so every change replays the staggered entrance of the new list.
-          <div key={eventExplorerHref(filters)} className="flex flex-col gap-12">
-            {groups.map((group, groupIndex) => (
-              <section key={group.key} aria-labelledby={`events-${group.key}`}>
-                <h2
-                  id={`events-${group.key}`}
-                  className="event-row-enter flex items-baseline justify-between gap-4 border-b border-black/12 pb-3 text-detail uppercase"
-                  style={{ "--enter-index": Math.min(enterOffsets[groupIndex] ?? 0, 8) } as CSSProperties}
-                >
-                  {group.label}
-                  <span className="text-black/45">{group.events.length}</span>
-                </h2>
-                <div className="mt-4 flex flex-col gap-2">
-                  {group.events.map((event, index) =>
-                    <EventRow key={event.slug} event={event} onOpen={setSelected} headingLevel={3} enterIndex={(enterOffsets[groupIndex] ?? 0) + index + 1} />)}
-                </div>
-              </section>
-            ))}
+        <section aria-labelledby="events-upcoming">
+          <div className="flex items-end justify-between gap-6 border-b border-black/16 pb-4">
+            <h2 id="events-upcoming" className="font-display text-[2.25rem] leading-none lg:text-[2.75rem]">Upcoming events</h2>
+            <span className="text-detail text-black/45">{visible.length}</span>
           </div>
-        ) : (
-          <div className="flex flex-col items-start gap-4 bg-surface p-6">
-            <p className="text-body">No upcoming events match these filters.</p>
-            {link({}, "See all events", "inline-flex h-10 items-center rounded-full bg-black px-6 text-cta text-white")}
-          </div>
+          {groups.length > 0 ? (
+            // Keyed by the filters so every change replays the staggered entrance of the new list.
+            <div key={`upcoming-${eventExplorerHref(filters)}`} className="mt-8 flex flex-col gap-12">
+              {groups.map((group, groupIndex) => (
+                <section key={group.key} aria-labelledby={`events-upcoming-${group.key}`}>
+                  <h3
+                    id={`events-upcoming-${group.key}`}
+                    className="event-row-enter flex items-baseline justify-between gap-4 border-b border-black/12 pb-3 text-detail uppercase"
+                    style={{ "--enter-index": Math.min(enterOffsets[groupIndex] ?? 0, 8) } as CSSProperties}
+                  >
+                    {group.label}
+                    <span className="text-black/45">{group.events.length}</span>
+                  </h3>
+                  <div className="mt-4 flex flex-col gap-2">
+                    {group.events.map((event, index) =>
+                      <EventRow key={event.slug} event={event} onOpen={setSelected} headingLevel={4} enterIndex={(enterOffsets[groupIndex] ?? 0) + index + 1} />)}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-col items-start gap-4 bg-surface p-6">
+              <p className="text-body">No upcoming events match these filters.</p>
+              {active && link({}, <DropLabel label="See all events" />, "nav-drop inline-flex h-10 items-center rounded-full bg-black px-6 text-cta text-white")}
+            </div>
+          )}
+        </section>
+
+        {/* Ended events mirror the month structure, newest month and event first. */}
+        {pastGroups.length > 0 && (
+          <section key={`past-${eventExplorerHref(filters)}`} aria-labelledby="events-past" className="mt-20 lg:mt-28">
+            <div className="flex items-end justify-between gap-6 border-b border-black/16 pb-4">
+              <h2 id="events-past" className="font-display text-[2.25rem] leading-none lg:text-[2.75rem]">Past events</h2>
+              <span className="text-detail text-black/45">{visiblePast.length}</span>
+            </div>
+            <div className="mt-8 flex flex-col gap-12">
+              {pastGroups.map((group, groupIndex) => (
+                <section key={group.key} aria-labelledby={`events-past-${group.key}`}>
+                  <h3
+                    id={`events-past-${group.key}`}
+                    className="event-row-enter flex items-baseline justify-between gap-4 border-b border-black/12 pb-3 text-detail uppercase"
+                    style={{ "--enter-index": Math.min(pastEnterOffsets[groupIndex] ?? 0, 8) } as CSSProperties}
+                  >
+                    {group.label}
+                    <span className="text-black/45">{group.events.length}</span>
+                  </h3>
+                  <div className="mt-4 flex flex-col gap-2">
+                    {group.events.map((event, index) =>
+                      <EventRow key={event.slug} event={event} onOpen={setSelected} headingLevel={4} enterIndex={(pastEnterOffsets[groupIndex] ?? 0) + index + 1} past />)}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </section>
         )}
       </section>
 

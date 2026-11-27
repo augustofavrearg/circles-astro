@@ -42,6 +42,7 @@
   --color-background: #fffef7;
   --color-paper: #f3f0e5;
   --color-surface: #f1f1eb;
+  --color-charcoal: #34342f;
   --color-yellow: #e6cc35;
   --color-red: #db4f3c;
   --color-cream: #c37254;
@@ -251,6 +252,11 @@
     background-color: var(--color-surface);
   }
 
+  .event-row-past {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .event-row {
       transition:
@@ -282,9 +288,17 @@
     background-color: color-mix(in srgb, var(--color-black) 7%, var(--color-surface));
   }
 
+  .event-row-past:has(a:focus-visible) {
+    background-color: color-mix(in srgb, var(--color-white) 10%, var(--color-charcoal));
+  }
+
   @media (hover: hover) {
     .event-row:hover {
       background-color: color-mix(in srgb, var(--color-black) 7%, var(--color-surface));
+    }
+
+    .event-row-past:hover {
+      background-color: color-mix(in srgb, var(--color-white) 10%, var(--color-charcoal));
     }
 
     .event-row:hover .event-row-arrow {
@@ -296,7 +310,8 @@
     }
 
     .event-row:hover h3 a,
-    .event-row:hover h2 a {
+    .event-row:hover h2 a,
+    .event-row:hover h4 a {
       text-decoration: underline;
       text-underline-offset: 4px;
       text-decoration-thickness: 1px;

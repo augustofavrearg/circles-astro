@@ -86,6 +86,15 @@ describe("event discovery repository contract", () => {
   });
 });
 
+describe("Past events", () => {
+  it("are left out of listings unless asked for, and keep their page", async () => {
+    const slug = "community-dinner-2026-10";
+    expect((await fixtureRepository.getEvents()).some((event) => event.slug === slug)).toBe(false);
+    expect((await fixtureRepository.getEvents({ includePast: true })).some((event) => event.slug === slug)).toBe(true);
+    expect((await fixtureRepository.getEvent(slug))?.slug).toBe(slug);
+  });
+});
+
 describe("Coming soon locations", () => {
   it("hide their events and event filters until the house opens", async () => {
     const events = await fixtureRepository.getEvents();

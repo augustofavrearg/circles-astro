@@ -16,6 +16,7 @@ import {
   mapSiteSettings,
   mapSpace,
   isActiveDeal,
+  hasValidEventDates,
   isCurrentOrUpcomingEvent,
   resolveCmsHref,
   richContentBlocks,
@@ -287,13 +288,17 @@ describe("Wix CMS canonical mappers", () => {
     expect(() => validateEventProgramReference({ slug: "global", location: "third-id", program: "global" }, multiLocationPrograms)).not.toThrow();
   });
 
-  it("keeps only events with valid current or future date windows", () => {
+  it("keeps only events with valid current or future start dates", () => {
     const now = new Date("2026-11-06T12:00:00.000Z");
 
     expect(isCurrentOrUpcomingEvent({
       startsAt: "2026-11-01T10:00:00.000Z",
       endsAt: "2026-12-25T23:59:00.000Z",
-    }, now)).toBe(true);
+    }, now)).toBe(false);
+    expect(isCurrentOrUpcomingEvent({
+      startsAt: "2026-07-23T17:00:00.000Z",
+      endsAt: "2027-07-23T18:30:00.000Z",
+    }, now)).toBe(false);
     expect(isCurrentOrUpcomingEvent({ startsAt: "2026-12-01T10:00:00.000Z" }, now)).toBe(true);
     expect(isCurrentOrUpcomingEvent({ startsAt: "2026-11-01T10:00:00.000Z" }, now)).toBe(false);
     expect(isCurrentOrUpcomingEvent({ startsAt: "not-a-date" }, now)).toBe(false);
@@ -301,6 +306,13 @@ describe("Wix CMS canonical mappers", () => {
       startsAt: "2026-12-25T10:00:00.000Z",
       endsAt: "2026-12-24T10:00:00.000Z",
     }, now)).toBe(false);
+  });
+
+  it("keeps past events with valid dates when the listing includes them", () => {
+    expect(hasValidEventDates({ startsAt: "2026-11-01T10:00:00.000Z", endsAt: "2026-11-01T12:00:00.000Z" })).toBe(true);
+    expect(hasValidEventDates({ startsAt: "2026-11-01T10:00:00.000Z" })).toBe(true);
+    expect(hasValidEventDates({ startsAt: "not-a-date" })).toBe(false);
+    expect(hasValidEventDates({ startsAt: "2026-12-25T10:00:00.000Z", endsAt: "2026-12-24T10:00:00.000Z" })).toBe(false);
   });
 
   it("maps Wix Rich Content paragraphs and lists into frontend FAQ blocks", () => {

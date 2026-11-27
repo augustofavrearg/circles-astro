@@ -1,7 +1,10 @@
 import { IconArrowUpRight, IconX } from "@tabler/icons-react";
 import { useId, useMemo } from "react";
 import type { EventSummary } from "@/domain/content";
+import { DropLabel } from "@/components/ui/DropLabel";
+import { EventDateBadge } from "@/components/ui/EventDateBadge";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { isPastEvent } from "@/domain/event-time";
 import { mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { eventDialogActions } from "@/lib/event-actions";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
@@ -17,9 +20,10 @@ type Props = { event: EventSummary | null; onClose: () => void };
 export function EventDialog({ event, onClose }: Props) {
   const dialogRef = useModalDialog(Boolean(event));
   const titleId = useId();
+  const past = event ? isPastEvent(event) : false;
   const actions = useMemo(
-    () => (event ? eventDialogActions(event, `${window.location.pathname}${window.location.search}`) : []),
-    [event],
+    () => (event ? eventDialogActions(event, `${window.location.pathname}${window.location.search}`, past) : []),
+    [event, past],
   );
 
   return (
@@ -65,10 +69,8 @@ export function EventDialog({ event, onClose }: Props) {
               {event.subtitle && <p className="text-[0.9375rem] leading-[1.45]">{event.subtitle}</p>}
 
               <div className="mt-2 flex items-center gap-3 border-t border-black/12 pt-5">
-                <div className="flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-xs bg-red text-[0.9375rem] leading-none text-white">
-                  <span>{event.month}</span>
-                  <span>{event.day}</span>
-                </div>
+                {/* The modal opens in the browser, so "past" is decided here, at the moment it opens. */}
+                <EventDateBadge month={event.month} day={event.day} past={past} />
                 <div className="min-w-0">
                   <p className="text-[0.9375rem]">{event.dateLabel}</p>
                   <p className="text-detail text-black/50">{event.timeLabel}</p>
@@ -77,17 +79,25 @@ export function EventDialog({ event, onClose }: Props) {
             </div>
           </div>
 
-          {actions.length > 0 && (
-            <div className="flex shrink-0 flex-wrap justify-center gap-2 px-5 pt-3 pb-6">
+          {(past || actions.length > 0) && (
+            <div className="flex shrink-0 flex-col items-center gap-3 px-5 pt-3 pb-6">
+              {past && (
+                <p className="flex items-center gap-2 text-detail uppercase text-black/55">
+                  <span aria-hidden className="size-2 rounded-full bg-charcoal" />
+                  Event ended
+                </p>
+              )}
+              <div className="flex flex-wrap justify-center gap-2">
               {actions.map((action, index) => (
                 <a
                   key={action.href}
                   href={action.href}
+                  onClick={past && index === 0 ? onClose : undefined}
                   target={action.external ? "_blank" : undefined}
                   rel={action.external ? "noopener noreferrer" : undefined}
-                  className={`inline-flex h-10 min-w-37 items-center justify-center gap-2 rounded-full px-6 text-cta ${index === 0 ? "bg-black text-white" : "border border-black"}`}
+                  className={`nav-drop inline-flex h-10 min-w-37 items-center justify-center gap-2 rounded-full px-6 text-cta ${index === 0 ? "bg-black text-white" : "border border-black"}`}
                 >
-                  {action.label}
+                  <DropLabel label={action.label} />
                   {action.external && (
                     <>
                       <IconArrowUpRight aria-hidden size={16} stroke={1.75} />
@@ -96,6 +106,7 @@ export function EventDialog({ event, onClose }: Props) {
                   )}
                 </a>
               ))}
+              </div>
             </div>
           )}
         </div>

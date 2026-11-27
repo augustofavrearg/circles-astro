@@ -338,20 +338,30 @@ export function validateEventProgramReference(item: WixRecord, programs: Map<str
   }
 }
 
-/**
- * Keeps upcoming events and events that are currently in progress.
- * An optional end date must be valid and cannot precede the start date.
- */
-export function isCurrentOrUpcomingEvent(item: WixRecord, now = new Date()): boolean {
+/** The event's date window, or undefined when the start is missing or the optional end is invalid or precedes it. */
+function eventWindow(item: WixRecord): { startsAt: Date; endsAt?: Date } | undefined {
   const startsAt = asDate(item.startsAt);
-  if (!startsAt) return false;
+  if (!startsAt) return undefined;
 
   const hasEndsAt = item.endsAt !== undefined && item.endsAt !== null && item.endsAt !== "";
   const endsAt = hasEndsAt ? asDate(item.endsAt) : undefined;
-  if (hasEndsAt && !endsAt) return false;
-  if (endsAt && endsAt < startsAt) return false;
+  if (hasEndsAt && !endsAt) return undefined;
+  if (endsAt && endsAt < startsAt) return undefined;
+  return { startsAt, endsAt };
+}
 
-  return (endsAt ?? startsAt) >= now;
+/** Events with a valid date window, past ones included (the `/events` "Past events" block). */
+export function hasValidEventDates(item: WixRecord): boolean {
+  return eventWindow(item) !== undefined;
+}
+
+/**
+ * Keeps events whose start date has not arrived. The optional end is still validated, but it does
+ * not decide listing placement: a mistyped future end must not make an old event look upcoming.
+ */
+export function isCurrentOrUpcomingEvent(item: WixRecord, now = new Date()): boolean {
+  const window = eventWindow(item);
+  return window !== undefined && window.startsAt >= now;
 }
 
 export function mapEvent(item: WixRecord, locations: LocationLookup, programs = new Map<string, WixRecord>()): EventSummary {

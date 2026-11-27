@@ -994,6 +994,21 @@ export const eventsFixture: EventSummary[] = [
   { slug: "twilight-tech-challenge", city: "barcelona", title: "Twilight Tech Challenge", subtitle: "A 4-Hour Synergy Session", ...augustEvening },
   { slug: "evening-code-fest", city: "barcelona", title: "Evening Code Fest", subtitle: "A 4-Hour Team Building Event", ...augustEvening },
   { slug: "nocturnal-development-workshop", city: "barcelona", title: "Nocturnal Development Workshop", subtitle: "A 4-Hour Collaborative Hack Session", ...augustEvening },
+  // Provisional past event so the "Past events" block on /events can be exercised offline.
+  {
+    slug: "community-dinner-2026-10",
+    city: "barcelona",
+    title: "Community Dinner",
+    subtitle: "A shared dinner on the rooftop",
+    month: "Oct",
+    day: 15,
+    dateLabel: "Thursday, October 15",
+    timeLabel: "8:00 PM - 10:30 PM GMT+2",
+    startsAt: "2026-10-15T18:00:00.000Z",
+    endsAt: "2026-10-15T20:30:00.000Z",
+    monthKey: "2026-10",
+    locationName: "Circles House Barcelona",
+  },
 ];
 
 const foundersMonthEventsFixture: EventSummary[] = [

@@ -3,6 +3,7 @@ import type { CircleEvent, EventSummary, Link } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { isPlainClick } from "@/lib/plain-click";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
+import { DropLabel } from "@/components/ui/DropLabel";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 import { EventDialog } from "./EventDialog";
 import { ScrollButtons } from "./ScrollButtons";
@@ -92,8 +93,8 @@ export function EventsFilter({
                     onClick={(clickEvent) => open(clickEvent, event)}
                     aria-haspopup={event.detail ? "dialog" : undefined}
                     tabIndex={copy === "main" ? undefined : -1}
-                    className="mt-6 inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
-                    {event.cta.label}
+                    className="nav-drop mt-6 inline-flex h-10 min-w-37 items-center justify-center rounded-full bg-black px-6 text-cta text-white">
+                    <DropLabel label={event.cta.label} />
                   </a>
                 )}
               </p>
@@ -125,7 +126,7 @@ export function EventsFilter({
             href={viewAll.href}
             className={VIEW_ALL_CLASS}
           >
-            {viewAll.label || "View all"}
+            <DropLabel label={viewAll.label || "View all"} />
           </a>
           {visible.length > 1 && <ScrollButtons targetId={trackId} label="event" byCard cardSelector="[data-event-card]" className="shrink-0" />}
         </div>
