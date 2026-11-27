@@ -3,7 +3,6 @@ import Faq from "@/components/sections/shared/Faq.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import DealRow from "@/components/sections/deals/DealRow.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
-import SectionHeading from "@/components/ui/SectionHeading.astro";
 import { getContentRepository } from "@/services/content/repository";
 import { resolveEditorialSource } from "@/services/content/editorial-sources";
 
@@ -18,9 +17,7 @@ const deals = await resolveEditorialSource(repository, dealSource, {}, "deals.ac
   title={page.seo.title}
   description={page.seo.description}
 >
-  {(page.deals.eyebrow || page.deals.title) && (
-    <SectionHeading eyebrow={page.deals.eyebrow ?? ""} title={page.deals.title ?? ""} class="items-start pt-20 text-left lg:pt-28" />
-  )}
+  <!-- Figma "Deals" (868:8977): the deals start right under the header, with no introduction. -->
   <h1 class="sr-only">{page.seo.title}</h1>
   {deals.length > 0 ? (
     deals.map((deal, index) => <DealRow deal={deal} first={index === 0} />)
