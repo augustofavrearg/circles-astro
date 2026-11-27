@@ -69,17 +69,22 @@ const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid",
   <LocationHero {...page.hero.card} image={page.hero.image} photosAlt={`${page.hero.title} building`} />
   <SectionTabs client:load tabs={tabs} label={`${page.hero.title} sections`} />
 
-  <section id="house" class="grid scroll-mt-32 gap-10 px-4 pt-12 lg:grid-cols-[minmax(0,1fr)_635px] lg:gap-12 lg:px-6 lg:pt-12">
+  <!-- Figma "Location" 868:9595: two equal columns 40px apart. The photo (868:9630, 639×316) sets the
+       row height through an invisible spacer at that ratio; if the copy runs longer, the photo
+       stretches to match it, so both columns always end at the same line. -->
+  <section id="house" class="grid scroll-mt-32 gap-10 px-4 pt-12 lg:grid-cols-2 lg:gap-10 lg:px-6 lg:pt-12">
     <div class="flex flex-col">
-      <h2 class="max-w-[560px] font-display text-[2rem] leading-[1.2] lg:text-[2.125rem]">{page.space.title}</h2>
-      <p class="mt-3 max-w-[640px] text-[0.9375rem] leading-[1.45] lg:text-[0.8125rem]">{page.space.text}</p>
-      <h3 class="mt-12 text-detail uppercase lg:mt-16">{page.space.amenitiesLabel}</h3>
-      <ul class="mt-3 flex max-w-[600px] flex-wrap gap-1">
+      <h2 class="max-w-[560px] font-display text-[2rem] leading-[1.2] lg:max-w-none lg:text-[2.125rem]">{page.space.title}</h2>
+      <p class="mt-3 max-w-[640px] text-[0.9375rem] leading-[1.45] lg:max-w-none lg:text-[0.8125rem]">{page.space.text}</p>
+      <!-- On desktop the amenities sink to the bottom of the row, so the tags line up with the photo's bottom edge. -->
+      <h3 class="mt-12 text-detail uppercase lg:mt-auto lg:pt-16">{page.space.amenitiesLabel}</h3>
+      <ul class="mt-3 flex max-w-[600px] flex-wrap gap-1 lg:max-w-none">
         {page.space.amenities.map((amenity) => <li class="rounded-xs bg-black/8 px-2 py-1 text-detail">{amenity}</li>)}
       </ul>
     </div>
-    <div class="relative aspect-[290/193] overflow-hidden lg:aspect-[635/470]">
-      <Media src={page.space.image} alt="" placeholderTone="blue" />
+    <div class="relative aspect-[290/193] overflow-hidden lg:aspect-auto">
+      <div aria-hidden="true" class="hidden lg:block lg:aspect-[639/316]"></div>
+      <Media src={page.space.image} alt="" placeholderTone="blue" sizes="(min-width: 1024px) 50vw, 100vw" />
     </div>
   </section>
 
