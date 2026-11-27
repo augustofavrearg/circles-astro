@@ -23,7 +23,7 @@ const { happeningNow } = home;
   <CoworkingHero {...page.hero} comingSoon={page.comingSoon} />
 
   <CoworkingSpaces client:visible {...page.spaces} />
-  <CoworkingPricing {...page.pricing} />
+  <CoworkingPricing {...page.pricing} house={`Circles House ${page.city.charAt(0).toUpperCase()}${page.city.slice(1)}`} />
 
   {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}
   {!page.comingSoon && happeningNow.events.length > 0 && (

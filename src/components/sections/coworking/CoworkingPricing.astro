@@ -3,35 +3,50 @@ import { IconCircleCheck } from "@tabler/icons-react";
 import type { CoworkingPage } from "@/domain/content";
 import Button from "@/components/ui/Button.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
+import { createCoworkingPassUrl } from "@/lib/whatsapp";
 
-type Props = CoworkingPage["pricing"];
-const { eyebrow, title, includesLabel, plans } = Astro.props;
+type Props = CoworkingPage["pricing"] & {
+  /** House named in the WhatsApp messages, e.g. "Circles House Barcelona". */
+  house: string;
+};
+const { eyebrow, title, includesLabel, plans, house } = Astro.props;
 ---
 
-<!-- Figma "Coworking Pricing Options": four plan cards, the highlighted one in red. -->
+<!--
+  Figma "Coworking Pricing Options" (868:6458): four plan cards. The black card is the active state: it
+  rests on the highlighted plan (Monthly pass, marked "Most popular") and moves to whichever card
+  is hovered or holds keyboard focus (.pricing-card in global.css). Each card ends with two
+  WhatsApp actions that name the pass, its price and the house.
+-->
 <section class="pt-24 lg:pt-28">
   <SectionHeading {eyebrow} {title} class="lg:items-center lg:text-center" />
-  <ul class="mt-16 grid gap-2 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:px-6">
+  <ul class="pricing-list mt-16 grid gap-x-2 gap-y-6 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-2 lg:px-6">
     {plans.map((plan) => (
-      <li class:list={["flex flex-col p-4 pb-6", plan.highlighted ? "bg-red" : "bg-surface"]}>
+      <li class="pricing-card relative flex flex-col p-4 pb-6" data-highlighted={plan.highlighted ? "" : undefined}>
+        {plan.highlighted && (
+          <span class="pricing-badge absolute -top-3 left-4 inline-flex items-center gap-1.5 rounded-full bg-red px-3 py-1 text-detail uppercase text-black">
+            <span aria-hidden="true" class="pricing-badge-dot size-1.5 rounded-full bg-black"></span>
+            Most popular
+          </span>
+        )}
         <h3 class="font-display text-[1.75rem] leading-[1.2] uppercase">{plan.title}</h3>
-        <p class:list={["mt-1 text-detail", plan.highlighted ? "text-white" : "text-red"]}>{plan.subtitle}</p>
+        <p class="pricing-accent mt-1 text-detail">{plan.subtitle}</p>
         <p class="mt-6 text-detail">{includesLabel}</p>
         <ul class="mt-2 flex flex-col gap-1 text-detail">
           {plan.includes.map((item) => (
             <li class="flex items-center gap-1.5">
-              <IconCircleCheck size={14} stroke={1.5} aria-hidden="true" className={plan.highlighted ? "" : "text-red"} />
+              <IconCircleCheck size={14} stroke={1.5} aria-hidden="true" className="pricing-check" />
               {item}
             </li>
           ))}
         </ul>
-        <p class="mt-6 border-t border-black/12 pt-4 font-display text-[1.75rem] leading-[1.2]">{plan.price}</p>
-        {(plan.secondaryCta || plan.cta) && (
+        <div class="mt-auto pt-6">
+          <p class="pricing-rule border-t pt-4 font-display text-[1.75rem] leading-[1.2]">{plan.price}</p>
           <div class="mt-4 grid gap-2">
-            {plan.secondaryCta && <Button href={plan.secondaryCta.href} variant="secondary" class="w-full">{plan.secondaryCta.label}</Button>}
-            {plan.cta && <Button href={plan.cta.href} target="_blank" rel="noreferrer" class="w-full">{plan.cta.label}</Button>}
+            <Button href={createCoworkingPassUrl(plan, house, "contact")} variant="secondary" class="pricing-contact w-full">Contact</Button>
+            <Button href={createCoworkingPassUrl(plan, house, "apply")} class="pricing-apply w-full">Apply now</Button>
           </div>
-        )}
+        </div>
       </li>
     ))}
   </ul>

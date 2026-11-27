@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  createCoworkingPassUrl,
   createDealWhatsAppUrl,
   createRoomEnquiryUrl,
   createWhatsAppUrl,
@@ -74,6 +75,29 @@ describe("room enquiry", () => {
   it("asks about availability without a search", () => {
     expect(text(createRoomEnquiryUrl(room))).toBe(
       "Hey! I'm interested in the King Studio + Terrace at Circles House Barcelona.\nCould you tell me about availability?",
+    );
+  });
+});
+
+describe("coworking pass", () => {
+  const text = (url: string) => new URL(url).searchParams.get("text");
+  const monthly = { title: "Monthly pass", subtitle: "30 days access", price: "150€ +VAT" };
+
+  it("asks about the pass, its price and the house", () => {
+    expect(text(createCoworkingPassUrl(monthly, "Circles House Barcelona", "contact"))).toBe(
+      "Hey! I have a few questions about the Monthly pass (150€ +VAT) at the Circles House Barcelona coworking.",
+    );
+  });
+
+  it("asks to start the pass", () => {
+    expect(text(createCoworkingPassUrl(monthly, "Circles House Barcelona", "apply"))).toBe(
+      "Hey! I'd like to get the Monthly pass (150€ +VAT) at the Circles House Barcelona coworking. What are the next steps?",
+    );
+  });
+
+  it("names an add-on subtitle such as the fixed desk", () => {
+    expect(text(createCoworkingPassUrl({ title: "Monthly pass", subtitle: "+ FIXED DESK", price: "180€ +VAT" }, "Circles House Barcelona", "apply"))).toBe(
+      "Hey! I'd like to get the Monthly pass + fixed desk (180€ +VAT) at the Circles House Barcelona coworking. What are the next steps?",
     );
   });
 });

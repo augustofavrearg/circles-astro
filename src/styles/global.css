@@ -759,6 +759,136 @@
   }
 }
 
+/*
+ * Coworking pricing cards (CoworkingPricing.astro). Unlayered so the colours win over utilities.
+ * The "lit" state (black card, cream copy, red accents) rests on the highlighted plan and travels
+ * to the card under the pointer or holding keyboard focus; the card it leaves fades back to grey.
+ */
+.pricing-card {
+  --pricing-bg: var(--color-surface);
+  --pricing-fg: var(--color-black);
+  --pricing-accent: var(--color-red);
+  --pricing-rule: color-mix(in srgb, var(--color-black) 12%, transparent);
+  --pricing-cta-bg: var(--color-black);
+  --pricing-cta-fg: var(--color-white);
+  background-color: var(--pricing-bg);
+  color: var(--pricing-fg);
+}
+
+.pricing-card[data-highlighted],
+.pricing-card:has(:focus-visible) {
+  --pricing-bg: var(--color-black);
+  --pricing-fg: var(--color-background);
+  --pricing-rule: color-mix(in srgb, var(--color-background) 22%, transparent);
+  --pricing-cta-bg: var(--color-background);
+  --pricing-cta-fg: var(--color-black);
+}
+
+.pricing-list:has(:focus-visible) .pricing-card[data-highlighted]:not(:has(:focus-visible)) {
+  --pricing-bg: var(--color-surface);
+  --pricing-fg: var(--color-black);
+  --pricing-rule: color-mix(in srgb, var(--color-black) 12%, transparent);
+  --pricing-cta-bg: var(--color-black);
+  --pricing-cta-fg: var(--color-white);
+}
+
+@media (hover: hover) {
+  .pricing-card:hover {
+    --pricing-bg: var(--color-black);
+    --pricing-fg: var(--color-background);
+    --pricing-rule: color-mix(in srgb, var(--color-background) 22%, transparent);
+    --pricing-cta-bg: var(--color-background);
+    --pricing-cta-fg: var(--color-black);
+  }
+
+  .pricing-list:has(.pricing-card:hover) .pricing-card[data-highlighted]:not(:hover) {
+    --pricing-bg: var(--color-surface);
+    --pricing-fg: var(--color-black);
+    --pricing-rule: color-mix(in srgb, var(--color-black) 12%, transparent);
+    --pricing-cta-bg: var(--color-black);
+    --pricing-cta-fg: var(--color-white);
+  }
+}
+
+.pricing-card .pricing-accent,
+.pricing-card .pricing-check {
+  color: var(--pricing-accent);
+}
+
+.pricing-card .pricing-rule {
+  border-color: var(--pricing-rule);
+}
+
+/* Outlined "Contact" follows the copy colour; "Apply now" flips to cream on the black card. */
+.pricing-card .pricing-contact {
+  border-color: var(--pricing-fg);
+  color: var(--pricing-fg);
+}
+
+.pricing-card .pricing-apply {
+  background-color: var(--pricing-cta-bg);
+  color: var(--pricing-cta-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-card {
+    transition:
+      background-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pricing-card .pricing-accent,
+  .pricing-card .pricing-check {
+    transition: color 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pricing-card .pricing-rule,
+  .pricing-card .pricing-contact,
+  .pricing-card .pricing-apply {
+    transition:
+      color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      translate 200ms ease-out;
+  }
+
+  /* The lit card rises slightly, so the highlight reads as moving from card to card. */
+  .pricing-card[data-highlighted],
+  .pricing-card:has(:focus-visible) {
+    translate: 0 -6px;
+  }
+
+  .pricing-list:has(:focus-visible) .pricing-card[data-highlighted]:not(:has(:focus-visible)) {
+    translate: 0 0;
+  }
+
+  @media (hover: hover) {
+    .pricing-card:hover {
+      translate: 0 -6px;
+    }
+
+    .pricing-list:has(.pricing-card:hover) .pricing-card[data-highlighted]:not(:hover) {
+      translate: 0 0;
+    }
+  }
+
+  /* "Most popular": a soft pulse on the dot draws the eye without moving the layout. */
+  .pricing-badge-dot {
+    animation: pricing-badge-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+}
+
+@keyframes pricing-badge-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-black) 55%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-black) 0%, transparent);
+  }
+}
+
 /* Rooms results refreshing in place after a search (BookingSearch resultsId). */
 .rooms-results[aria-busy="true"] {
   opacity: 0.45;

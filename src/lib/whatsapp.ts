@@ -39,6 +39,30 @@ export function createRoomEnquiryUrl(
   return createWhatsAppUrl(lines.join("\n"));
 }
 
+/** "Monthly pass" + "+ FIXED DESK" → "Monthly pass + fixed desk"; plain subtitles are left out. */
+function coworkingPlanName(plan: { title: string; subtitle?: string }): string {
+  const addOn = plan.subtitle?.trim().match(/^\+\s*(.+)$/)?.[1];
+  if (!addOn) return plan.title;
+  return `${plan.title} + ${addOn === addOn.toUpperCase() ? addOn.toLowerCase() : addOn}`;
+}
+
+/**
+ * Coworking pricing cards: "Contact" asks about the pass, "Apply now" asks to start it. Both name
+ * the pass, its price and the house so the team can answer without a follow-up question.
+ */
+export function createCoworkingPassUrl(
+  plan: { title: string; subtitle?: string; price?: string },
+  house: string,
+  intent: "contact" | "apply",
+): string {
+  const pass = `${coworkingPlanName(plan)}${plan.price ? ` (${plan.price})` : ""}`;
+  return createWhatsAppUrl(
+    intent === "apply"
+      ? `Hey! I'd like to get the ${pass} at the ${house} coworking. What are the next steps?`
+      : `Hey! I have a few questions about the ${pass} at the ${house} coworking.`,
+  );
+}
+
 export function createDealWhatsAppUrl(title: string): string {
   return createWhatsAppUrl(`Hey! I'm interested in the offer: ${title}`);
 }
