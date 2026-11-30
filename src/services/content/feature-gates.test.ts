@@ -44,7 +44,7 @@ describe("event programs feature flag", () => {
   });
 
   it("hides programs from the frontend while disabled", async () => {
-    const gated = withFeatureGates(base, { eventPrograms: false, memberships: true });
+    const gated = withFeatureGates(base, { eventPrograms: false, memberships: true, comingSoonLocationPages: true });
 
     expect(await gated.getProgramPage("founders-month")).toBeUndefined();
     expect(await gated.getPrograms()).toEqual([]);
@@ -56,7 +56,7 @@ describe("event programs feature flag", () => {
   });
 
   it("leaves the repository untouched when every feature is enabled", () => {
-    expect(withFeatureGates(base, { eventPrograms: true, memberships: true })).toBe(base);
+    expect(withFeatureGates(base, { eventPrograms: true, memberships: true, comingSoonLocationPages: true })).toBe(base);
   });
 });
 
@@ -68,15 +68,64 @@ describe("memberships feature flag", () => {
   });
 
   it("turns the Home invitation into a Coming soon waiting list while disabled", async () => {
-    const { memberships } = await withFeatureGates(base, { eventPrograms: true, memberships: false }).getHomePage();
+    const { memberships } = await withFeatureGates(base, { eventPrograms: true, memberships: false, comingSoonLocationPages: true }).getHomePage();
     expect(memberships).toMatchObject({ title: "Become a Member", comingSoon: true, cta: membershipWaitlistCta });
     expect(membershipWaitlistCta.label).toBe("Join the waiting list");
     expect(new URL(membershipWaitlistCta.href).hostname).toBe("wa.me");
   });
 
   it("keeps the CMS invitation once memberships launch", async () => {
-    const { memberships } = await withFeatureGates(base, { eventPrograms: true, memberships: true }).getHomePage();
+    const { memberships } = await withFeatureGates(base, { eventPrograms: true, memberships: true, comingSoonLocationPages: true }).getHomePage();
     expect(memberships.comingSoon).toBeUndefined();
     expect(memberships.cta.label).toBe("Join on WhatsApp");
+  });
+});
+
+describe("coming soon location pages feature flag", () => {
+  const campaign = (slug: string) => ({ location: { slug }, period: "2027-06" });
+  const locations = {
+    getSearchLocations: async () => [
+      { slug: "barcelona", name: "Barcelona", city: "Barcelona" },
+      { slug: "andorra", name: "Andorra", city: "Andorra", comingSoon: true },
+    ],
+    getLocationPage: async (slug: string) => ({ slug }),
+    getLocationSpace: async (location: string, space: string) => ({ location, space }),
+    getRoom: async (location: string, room: string) => ({ location, room }),
+    getCoworkingPage: async (city: string) => ({ city }),
+    getStayCampaign: async (location: string) => campaign(location),
+    getStayCampaignByLegacySlug: async (slug: string) => campaign(slug === "june-andorra" ? "andorra" : "barcelona"),
+  } as unknown as ContentRepository;
+
+  it("is disabled unless FEATURE_COMING_SOON_LOCATION_PAGES is exactly true", () => {
+    expect(readFeatureFlags({}).comingSoonLocationPages).toBe(false);
+    expect(readFeatureFlags({ FEATURE_COMING_SOON_LOCATION_PAGES: "false" }).comingSoonLocationPages).toBe(false);
+    expect(readFeatureFlags({ FEATURE_COMING_SOON_LOCATION_PAGES: "true" }).comingSoonLocationPages).toBe(true);
+  });
+
+  it("hides every page of a Coming soon location while disabled", async () => {
+    const gated = withFeatureGates(locations, readFeatureFlags({}));
+    expect(await gated.getLocationPage("andorra")).toBeUndefined();
+    expect(await gated.getLocationPage("Andorra")).toBeUndefined();
+    expect(await gated.getLocationSpace("andorra", "spa")).toBeUndefined();
+    expect(await gated.getRoom("andorra", "double")).toBeUndefined();
+    expect(await gated.getCoworkingPage("andorra")).toBeUndefined();
+    expect(await gated.getStayCampaign("andorra", "2027-06")).toBeUndefined();
+    expect(await gated.getStayCampaignByLegacySlug("june-andorra")).toBeUndefined();
+  });
+
+  it("keeps open locations reachable while disabled", async () => {
+    const gated = withFeatureGates(locations, readFeatureFlags({}));
+    expect(await gated.getLocationPage("barcelona")).toEqual({ slug: "barcelona" });
+    expect(await gated.getLocationSpace("barcelona", "spa")).toEqual({ location: "barcelona", space: "spa" });
+    expect(await gated.getRoom("barcelona", "double")).toEqual({ location: "barcelona", room: "double" });
+    expect(await gated.getCoworkingPage("barcelona")).toEqual({ city: "barcelona" });
+    expect(await gated.getStayCampaign("barcelona", "2027-06")).toEqual(campaign("barcelona"));
+    expect(await gated.getStayCampaignByLegacySlug("june-barcelona")).toEqual(campaign("barcelona"));
+  });
+
+  it("opens Coming soon location pages when enabled", async () => {
+    const gated = withFeatureGates(locations, readFeatureFlags({ FEATURE_COMING_SOON_LOCATION_PAGES: "true" }));
+    expect(await gated.getLocationPage("andorra")).toEqual({ slug: "andorra" });
+    expect(await gated.getCoworkingPage("andorra")).toEqual({ city: "andorra" });
   });
 });

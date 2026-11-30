@@ -50,6 +50,7 @@ export function withFeatureGates(repository: ContentRepository, flags: FeatureFl
   let gated = repository;
   if (!flags.eventPrograms) gated = withoutEventPrograms(gated);
   if (!flags.memberships) gated = withMembershipWaitlist(gated);
+  if (!flags.comingSoonLocationPages) gated = withoutComingSoonLocationPages(gated);
   return gated;
 }
 
@@ -95,6 +96,36 @@ function withoutEventPrograms(repository: ContentRepository): ContentRepository 
     async getEvent(slug) {
       const event = await repository.getEvent(slug);
       return event && withoutEventProgram(event);
+    },
+  };
+}
+
+/** Coming soon houses keep their CMS content, but their own pages answer 404 until they open. */
+function withoutComingSoonLocationPages(repository: ContentRepository): ContentRepository {
+  const isComingSoon = async (city: string) => {
+    const slug = city.toLowerCase();
+    return (await repository.getSearchLocations()).some((location) => location.slug === slug && location.comingSoon);
+  };
+  return {
+    ...repository,
+    async getLocationPage(slug) {
+      return (await isComingSoon(slug)) ? undefined : repository.getLocationPage(slug);
+    },
+    async getLocationSpace(location, space) {
+      return (await isComingSoon(location)) ? undefined : repository.getLocationSpace(location, space);
+    },
+    async getRoom(location, room) {
+      return (await isComingSoon(location)) ? undefined : repository.getRoom(location, room);
+    },
+    async getCoworkingPage(city) {
+      return (await isComingSoon(city)) ? undefined : repository.getCoworkingPage(city);
+    },
+    async getStayCampaign(location, period) {
+      return (await isComingSoon(location)) ? undefined : repository.getStayCampaign(location, period);
+    },
+    async getStayCampaignByLegacySlug(slug) {
+      const campaign = await repository.getStayCampaignByLegacySlug(slug);
+      return campaign && !(await isComingSoon(campaign.location.slug)) ? campaign : undefined;
     },
   };
 }

@@ -14,12 +14,19 @@ export type FeatureFlags = {
    * button joins the waiting list instead; enable with `FEATURE_MEMBERSHIPS=true`.
    */
   memberships: boolean;
+  /**
+   * Public pages of Coming soon locations: `/locations/:city` with its rooms, spaces and stays, and
+   * `/coworking/:city`. While disabled they return 404; a location's pages open as soon as its CMS
+   * `status` is `open`. Enable with `FEATURE_COMING_SOON_LOCATION_PAGES=true`.
+   */
+  comingSoonLocationPages: boolean;
 };
 
 export function readFeatureFlags(env: Record<string, string | boolean | undefined>): FeatureFlags {
   return {
     eventPrograms: env.FEATURE_EVENT_PROGRAMS === "true",
     memberships: env.FEATURE_MEMBERSHIPS === "true",
+    comingSoonLocationPages: env.FEATURE_COMING_SOON_LOCATION_PAGES === "true",
   };
 }
 
