@@ -1,11 +1,11 @@
 # Circles House CMS Content Guide
 
 - Status: Active
-- Version: 1.2
+- Version: 1.3
 - Document owner: Website Lead
 - Primary audience: Marketing
-- Last reviewed: 2026-11-19
-- Source verified against: Live Wix CMS schema audit target (22 custom collections and 291 manual fields) and the CH v1.2 implementation baseline
+- Last reviewed: 2026-11-30
+- Source verified against: Live Wix CMS schema audit (21 custom collections and 276 manual fields, 2026-11-30) and the CH v1.3 implementation baseline
 - Scope: The purpose, categories, relationships, shared fields, and safe content operations of the Circles House CMS.
 Does not cover: Changing collection schemas, frontend implementation, deployment, bulk migrations, or release procedures.
 
@@ -48,7 +48,7 @@ After reading the relevant parts of this guide, a Marketing user should be able 
 
 ### How to use this guide
 
-You do not need to memorize all 22 collections before using the CMS.
+You do not need to memorize all 21 collections before using the CMS.
 
 For your first task:
 
@@ -64,18 +64,21 @@ This document explains the approved model; the ClickUp task defines the authoriz
 
 ## 2. Which Wix Collections Belong to This Website
 
-The Circles House model contains **22 custom collections**. Their IDs all begin with `CH`.
+The Circles House model contains **21 custom collections**. Their IDs all begin with `CH`.
 
 Between Version 1.0 and Version 1.1, the schema grew from 21 collections and 267 manual fields to 22 collections and 290 manual fields: `CHStayCampaigns` was added with `campaignKey`, `name`, `period`, and `legacyRouteParam` as `TEXT`, `location` and `page` as `REFERENCE`, `published` as `BOOLEAN`, and `sortOrder` as `NUMBER`; `CHPrograms` gained `locationScope` (`TEXT`) and `locations` (`MULTI_REFERENCE`), which also added the reverse `programs` (`MULTI_REFERENCE`) field to `CHLocations`; `CHSpaces` gained `routeSlug` (`TEXT`), `discoverable` (`BOOLEAN`), `page` (`REFERENCE`), `hours` and `ctaLabel` (`TEXT`), and `externalUrl` (`URL`); `CHRooms` gained `discoverable` (`BOOLEAN`); `CHPageSections` gained `sourceMode` and `sourceKey` (`TEXT`) plus `sourceLimit` (`NUMBER`); and `CHSectionItems` gained `entityType` and `entityKey` (`TEXT`). No existing field changed type and no collection was removed.
 
 Between Version 1.1 and Version 1.2, the schema grew from 290 to 291 manual fields. `CHSpaces` gained `accessScopes` (`ARRAY_STRING`) to declare the approved service catalogs in which a Space may appear. The initial controlled values are `coworking` and `coliving`; no collection or existing field type changed.
 
-Wix currently also displays application collections such as `Locations/Locations` and `Members/...`. Those are Wix application collections, not part of the Circles House content model.
+Between Version 1.2 and Version 1.3, the schema went from 22 collections and 291 manual fields to 21 collections and 276 manual fields: the legacy `CHNewsArticles` collection (15 fields) was deleted because every post comes from Wix Blog. No other collection or field type changed.
+
+Wix currently also displays application collections such as `Blog/...`, `Locations/Locations` and `Members/...`. Those belong to Wix applications, not to the Circles House content model. The `Blog/...` collections are managed through Wix Blog (see [Wix Blog Posts](#wix-blog-posts)).
 
 ### Marketing rule
 
 - Work only in the approved `CH...` collection named in the task.
 - Do not edit `Locations/Locations`, `Members/Badges`, `Members/FullData`, `Members/PrivateMembersData`, or `Members/PublicData` unless a separate task explicitly requires it.
+- Do not edit `Blog/Posts`, `Blog/Categories`, or `Blog/Tags` as CMS tables; manage posts and categories in Wix Blog.
 - If two collections have similar names, confirm the collection ID before editing.
 
 ## 3. The Five Collection Categories
@@ -122,10 +125,13 @@ Why it is global: these values do not belong to one specific page or location.
 Important fields:
 
 - `key`: the singleton identifier; normally `global`.
+- `siteName`: the brand name used in titles and shared metadata.
 - `defaultSeoTitle`, `defaultSeoDescription`, `defaultSocialImage`: fallback SEO information.
 - `promotionText`: site-wide promotional copy.
 - `contactAbout`, `contactPhone`, `contactEmail`, `contactAddress`: shared contact information.
 - `newsletterTitle`, `newsletterDescription`, `newsletterConsentText`: newsletter module content.
+- `footerImage`: the image shown in the footer.
+- `copyrightTemplate`: footer copyright line. Write `{year}` where the current year must appear, for example `© {year} Circles House · All rights reserved`; the website replaces it automatically.
 
 Marketing warning: this collection has no `published` switch. An approved saved change may affect the whole site.
 
@@ -183,9 +189,18 @@ Important fields:
 
 Marketing warning: a navigation label may be editorial, but its route configuration is structural. Ask the Website Lead before changing route fields.
 
-Use `routeKey: posts` for the complete editorial archive at `/posts`. Use
-`routeKey: news` only for the News category entry point; it resolves to
-`/posts?category=news` and does not create a separate `/news` route.
+Posts are reached from the footer: its **News** entry opens the complete
+archive at `/posts`. Use `routeKey: posts` or `routeKey: news` for that entry;
+both resolve to `/posts`. There is no separate `/news` route: old `/news` and
+`/news/:slug` addresses redirect to `/posts` and `/posts/:slug`.
+
+The header is in its pre-launch configuration. The website applies these rules
+on top of the CMS records, so the visible header can differ from the table:
+
+- Posts never appear in the header, even when a header record points to them.
+- Memberships do not appear in the header until memberships launch.
+- The `events` item is labelled **Happening now**, and Coming soon locations are
+  listed inside it as unlinked Coming soon entries.
 
 In the primary header, a root item with `routeKey: location` is presented as
 **Coliving** and receives the published `CHLocations` as its destinations. A
@@ -239,7 +254,11 @@ Important fields:
   marked Coming soon everywhere (Coliving and Coworking menus, location, coworking
   and room pages, spaces) and offers no Cloudbeds booking. Its events stay
   hidden everywhere (listings, Happening now and event pages) and it gets no
-  event filter until its `status` returns to `open`.
+  event filter until its `status` returns to `open`. Its own pages
+  (`/locations/:city` with its rooms, spaces and stays, and `/coworking/:city`)
+  are closed to visitors and show "Not found", so its content can be prepared
+  in the CMS without being public. They open automatically when `status`
+  becomes `open`.
 - `summary`, `accessLabel`: editorial summary.
 - `heroImage`, `cardImage`, `gallery`: location media.
 - `address`: canonical source for the embedded Google map.
@@ -268,12 +287,25 @@ Important fields:
 - `location`: optional reference to `CHLocations`.
 - `published`, `sortOrder`: visibility and order.
 
-Used by: team and member views and location management content. Wix Blog owns
-its own author profiles.
+Used by: team and member views and the **Meet your House Manager** section of
+each location page. Wix Blog owns its own author profiles.
+
+House manager rule: the location page looks for a published person whose
+`personTypes` contains `house-manager` and whose `location` is that location.
+When it finds one, the section shows "Hi, I'm {name}, {role}." with the
+person's `bio` and `photo`. When it finds none, the section uses the copy of the
+location's `manager` record in `CHPageSections`. Keep at most one published
+house manager per location, and never leave a test person published.
 
 ### CHPrograms — Programs
 
 `CHPrograms` stores a reusable program or event series, such as Founders Month.
+
+> **Website visibility:** event programs are planned for 2027. The collection
+> remains active and should be maintained, but the website currently hides
+> program pages (`/programs/*`), the program filter on `/events`, program links
+> in navigation, and program labels on events. The Website Lead enables them
+> when programs launch.
 
 Why it is reusable: a program groups or contextualizes several events and may connect to an editorial page, but it is not itself the page or an individual event.
 
@@ -364,6 +396,13 @@ Public routing:
 
 `CHMembershipPlans` stores the membership plans offered by Circles House.
 
+> **Website visibility:** memberships have not launched. The collection remains
+> active and should be maintained, but until launch the Home **Become a Member**
+> section shows "Coming soon" and its button reads **Join the waiting list** (a
+> WhatsApp message to the business number) instead of the CMS invitation, and
+> Memberships is not in the header. The Website Lead enables memberships at
+> launch.
+
 Why it is an offering: a plan has its own pricing, features, and action independent from the page section that introduces memberships.
 
 Important fields:
@@ -393,7 +432,7 @@ Important fields:
 
 - `title`, `slug`, `eventType`: identity and type.
 - `location`: required reference to `CHLocations` for published website behavior.
-- `program`: optional reference to `CHPrograms`.
+- `program`: optional reference to `CHPrograms`. Keep it correct, even though the website does not display programs yet.
 - `subtitle`, `description`, `accessLabel`: editorial content.
 - `venueName`, `venueAddress`: venue details.
 - `startsAt`, `endsAt`, `timezone`: schedule.
@@ -424,27 +463,37 @@ field may remain in the Wix schema for compatibility but must be empty.
 
 ### Wix Blog Posts
 
-Wix Blog is the canonical source for all long-form posts. News is a Wix Blog
-category, not a separate collection, entity or route family. Editors publish
-news, opinions, features, guides and announcements through the same Wix Blog
-workflow.
+Every post on the website comes from **Wix Blog**. Posts, categories, authors,
+cover images and SEO are written in the Wix Blog area of the dashboard, not in a
+`CH...` collection. Wix shows the same data as the `Blog/Posts`,
+`Blog/Categories` and `Blog/Tags` application collections; do not edit those
+tables directly.
 
-Important fields and relationships:
+How Wix Blog content reaches the website:
 
-- `title`, `slug`, `excerpt` and rich content define the post.
-- Categories provide stable editorial filters. Use the category slug `news` for
-  product, service, location and company news.
-- Authors, publication dates, cover media and SEO metadata remain owned by Wix
+- **Posts:** each published post appears in `/posts` and has its own page at
+  `/posts/:slug`. The post's `title`, `excerpt`, cover image and rich content are
+  shown as written in Wix Blog.
+- **Categories:** the filter chips at the top of `/posts` (for example
+  **News**) are the Wix Blog categories. Each chip shows the category label;
+  selecting it opens `/posts?category=:slug`. Only categories with at least one
+  post are shown. A post's card label is its first category; a post without a
+  category is labelled **Stories**. Create, rename or remove categories in Wix
   Blog.
-- Featured posts may feed automatic editorial sections.
+- **Tags:** Wix Blog tags are not displayed on the website. Adding them does no
+  harm, but readers will not see them.
+- **Home:** the posts section on Home always shows the latest published posts,
+  newest first. The Wix Blog "featured" flag does not select them.
 
 Public routing:
 
-- `/posts` lists every published post.
-- `/posts?category=news` filters the archive without creating a `/news` route.
+- `/posts` lists every published post. The footer's **News** entry links here.
+- `/posts?category=:slug` filters the archive by a Wix Blog category.
 - `/posts/:slug` is the only canonical detail route.
+- `/news` and `/news/:slug` are old addresses that redirect to `/posts`.
 
-Do not create `CHNewsArticles`, `/news` or `/news/:slug` for this purpose.
+The former `CHNewsArticles` collection has been deleted. Do not recreate it or
+publish posts anywhere other than Wix Blog.
 
 ### CHDeals — Deals
 
@@ -577,8 +626,16 @@ Important fields:
 - `page`: reference to `CHPages`.
 - `componentKey`: identifies the frontend component and semantic purpose.
 - `eyebrow`, `title`, `subtitle`, `lead`, `body`, `note`: editorial content.
-- `image`, `video`, `gallery`: media.
-- Primary and secondary CTA fields: actions.
+- `image`, `video`, `gallery`: media. On a Coworking page hero, `image` is the
+  first photo and `gallery` adds the rest; visitors browse them with arrows and
+  thumbnails, and a single photo shows no controls.
+- `primaryCtaLabel`, `primaryRouteKey`, `primaryRouteParam`, `primaryAnchor`,
+  `primaryExternalUrl`: the main button. `primaryCtaLabel` is the visible text;
+  the other four define the destination with the same rules as
+  [routeKey, routeParam, anchor, and externalUrl](#routekey-routeparam-anchor-and-externalurl).
+- `secondaryCtaLabel`, `secondaryRouteKey`, `secondaryRouteParam`,
+  `secondaryAnchor`, `secondaryExternalUrl`: the optional second button, with
+  the same rules.
 - `layoutVariant`: approved presentation variation.
 - `sourceMode`: `manual`, `automatic`, or `curated`. An empty value is treated
   as `manual` for backward compatibility.
@@ -605,7 +662,9 @@ Important fields:
 - `section`: reference to `CHPageSections`.
 - `label`, `title`, `subtitle`, `text`, `value`: flexible local content.
 - `image`, `gallery`, `iconKey`: media and icon content.
-- Link fields: optional action.
+- `linkLabel`, `routeKey`, `routeParam`, `anchor`, `externalUrl`: optional
+  action. `linkLabel` is the visible link text; the other fields define the
+  destination.
 - `entityType`, `entityKey`: optional reference to one canonical entity when the
   item is a curated editorial slot. Both fields must be completed together.
 - `highlighted`, `wide`, `size`: approved presentation flags.
@@ -698,7 +757,7 @@ For every new location, use one coordinated ClickUp task or a group of linked ta
 
 1.  A complete `CHLocations` record exists with a unique approved slug, timezone, address, status, media, map information, and amenities.
 2.  The required `CHPages` records exist for each approved location-specific experience, using the same route parameter as the location slug.
-3.  Each page has its required `CHPageSections` and any local `CHSectionItems`.
+3.  Each page has its required `CHPageSections` and any local `CHSectionItems`. A location page requires its `manager` section; also prepare the location's house manager in `CHPeople` (see [CHPeople](#chpeople--people)).
 4.  Rooms, spaces, people, events, programs, testimonials, and FAQs reference the correct location where applicable.
 5.  Navigation records are added only for destinations approved for launch.
 6.  Feature flags and ordering are deliberate; a new location must not appear on Home accidentally.
