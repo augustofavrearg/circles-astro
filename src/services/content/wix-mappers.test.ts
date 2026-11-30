@@ -11,7 +11,6 @@ import {
   mapCoworkingLocationNavigationItem,
   mapNavigationItem,
   mapLocationNavigationItem,
-  mapNewsArticle,
   mapRoom,
   mapSiteSettings,
   mapSpace,
@@ -370,31 +369,5 @@ describe("Wix CMS canonical mappers", () => {
     expect(mapCoworkingAmenityIcon("phone-booth")).toBe("booths");
     expect(mapCoworkingAmenityIcon("meeting_room")).toBe("meeting");
     expect(mapCoworkingAmenityIcon("briefcase")).toBe("wifi");
-  });
-
-  it("maps only canonical CHNewsArticles content types", () => {
-    expect(mapNewsArticle({
-      slug: "community-living",
-      title: "How community changes the way we live",
-      excerpt: "A long-form article.",
-      contentType: "feature",
-      category: "Community",
-      publishedAt: "2026-11-08T12:00:00.000Z",
-      body: { nodes: [] },
-    })).toMatchObject({
-      slug: "community-living",
-      contentType: "feature",
-      category: "Community",
-    });
-
-    expect(() => mapNewsArticle({
-      slug: "invalid",
-      title: "Invalid",
-      excerpt: "Invalid type.",
-      contentType: "blog",
-      category: "Community",
-      publishedAt: "2026-11-08T12:00:00.000Z",
-      body: { nodes: [] },
-    })).toThrow('Unknown CHNewsArticles contentType "blog".');
   });
 });

@@ -1,6 +1,5 @@
 import { routes } from "../../config/navigation";
 import type {
-  ArticleContentType,
   Deal,
   EventSummary,
   FaqBlock,
@@ -8,8 +7,6 @@ import type {
   LegalPage,
   Link,
   MembershipPlan,
-  NewsArticle,
-  NewsItem,
   Partner,
   SiteSettings,
   SocialNetwork,
@@ -491,48 +488,6 @@ function dateLabel(value: unknown): string {
   return date
     ? new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(date)
     : "";
-}
-
-export function mapNewsItem(item: WixRecord): NewsItem {
-  const slug = asText(item.slug) || asText(item._id);
-  return {
-    title: asText(item.title),
-    excerpt: asText(item.excerpt),
-    contentType: articleContentType(item.contentType),
-    category: asText(item.category),
-    date: dateLabel(item.publishedAt),
-    image: wixUrl(item.image) || undefined,
-    href: `/posts/${encodeURIComponent(slug)}`,
-  };
-}
-
-const articleContentTypes = new Set<ArticleContentType>([
-  "news",
-  "opinion",
-  "feature",
-  "guide",
-  "announcement",
-]);
-
-export function articleContentType(value: unknown): ArticleContentType {
-  const contentType = asText(value).toLowerCase() as ArticleContentType;
-  if (!articleContentTypes.has(contentType)) {
-    throw new Error(`Unknown CHNewsArticles contentType "${asText(value)}".`);
-  }
-  return contentType;
-}
-
-export function mapNewsArticle(item: WixRecord): NewsArticle {
-  const slug = asText(item.slug) || asText(item._id);
-  return {
-    ...mapNewsItem(item),
-    slug,
-    body: richContentBlocks(item.body),
-    seo: {
-      title: asText(item.seoTitle) || asText(item.title),
-      description: asText(item.seoDescription) || asText(item.excerpt),
-    },
-  };
 }
 
 export function mapLegalPage(item: WixRecord): LegalPage {

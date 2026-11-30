@@ -245,7 +245,6 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHSpaces: [24, "title"],
     CHRooms: [18, "name"],
     CHEvents: [19, "title"],
-    CHNewsArticles: [15, "title"],
     CHDeals: [13, "title"],
     CHTestimonials: [10, "authorName"],
     CHPartners: [8, "name"],
@@ -529,7 +528,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
         auditedAt: new Date().toISOString(),
         expectedCollectionCount: expectedIds.size,
         actualCustomCollectionCount: customCollections.length,
-        expectedManualFieldCount: 291,
+        expectedManualFieldCount: 276,
         actualManualFieldCount: manualFieldCount,
         userIndexCount,
         itemCount,
@@ -542,7 +541,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
           missingCollections.length === 0 &&
           unexpectedCollections.length === 0 &&
           issues.length === 0 &&
-          manualFieldCount === 291,
+          manualFieldCount === 276,
       },
       null,
       2,

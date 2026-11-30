@@ -22,7 +22,6 @@ const expectedCollections = [
   "CHSpaces",
   "CHRooms",
   "CHEvents",
-  "CHNewsArticles",
   "CHDeals",
   "CHTestimonials",
   "CHPartners",
@@ -77,11 +76,11 @@ describe("Wix staging seed manifest", () => {
     });
   });
 
-  it("covers every canonical collection with 277 uniquely keyed records", () => {
+  it("covers every canonical collection with 274 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
     );
-    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(277);
+    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(274);
 
     for (const { collectionId, keyField, items } of seedCollections) {
       const keys = items.map(({ key }) => key);

@@ -86,7 +86,6 @@ export const COLLECTIONS = {
   spaces: "CHSpaces",
   rooms: "CHRooms",
   events: "CHEvents",
-  newsArticles: "CHNewsArticles",
   deals: "CHDeals",
   testimonials: "CHTestimonials",
   partners: "CHPartners",
