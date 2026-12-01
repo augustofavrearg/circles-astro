@@ -8,14 +8,14 @@ const { values, edge } = Astro.props;
 ---
 
 <!-- Figma: black values card and red "Beyond the Edge" card, side by side on desktop, stacked on mobile. -->
-<section class="mt-18 grid gap-0 px-4 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_427px] lg:gap-2 lg:px-6">
+<section class="mt-10 grid gap-3 px-4 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_427px] lg:gap-2 lg:px-6">
   <div class="flex flex-col bg-black p-6 text-white lg:min-h-[766px]">
     <Eyebrow>{values.eyebrow}</Eyebrow>
-    <h2 class="mt-5 font-display text-h2 leading-[1.08] lg:mt-3">{values.title}</h2>
-    <ul class="mt-16 lg:mt-24">
+    <h2 class="mt-5 font-display text-[2.5rem] leading-[1.08] lg:mt-3 lg:text-h2">{values.title}</h2>
+    <ul class="mt-12 lg:mt-24">
       {values.items.map((item) => (
         <li class="border-b border-white/15 py-4 first:pt-0">
-          <h3 class="font-display text-[2rem] leading-[1.25] uppercase">{item.title}</h3>
+          <h3 class="font-display text-[1.5rem] leading-[1.2] uppercase lg:text-[2rem] lg:leading-[1.25]">{item.title}</h3>
           <p class="mt-1 text-[0.9375rem] leading-[1.4] lg:text-[0.875rem]">{item.text}</p>
         </li>
       ))}

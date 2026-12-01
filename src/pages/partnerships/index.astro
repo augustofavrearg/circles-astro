@@ -23,7 +23,7 @@ const intro = {
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
-  <PageIntro {intro} imageAlt="Barcelona seen from Circles House" bodyClass="lg:max-w-[580px]" />
+  <PageIntro {intro} imageAlt="Barcelona seen from Circles House" bodyClass="lg:max-w-[580px]" showNote />
   {partners.length > 0 && <PartnerList {...page.partners} items={partners} />}
   {page.membership && <MemberDiscounts {...page.membership} text={settings.promotion} />}
   {page.faq && <Faq {...page.faq} centered />}

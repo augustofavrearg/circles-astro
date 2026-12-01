@@ -5,15 +5,15 @@ import Eyebrow from "@/components/ui/Eyebrow.astro";
 import Media from "@/components/ui/Media.astro";
 import { cn } from "@/lib/cn";
 
-type Props = { intro: PageIntro; imageAlt: string; bodyClass?: string };
-const { intro, imageAlt, bodyClass } = Astro.props;
+type Props = { intro: PageIntro; imageAlt: string; bodyClass?: string; showNote?: boolean };
+const { intro, imageAlt, bodyClass, showNote = false } = Astro.props;
 ---
 
 <!--
   Shared intro (Team, Ambassadors, Partnerships, For Investors, What is Circles).
-  Mobile: eyebrow, title, red lead, body, button, full-width image.
+  Mobile: eyebrow, title, red lead, body, button, full-width image and an optional note.
   Desktop: copy | full-height image, splitting the section width in halves so the image sits next to
-  the copy; the body drops to the bottom of the first column. The CMS `note` is no longer shown.
+  the copy; the body drops to the bottom of the first column.
 -->
 <section class="grid px-4 pt-13 lg:min-h-[511px] lg:grid-cols-2 lg:gap-x-6 lg:border-b lg:border-black/12 lg:px-6 lg:pt-0">
   <div class="flex flex-col lg:pt-15 lg:pb-1">
@@ -28,7 +28,10 @@ const { intro, imageAlt, bodyClass } = Astro.props;
       </div>
     )}
   </div>
-  <div class="relative mt-4 h-[720px] overflow-hidden lg:mt-0 lg:h-full">
+  <div class:list={["relative mt-4 h-[720px] overflow-hidden lg:mt-0", showNote && intro.note ? "lg:h-[511px]" : "lg:h-full"]}>
     <Media src={intro.image} alt={imageAlt} eager />
   </div>
+  {showNote && intro.note && (
+    <p class="mt-4 max-w-[260px] text-[1rem] leading-[1.35] lg:col-start-2 lg:pb-1">{intro.note}</p>
+  )}
 </section>

@@ -32,10 +32,10 @@ const features = page.features && {
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
-  <PageIntro {intro} imageAlt="Vallvidrera at sunset, with Tibidabo in the distance" bodyClass="lg:max-w-[510px]" />
+  <PageIntro {intro} imageAlt="Vallvidrera at sunset, with Tibidabo in the distance" bodyClass="lg:max-w-[510px]" showNote />
   {benefits && benefits.items.length > 0 && <InvestorBenefits {...benefits} />}
   {features && features.items.length > 0 && <InvestorFeatures {...features} />}
-  {page.band && <MemberDiscounts {...page.band} text={settings.promotion} compact class="lg:mt-21" />}
+  {page.band && <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-12 lg:mt-21" />}
   <!-- Figma For Investors keeps the questions in sentence case on desktop. -->
   {page.faq && <Faq {...page.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
