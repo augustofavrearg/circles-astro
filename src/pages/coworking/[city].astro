@@ -17,13 +17,17 @@ if (!page) return new Response("Not found", { status: 404 });
 // "Happening now" reuses the home events for now.
 const [settings, home] = await Promise.all([repository.getSiteSettings(), repository.getHomePage()]);
 const { happeningNow } = home;
+const house = `Circles House ${page.city.charAt(0).toUpperCase()}${page.city.slice(1)}`;
+const spacesCta = !page.comingSoon ? { label: "Book", href: "#coworking-pricing" } : page.spaces.cta;
 ---
 
 <SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
   <CoworkingHero {...page.hero} comingSoon={page.comingSoon} />
 
-  <CoworkingSpaces client:visible {...page.spaces} />
-  <CoworkingPricing {...page.pricing} house={`Circles House ${page.city.charAt(0).toUpperCase()}${page.city.slice(1)}`} />
+  <CoworkingSpaces client:visible {...page.spaces} cta={spacesCta} />
+  <CoworkingPricing {...page.pricing} {house}>
+    <MemberDiscounts slot="band" {...page.band} compact class="mt-0 px-0 lg:mt-0 lg:px-0" />
+  </CoworkingPricing>
 
   {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}
   {!page.comingSoon && happeningNow.events.length > 0 && (
@@ -35,7 +39,6 @@ const { happeningNow } = home;
     </section>
   )}
 
-  <MemberDiscounts {...page.band} text={settings.promotion} compact class="lg:mt-16" />
   <Faq {...page.faq} centered uppercase={false} />
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
 </SiteLayout>

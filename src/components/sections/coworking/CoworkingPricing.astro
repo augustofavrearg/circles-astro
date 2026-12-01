@@ -10,6 +10,9 @@ type Props = CoworkingPage["pricing"] & {
   house: string;
 };
 const { eyebrow, title, includesLabel, plans, house } = Astro.props;
+const BAND_AFTER = 2;
+const bandIndex = Math.min(BAND_AFTER, plans.length) - 1;
+const band = Astro.slots.has("band") ? await Astro.slots.render("band") : "";
 ---
 
 <!--
@@ -18,36 +21,42 @@ const { eyebrow, title, includesLabel, plans, house } = Astro.props;
   is hovered or holds keyboard focus (.pricing-card in global.css). Each card ends with two
   WhatsApp actions that name the pass, its price and the house.
 -->
-<section class="pt-24 lg:pt-28">
+<section id="coworking-pricing" class="scroll-mt-24 pt-24 lg:pt-28">
   <SectionHeading {eyebrow} {title} class="lg:items-center lg:text-center" />
-  <ul class="pricing-list mt-16 grid gap-x-2 gap-y-6 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-2 lg:px-6">
-    {plans.map((plan) => (
-      <li class="pricing-card relative flex flex-col p-4 pb-6" data-highlighted={plan.highlighted ? "" : undefined}>
-        {plan.highlighted && (
-          <span class="pricing-badge absolute -top-3 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-detail uppercase">
-            <span aria-hidden="true" class="pricing-badge-dot size-1.5 rounded-full"></span>
-            Most popular
-          </span>
-        )}
-        <h3 class="font-display text-[1.75rem] leading-[1.2] uppercase">{plan.title}</h3>
-        <p class="pricing-accent mt-1 text-detail">{plan.subtitle}</p>
-        <p class="mt-6 text-detail">{includesLabel}</p>
-        <ul class="mt-2 flex flex-col gap-1 text-detail">
-          {plan.includes.map((item) => (
-            <li class="flex items-center gap-1.5">
-              <IconCircleCheck size={14} stroke={1.5} aria-hidden="true" className="pricing-check" />
-              {item}
-            </li>
-          ))}
-        </ul>
-        <div class="mt-auto pt-6">
-          <p class="pricing-rule border-t pt-4 font-display text-[1.75rem] leading-[1.2]">{plan.price}</p>
-          <div class="mt-4 grid gap-2">
-            <Button href={createCoworkingPassUrl(plan, house, "contact")} variant="secondary" class="pricing-contact w-full">Contact</Button>
-            <Button href={createCoworkingPassUrl(plan, house, "apply")} class="pricing-apply w-full">Apply now</Button>
+  <ul class:list={[
+    "pricing-list mt-16 grid gap-x-2 gap-y-6 px-4 sm:grid-cols-2 lg:gap-y-6 lg:px-6",
+    band ? "lg:grid-cols-2" : "lg:grid-cols-4 lg:gap-y-2",
+  ]}>
+    {plans.map((plan, index) => (
+      <>
+        <li class="pricing-card relative flex flex-col p-4 pb-6" data-highlighted={plan.highlighted ? "" : undefined}>
+          {plan.highlighted && (
+            <span class="pricing-badge absolute -top-3 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-detail uppercase">
+              <span aria-hidden="true" class="pricing-badge-dot size-1.5 rounded-full"></span>
+              Most popular
+            </span>
+          )}
+          <h3 class="font-display text-[1.75rem] leading-[1.2] uppercase">{plan.title}</h3>
+          <p class="pricing-accent mt-1 text-detail">{plan.subtitle}</p>
+          <p class="mt-6 text-detail">{includesLabel}</p>
+          <ul class="mt-2 flex flex-col gap-1 text-detail">
+            {plan.includes.map((item) => (
+              <li class="flex items-center gap-1.5">
+                <IconCircleCheck size={14} stroke={1.5} aria-hidden="true" className="pricing-check" />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div class="mt-auto pt-6">
+            <p class="pricing-rule border-t pt-4 font-display text-[1.75rem] leading-[1.2]">{plan.price}</p>
+            <div class="mt-4 grid gap-2">
+              <Button href={createCoworkingPassUrl(plan, house, "contact")} variant="secondary" class="pricing-contact w-full">Contact</Button>
+              <Button href={createCoworkingPassUrl(plan, house, "apply")} class="pricing-apply w-full">Apply now</Button>
+            </div>
           </div>
-        </div>
-      </li>
+        </li>
+        {band && index === bandIndex && <li class="min-w-0 sm:col-span-2"><Fragment set:html={band} /></li>}
+      </>
     ))}
   </ul>
 </section>
