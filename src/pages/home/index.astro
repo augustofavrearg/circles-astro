@@ -23,14 +23,14 @@ const [settings, home] = await Promise.all([repository.getSiteSettings(), reposi
 
   {home.slider.length > 0 && <HeroSlider client:visible id="locations" slides={home.slider} defaultCta={bookStayLink} />}
 
-  <section id="network" class="py-28">
+  <section id="network" class="pt-16 pb-8 lg:py-28">
     <SpacesCarousel client:visible spaces={home.network.spaces} defaultCta={bookStayLink}>
       <SectionHeading eyebrow={home.network.eyebrow} title={home.network.title} />
     </SpacesCarousel>
   </section>
 
   {home.happeningNow.events.length > 0 && (
-    <section id="events" class="py-28">
+    <section id="events" class="pt-16 pb-8 lg:py-28">
       <SectionHeading eyebrow={home.happeningNow.eyebrow} title={home.happeningNow.title} />
       <div class="mt-7">
         <EventsFilter client:visible events={home.happeningNow.events} cities={home.happeningNow.cities} viewAll={{ ...home.happeningNow.viewAll, href: "/events" }} />

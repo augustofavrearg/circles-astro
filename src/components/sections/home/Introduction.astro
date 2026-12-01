@@ -11,7 +11,7 @@ const { title, highlight, intro, body, cta, images = {} } = Astro.props;
   Figma desktop: three columns (copy | large image | small image + copy), bottoms aligned.
   Figma mobile: large image, title, intro, wide image, body, button, small image — the DOM follows this order.
 -->
-<section id="about" class="grid px-4 py-20 lg:grid-cols-[minmax(0,1fr)_429px_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto] lg:px-6">
+<section id="about" class="grid px-4 pt-12 pb-8 lg:grid-cols-[minmax(0,1fr)_429px_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto] lg:px-6 lg:py-20">
   <div class="relative h-[750px] overflow-hidden lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-[565px]">
     <Media src={images.main} alt="Circles House Barcelona above the city" placeholderTone="yellow" />
   </div>

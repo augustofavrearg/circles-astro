@@ -8,9 +8,9 @@ const { eyebrow, title, items, id = "faq", centered = false, uppercase = true } 
 ---
 
 <!-- Figma: "FAQ" — heading, then questions that expand in place; the first one starts open. Native <details>, no JS; motion lives in .faq-item (global.css). -->
-<section id={id} class="pt-28 lg:pt-34">
+<section id={id} class="pt-12 lg:pt-34">
   <SectionHeading {eyebrow} {title} class={centered ? "lg:items-center lg:text-center" : undefined} />
-  <div class="mt-20 px-4 lg:px-6">
+  <div class="mt-10 px-4 lg:mt-20 lg:px-6">
     <div class:list={["lg:max-w-[1120px]", centered && "lg:mx-auto"]}>
       {items.map((item, index) => (
         <details class="faq-item group border-b" open={index === 0}>
