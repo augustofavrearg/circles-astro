@@ -21,12 +21,13 @@ const [settings, page] = await Promise.all([repository.getSiteSettings(), reposi
 
   <LifeHighlights items={page.highlights} />
 
-  <!-- Figma shows the coworking spaces on mobile only. -->
-  <div class="mt-2 px-4 lg:hidden">
+  <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-10 lg:mt-14" />
+
+  <!-- Figma shows the house spaces on mobile only. -->
+  <div class="mt-10 px-4 lg:hidden">
     <CoworkingSpaces client:visible {...page.spaces} />
   </div>
 
-  <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-10 lg:mt-14" />
   <Faq {...page.faq} centered uppercase={false} />
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
 </SiteLayout>
