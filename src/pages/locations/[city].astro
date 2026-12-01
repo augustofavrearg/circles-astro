@@ -48,10 +48,13 @@ const tabs = [
   ...(spaces.length > 0 ? [{ label: "Spaces", href: "#spaces" }] : []),
   { label: "Experiences", href: "#experiences" },
   { label: "Location", href: "#location" },
-  { label: "Reviews", href: "#reviews" },
+  ...(page.testimonials.length > 0 ? [{ label: "Reviews", href: "#reviews" }] : []),
   { label: "FAQ", href: "#faq" },
 ];
 const stay = stayFromParams(Astro.url.searchParams);
+// Match /rooms: the promotional band interrupts the room grid after its first desktop row, or
+// after the final room when the location has fewer than two listings.
+const roomBandIndex = Math.min(2, rooms.length) - 1;
 // Both search bars stay on this page: they refresh the rooms block in place and bring the grid
 // into view and focus (as on /rooms/[city]) instead of going to the rooms page.
 const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid", resultsId: "rooms" };
@@ -105,13 +108,20 @@ const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid",
       )}
     </header>
     <div id="rooms-grid" class="mt-14 grid scroll-mt-32 gap-4 lg:mt-20 lg:grid-cols-2 lg:gap-3">
-      {rooms.map((room, index) => <RoomCard room={room} bookingHref={page.comingSoon ? undefined : booking.getRedirect(room).toString()} stay={stay} resultsId="rooms" placeholderTone={index % 2 === 0 ? "yellow" : "blue"} />)}
+      {rooms.map((room, index) => (
+        <>
+          <RoomCard room={room} bookingHref={page.comingSoon ? undefined : booking.getRedirect(room).toString()} stay={stay} resultsId="rooms" placeholderTone={index % 2 === 0 ? "yellow" : "blue"} />
+          {index === roomBandIndex && (
+            <div class="min-w-0 lg:col-span-2">
+              <MemberDiscounts {...page.band} secondaryCta={undefined} text={settings.promotion} compact class="mt-0 px-0 lg:mt-0 lg:px-0" />
+            </div>
+          )}
+        </>
+      ))}
     </div>
   </section>
 
   {spaces.length > 0 && <LocationSpaces {spaces} locationName={page.hero.title} />}
-
-  <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-4 lg:mt-3" />
 
   <ExperiencesCarousel id="experiences" {...page.experiences} />
 
@@ -131,16 +141,18 @@ const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid",
     )}
   </section>
 
-  <div id="reviews" class="scroll-mt-32">
-    <Testimonials testimonials={home.testimonials} />
-  </div>
+  {/* Only this house's own reviews; the section is left out until it has one. */}
+  {page.testimonials.length > 0 && (
+    <div id="reviews" class="scroll-mt-32">
+      <Testimonials testimonials={page.testimonials} />
+    </div>
+  )}
 
   <HouseManager {...page.manager} />
-  <Faq {...page.faq} centered uppercase={false} />
 
   {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}
   {!page.comingSoon && happeningNow.events.length > 0 && (
-    <section class="pt-28">
+    <section class="pt-12 lg:pt-28">
       <SectionHeading eyebrow={happeningNow.eyebrow} title={happeningNow.title} />
       <div class="mt-7">
         <EventsFilter client:visible events={happeningNow.events} cities={happeningNow.cities} viewAll={{ ...happeningNow.viewAll, href: "/events" }} initialCity={eventsCity} />
@@ -148,5 +160,6 @@ const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid",
     </section>
   )}
 
+  <Faq {...page.faq} centered uppercase={false} />
   <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
 </SiteLayout>

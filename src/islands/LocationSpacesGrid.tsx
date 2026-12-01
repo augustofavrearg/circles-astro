@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from "react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import type { LocationSpacePage } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { isPlainClick } from "@/lib/plain-click";
@@ -29,17 +30,19 @@ export function LocationSpacesGrid({ spaces }: { spaces: LocationSpacePage[] }) 
               href={space.href}
               onClick={(event) => open(event, space)}
               aria-haspopup="dialog"
-              className="group grid min-h-[520px] bg-background pt-12 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black lg:min-h-[650px]"
+              className="group flex flex-col bg-background pt-8 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black"
             >
               <div className="flex items-start justify-between gap-6 px-5 lg:px-8">
                 <div>
                   <p className="text-detail uppercase text-black/60">{space.category}</p>
                   <h3 className="mt-3 max-w-[520px] font-display text-[2.5rem] leading-[1.02] lg:text-[3.75rem]">{space.title}</h3>
                 </div>
-                <span aria-hidden="true" className="mt-1 text-[2rem] transition-transform duration-300 group-hover:translate-x-2">→</span>
+                <span aria-hidden="true" className="mt-1 flex h-7 w-12 shrink-0 items-center justify-center rounded-full bg-black text-white">
+                  <IconArrowUpRight size={14} stroke={1.75} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </span>
               </div>
-              <p className="mt-5 max-w-[560px] px-5 text-[0.9375rem] leading-[1.45] text-black/70 lg:px-8">{space.description}</p>
-              <div className="relative mt-10 min-h-[270px] self-end overflow-hidden lg:min-h-[365px]">
+              <p className="mt-4 max-w-[560px] px-5 text-[0.9375rem] leading-[1.45] text-black/70 lg:px-8">{space.description}</p>
+              <div className="relative mt-8 h-[270px] overflow-hidden lg:h-[330px]">
                 <div className="absolute inset-0 overflow-hidden bg-black/8">
                   {showPlaceholder ? (
                     <div aria-hidden="true" className={`size-full ${mediaPlaceholderClass(alternatingMediaPlaceholder(index + 1))}`} />
