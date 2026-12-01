@@ -107,21 +107,23 @@ export function EventsFilter({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 lg:px-6">
-        <div className="inline-flex rounded-lg bg-black/8 p-0.5" role="group" aria-label="Filter events by city">
-          {["all", ...cities].map((option) => (
-            <InteractiveButton
-              motion="toggle"
-              key={option}
-              onClick={() => setCity(option)}
-              aria-pressed={city === option}
-              className={`h-6.5 min-w-22 rounded-md px-4 text-detail capitalize ${city === option ? "bg-black text-white" : "text-black/45 hover:text-black"}`}
-            >
-              {option === "all" ? "All" : option}
-            </InteractiveButton>
-          ))}
+      <div className="grid gap-3 px-4 lg:flex lg:items-center lg:justify-between lg:gap-4 lg:px-6">
+        <div className="scrollbar-none min-w-0 overflow-x-auto">
+          <div className="inline-flex rounded-lg bg-black/8 p-0.5" role="group" aria-label="Filter events by city">
+            {["all", ...cities].map((option) => (
+              <InteractiveButton
+                motion="toggle"
+                key={option}
+                onClick={() => setCity(option)}
+                aria-pressed={city === option}
+                className={`h-8.5 min-w-22 shrink-0 rounded-md px-4 text-detail capitalize lg:h-6.5 ${city === option ? "bg-black text-white" : "text-black/45 hover:text-black"}`}
+              >
+                {option === "all" ? "All" : option}
+              </InteractiveButton>
+            ))}
+          </div>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center justify-between gap-4 lg:ml-auto lg:justify-start">
           <a
             href={viewAll.href}
             className={VIEW_ALL_CLASS}
@@ -131,7 +133,7 @@ export function EventsFilter({
           {visible.length > 1 && <ScrollButtons targetId={trackId} label="event" byCard cardSelector="[data-event-card]" className="shrink-0" />}
         </div>
       </div>
-      <div ref={trackRef} id={trackId} className="scrollbar-none mt-20 snap-x scroll-px-4 overflow-x-auto px-4 pb-3 lg:mt-18 lg:scroll-px-6 lg:px-6">
+      <div ref={trackRef} id={trackId} className="scrollbar-none mt-8 snap-x scroll-px-4 overflow-x-auto px-4 pb-3 lg:mt-18 lg:scroll-px-6 lg:px-6">
         <div className="flex w-max">
           {visible.length > 1 && group("before")}
           {group("main")}

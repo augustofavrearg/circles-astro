@@ -12,7 +12,7 @@ import type { HomePage, Link, Space } from "@/domain/content";
 import { alternatingMediaPlaceholder, mediaPlaceholderClass, USE_MEDIA_PLACEHOLDERS } from "@/config/media";
 import { wixImageSrcSet, wixImageUrl } from "@/lib/wix-image";
 import { centerFocus, focusStyle, wrapLoop } from "@/lib/center-focus";
-import { scrollByCard } from "@/lib/scroll-by-card";
+import { scrollToAdjacentCard } from "@/lib/scroll-by-card";
 import { attachDragScroll, FRICTION, SETTLE_SPEED } from "@/lib/drag-scroll";
 import { PlaceDialog, type Place } from "./PlaceDialog";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
@@ -73,7 +73,7 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
     const viewport = viewportRef.current;
     if (!viewport) return;
     if (desktop) motion.step(direction);
-    else scrollByCard(viewport, direction, viewport.querySelector(".spaces-group:not([aria-hidden]) .spaces-card"));
+    else scrollToAdjacentCard(viewport, direction, viewport.querySelectorAll(".spaces-group:not([aria-hidden]) .spaces-card"));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -95,10 +95,10 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
 
   return (
     <>
-      <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-end lg:gap-4 lg:pr-6">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-4 lg:pr-6">
         <div className="w-full min-w-0 lg:flex-1">{children}</div>
         {spaces.length > 1 && (
-          <div className="flex shrink-0 items-center gap-4 lg:mb-2">
+          <div className="flex w-full shrink-0 items-center justify-end gap-4 px-4 lg:mb-2 lg:w-auto lg:px-0">
             <InteractiveButton onClick={() => move(-1)} aria-controls={viewportId} aria-label="Previous space" className="flex h-8.5 w-12 items-center justify-center rounded-full bg-black text-white">
               <IconArrowNarrowLeft size={17} />
             </InteractiveButton>
@@ -116,7 +116,7 @@ export function SpacesCarousel({ spaces, defaultCta, children }: { spaces: Sized
         aria-roledescription="carousel"
         aria-label="Circles House spaces. Drag, swipe or use the arrow keys to browse."
         tabIndex={0}
-        className="spaces-viewport scrollbar-none mt-20 snap-x scroll-px-4 overflow-x-auto pb-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-12 lg:snap-none lg:scroll-px-0 lg:pt-10 lg:pb-12"
+        className="spaces-viewport scrollbar-none mt-8 snap-x scroll-px-4 overflow-x-auto pb-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-12 lg:snap-none lg:scroll-px-0 lg:pt-10 lg:pb-12"
         onKeyDown={onKeyDown}
         onWheel={() => motion.interact()}
         onTouchStart={() => motion.interact()}

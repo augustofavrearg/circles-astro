@@ -1,7 +1,7 @@
 import { IconArrowNarrowLeft, IconArrowNarrowRight } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
-import { scrollByCard } from "@/lib/scroll-by-card";
+import { scrollToAdjacentCard } from "@/lib/scroll-by-card";
 import { attachDragScroll } from "@/lib/drag-scroll";
 
 /**
@@ -14,7 +14,7 @@ export function ScrollButtons({
   targetId,
   label,
   className = "",
-  byCard = false,
+  byCard = true,
   cardSelector,
   mouseDrag = true,
 }: {
@@ -30,7 +30,7 @@ export function ScrollButtons({
   function move(direction: 1 | -1) {
     const track = document.getElementById(targetId);
     if (!track) return;
-    if (byCard) scrollByCard(track, direction, cardSelector ? track.querySelector(cardSelector) : undefined);
+    if (byCard) scrollToAdjacentCard(track, direction, cardSelector ? track.querySelectorAll(cardSelector) : track.children);
     else track.scrollBy({ left: direction * Math.min(track.clientWidth * 0.9, 564), behavior: "smooth" });
   }
 

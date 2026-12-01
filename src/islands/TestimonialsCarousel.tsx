@@ -4,7 +4,7 @@ import { DropLabel } from "../components/ui/DropLabel";
 import { InteractiveButton } from "../components/ui/InteractiveButton";
 import type { Testimonial } from "../domain/content";
 import { wrapLoop } from "../lib/center-focus";
-import { scrollByCard } from "../lib/scroll-by-card";
+import { scrollToAdjacentCard } from "../lib/scroll-by-card";
 import { attachDragScroll } from "../lib/drag-scroll";
 
 const DESKTOP_QUERY = "(min-width: 64rem)";
@@ -34,8 +34,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
   function move(direction: 1 | -1) {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const card = viewport.querySelector(".testimonial-group:not([aria-hidden]) figure");
-    scrollByCard(viewport, direction, card);
+    scrollToAdjacentCard(viewport, direction, viewport.querySelectorAll(".testimonial-group figure"));
   }
 
   const group = (copy: "before" | "main" | "after") => (
