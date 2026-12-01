@@ -14,8 +14,9 @@ if (wixConfig.siteId !== STAGING_SITE_ID) {
 const approvedScopes = new Set(["coworking", "coliving"]);
 const desiredScopes = new Map([
   ["barcelona-kitchen", ["coliving"]],
+  ["barcelona-coworking", ["coworking", "coliving"]],
   ["barcelona-social-club", ["coworking", "coliving"]],
-  ["barcelona-living-room", ["coworking", "coliving"]],
+  ["barcelona-living-room", ["coliving"]],
   ["barcelona-gym", ["coworking", "coliving"]],
   ["barcelona-booths", ["coworking", "coliving"]],
   ["andorra-coworking", ["coworking", "coliving"]],

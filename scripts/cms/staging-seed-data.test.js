@@ -76,11 +76,11 @@ describe("Wix staging seed manifest", () => {
     });
   });
 
-  it("covers every canonical collection with 274 uniquely keyed records", () => {
+  it("covers every canonical collection with 275 uniquely keyed records", () => {
     expect(seedCollections.map(({ collectionId }) => collectionId)).toEqual(
       expectedCollections,
     );
-    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(274);
+    expect(seedCollections.flatMap(({ items }) => items)).toHaveLength(275);
 
     for (const { collectionId, keyField, items } of seedCollections) {
       const keys = items.map(({ key }) => key);
@@ -223,12 +223,12 @@ describe("Wix staging seed manifest", () => {
     );
     expect(items?.items.filter(({ key }) => key.startsWith("coworking-barcelona.pricing."))).toHaveLength(4);
     expect(spaces?.items.filter(({ data }) => data.location?.$seedReference?.key === "barcelona" && data.accessScopes?.includes("coworking"))).toHaveLength(4);
+    expect(spaces?.items.find(({ key }) => key === "barcelona-living-room")?.data.accessScopes).toEqual(["coliving"]);
     expect(spaces?.items.filter(({ data }) => data.location?.$seedReference?.key === "barcelona").map(({ key }) => key)).not.toEqual(
       expect.arrayContaining([
         "barcelona-cabins",
         "barcelona-hot-desks",
         "barcelona-gyms",
-        "barcelona-coworking",
       ]),
     );
     expect(spaces?.items.find(({ key }) => key === "barcelona-kitchen")?.data).toMatchObject({

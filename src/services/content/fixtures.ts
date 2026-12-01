@@ -680,13 +680,17 @@ export const stayCampaignTemplateFixture: MonthPage = {
 
 const coworkingIncludes = ["Coworking", "Social club", "Gym and Shower", "Meeting Rooms", "Booths", "Bar and free coffee", "Gardens", "Rooftop"];
 
-// Shared by the Barcelona coworking page and Life @ Circles.
+// Coworking-only and shared spaces available with a Barcelona coworking pass.
 const barcelonaCoworkingSpaces: CoworkingPage["spaces"] = {
   eyebrow: "Coworking spaces",
   // Descriptions and photos remain provisional until the updated spaces receive editorial assets.
   items: [
+    {
+      title: "Coworking",
+      text: "A bright, fully equipped workspace surrounded by nature, designed for focused work, collaboration and meaningful connections.",
+      images: ["/images/shared/footer/coworking-office.png"],
+    },
     { title: "Social club", text: "A relaxed social space for informal meetings, community moments and conversations beyond the desk.", images: [] },
-    { title: "Living room", text: "A comfortable shared living room for reading, recharging and spending time with other members.", images: [] },
     { title: "Gym", text: "A gym and shower area available alongside the coworking facilities.", images: [] },
     { title: "Booths", text: "Enclosed booths for calls, online meetings and focused conversations.", images: [] },
   ],
@@ -702,12 +706,26 @@ const barcelonaCoworkingSpaces: CoworkingPage["spaces"] = {
   // "Book" appears once it has a destination.
 };
 
+// Life @ Circles shows the complete house experience: every space available to coliving members,
+// including spaces shared with coworking members.
+const barcelonaLifeSpaces: CoworkingPage["spaces"] = {
+  eyebrow: "Spaces",
+  items: [
+    { title: "Kitchen", text: "A shared kitchen for preparing meals, taking a break and connecting with the community throughout the day.", images: [] },
+    ...barcelonaCoworkingSpaces.items.slice(0, 2),
+    { title: "Living room", text: "A comfortable shared living room for reading, recharging and spending time with other members.", images: [] },
+    ...barcelonaCoworkingSpaces.items.slice(2),
+    { title: "Rooftop", text: "Cinema, dinners and ideas above the city.", images: ["/images/locations/barcelona/rooftop-community.png"] },
+  ],
+  amenities: barcelonaCoworkingSpaces.amenities,
+};
+
 export const coworkingPagesFixture: CoworkingPage[] = [
   {
     city: "barcelona",
     seo: {
       title: "Coworking in Barcelona · Circles House",
-      description: "Social club, living room, gym and booths surrounded by nature, with day, 10-day and monthly passes.",
+      description: "Social club, gym and booths surrounded by nature, with day, 10-day and monthly passes.",
     },
     hero: {
       eyebrow: "Coworking @ Circles Barcelona",
@@ -732,9 +750,9 @@ export const coworkingPagesFixture: CoworkingPage[] = [
       ],
     },
     band: {
-      title: "Stay longer and Save more",
-      secondaryCta: { label: "Book a Stay", href: "/rooms" },
-      primaryCta: { label: "Join on WhatsApp", href: whatsappLinks.community },
+      title: "Work your way",
+      text: "Choose a flexible pass for a day, ten days or a full month at Circles House Barcelona.",
+      primaryCta: { label: "Ask about coworking", href: whatsappLinks.coworkingPass },
     },
     faq: sharedFaq,
   },
@@ -774,9 +792,9 @@ export const coworkingPagesFixture: CoworkingPage[] = [
       ],
     },
     band: {
-      title: "Stay longer and Save more",
-      secondaryCta: { label: "Explore Andorra", href: "/locations/andorra" },
-      primaryCta: { label: "Join on WhatsApp", href: whatsappLinks.community },
+      title: "Work your way",
+      text: "Choose a flexible pass for a day, ten days or a full month at Circles House Andorra.",
+      primaryCta: { label: "Ask about coworking", href: whatsappLinks.coworkingPass },
     },
     faq: sharedFaq,
   },
@@ -798,7 +816,7 @@ export const lifePageFixture: LifePage = {
     { stat: { value: "312+", label: "Collaborative Projects Initiated" }, photo: { title: "Focused Channels" } },
     { stat: { value: "68%", label: "Members Engaged in Wellness Activities" }, photo: { title: "Collaboration" } },
   ],
-  spaces: barcelonaCoworkingSpaces,
+  spaces: barcelonaLifeSpaces,
   // Desktop Figma (v1.14); mobile shows "Stay longer and Save more" with "Join us".
   band: {
     title: "Become a Member",
@@ -884,6 +902,7 @@ export const locationPagesFixture: LocationPage[] = [
         "Connect with fellow members who share your passions and interests, you’ll find that this community is what makes Circles House a truly special place to be.",
       ],
     },
+    testimonials: homePageFixture.testimonials,
     faq: locationFaq,
   },
 ];

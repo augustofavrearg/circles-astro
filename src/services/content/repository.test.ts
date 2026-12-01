@@ -58,7 +58,21 @@ describe("event discovery repository contract", () => {
   it("keeps coliving-only spaces out of the coworking catalog", async () => {
     const page = await fixtureRepository.getCoworkingPage("barcelona");
     expect(page?.spaces.items.map(({ title }) => title)).not.toContain("Kitchen");
-    expect(page?.spaces.items.map(({ title }) => title)).toEqual(expect.arrayContaining(["Social club", "Gym", "Booths"]));
+    expect(page?.spaces.items.map(({ title }) => title)).toEqual(expect.arrayContaining(["Coworking", "Social club", "Gym", "Booths"]));
+  });
+
+  it("shows the complete Barcelona coliving catalog on Life at Circles", async () => {
+    const page = await fixtureRepository.getLifePage();
+    expect(page.spaces.eyebrow).toBe("Spaces");
+    expect(page.spaces.items.map(({ title }) => title)).toEqual([
+      "Kitchen",
+      "Coworking",
+      "Social club",
+      "Living room",
+      "Gym",
+      "Booths",
+      "Rooftop",
+    ]);
   });
 
   it("resolves only rooms opted into location-scoped detail routing", async () => {

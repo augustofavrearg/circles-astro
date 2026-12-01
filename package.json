@@ -46,6 +46,8 @@
     "cms:migrate:page-section-galleries": "node scripts/cms/migrate-page-section-galleries.mjs",
     "cms:migrate:site-copyright": "node scripts/cms/migrate-site-copyright.mjs",
     "cms:migrate:coworking-barcelona-hero": "node scripts/cms/migrate-coworking-barcelona-hero.mjs",
+    "cms:migrate:coworking-barcelona-content": "node scripts/cms/migrate-coworking-barcelona-hero.mjs",
+    "cms:migrate:barcelona-coworking-space": "node scripts/cms/migrate-barcelona-coworking-space.mjs",
     "pretest": "node scripts/check-node-version.mjs",
     "test": "vitest run",
     "astro": "astro",

@@ -18,6 +18,7 @@ const desiredSections = fromManifest("CHPageSections").filter(({ key }) => key.s
 const desiredItems = fromManifest("CHSectionItems").filter(({ key }) => key.startsWith("coworking-andorra.pricing."));
 const desiredSpaceKeys = [
   "barcelona-kitchen",
+  "barcelona-coworking",
   "barcelona-social-club",
   "barcelona-living-room",
   "barcelona-gym",
@@ -29,7 +30,6 @@ const deleteSpaceKeys = [
   "barcelona-cabins",
   "barcelona-hot-desks",
   "barcelona-gyms",
-  "barcelona-coworking",
 ];
 const desiredFaqs = fromManifest("CHFaqs").filter(({ multiReferences }) =>
   multiReferences?.pages?.includes("coworking-andorra"));

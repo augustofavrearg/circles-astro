@@ -12,6 +12,7 @@ import type {
   SocialNetwork,
   Space,
   TeamMember,
+  Testimonial,
 } from "@/domain/content";
 import type { NavigationItem } from "@/domain/navigation";
 import type { Room } from "@/domain/booking";
@@ -435,6 +436,23 @@ export function mapFaq(item: WixRecord): FaqItem {
     question: asText(item.question),
     answer: richContentBlocks(item.answer),
   };
+}
+
+export function mapTestimonial(item: WixRecord): Testimonial {
+  return {
+    quote: asText(item.quote),
+    author: asText(item.authorName),
+    source: asText(item.sourceLabel),
+    href: wixUrl(item.sourceUrl) || undefined,
+  };
+}
+
+/** Published testimonials about one location (already ordered by `sortOrder`), for its location page. */
+export function locationTestimonials(records: readonly WixRecord[], locationId: string): Testimonial[] {
+  if (!locationId) return [];
+  return records
+    .filter((item) => asBoolean(item.published) && referenceId(item.location) === locationId)
+    .map(mapTestimonial);
 }
 
 export function mapPartner(item: WixRecord): Partner {

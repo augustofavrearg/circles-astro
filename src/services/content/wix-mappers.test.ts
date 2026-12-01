@@ -5,6 +5,8 @@ import {
   isComingSoonLocation,
   hasAccessScope,
   mapCoworkingAmenityIcon,
+  mapTestimonial,
+  locationTestimonials,
   mapDeal,
   mapEvent,
   mapFaq,
@@ -369,5 +371,38 @@ describe("Wix CMS canonical mappers", () => {
     expect(mapCoworkingAmenityIcon("phone-booth")).toBe("booths");
     expect(mapCoworkingAmenityIcon("meeting_room")).toBe("meeting");
     expect(mapCoworkingAmenityIcon("briefcase")).toBe("wifi");
+  });
+});
+
+describe("CHTestimonials", () => {
+  const review = (key: string, location: unknown, published = true) => ({
+    testimonialKey: key,
+    quote: `Quote ${key}`,
+    authorName: `Author ${key}`,
+    sourceLabel: "Google",
+    published,
+    location,
+  });
+
+  it("maps the visible review fields", () => {
+    expect(mapTestimonial({ ...review("ana", "bcn"), sourceUrl: "https://g.co/review/1" })).toEqual({
+      quote: "Quote ana",
+      author: "Author ana",
+      source: "Google",
+      href: "https://g.co/review/1",
+    });
+    expect(mapTestimonial(review("ana", "bcn")).href).toBeUndefined();
+  });
+
+  it("keeps only published reviews of the requested location, in their given order", () => {
+    const records = [
+      review("first", "bcn"),
+      review("other-house", { _id: "and" }),
+      review("hidden", "bcn", false),
+      review("second", { _id: "bcn" }),
+      review("no-house", undefined),
+    ];
+    expect(locationTestimonials(records, "bcn").map((item) => item.author)).toEqual(["Author first", "Author second"]);
+    expect(locationTestimonials(records, "")).toEqual([]);
   });
 });

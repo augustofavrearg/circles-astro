@@ -21,6 +21,7 @@ describe("WhatsApp content entry points", () => {
     expect(siteSettingsFixture.socials.find(({ network }) => network === "whatsapp")?.href).toBe(whatsappLinks.general);
     expect(coworking?.hero.cta?.href).toBe(whatsappLinks.coworkingTour);
     expect(coworking?.pricing.plans.every(({ cta }) => cta?.href === whatsappLinks.coworkingPass)).toBe(true);
+    expect(coworkingPagesFixture.every(({ band }) => band.primaryCta?.href === whatsappLinks.coworkingPass)).toBe(true);
     expect(dealsFixture.every(({ title, cta }) => cta?.href === createDealWhatsAppUrl(title))).toBe(true);
     expect(membershipsPageFixture.intro.cta.href).toBe(whatsappLinks.community);
     expect(membershipsPageFixture.band.primaryCta?.href).toBe(whatsappLinks.community);
@@ -35,7 +36,6 @@ describe("WhatsApp content entry points", () => {
       membershipsPageFixture.intro.cta,
       membershipsPageFixture.band.primaryCta,
       stayCampaignTemplateFixture.band.primaryCta,
-      coworkingPagesFixture[0]?.band.primaryCta,
       lifePageFixture.band.primaryCta,
       ...locationPagesFixture.map(({ band }) => band.primaryCta),
     ].filter(Boolean);

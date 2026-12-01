@@ -44,6 +44,8 @@ import {
   mapLocationNavigationItem,
   mapNavigationItem,
   mapPartner,
+  mapTestimonial,
+  locationTestimonials,
   mapRoom,
   mapSiteSettings,
   mapSpace,
@@ -846,7 +848,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
     getPublishedLocations(),
     queryPublished(COLLECTIONS.spaces),
     queryPublished(COLLECTIONS.events, 100, "homeSortOrder"),
-    queryPublished(COLLECTIONS.testimonials, 100, "homeSortOrder"),
+    queryPublished(COLLECTIONS.testimonials),
     getLatestBlogPosts(6),
   ]);
   const page = requireCompleteHomePage(composedPage);
@@ -897,12 +899,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
         detail: event,
       })),
     },
-    testimonials: featuredTestimonials.map((item) => ({
-      quote: asText(item.quote),
-      author: asText(item.authorName),
-      source: asText(item.sourceLabel),
-      href: wixUrl(item.sourceUrl) || undefined,
-    })),
+    testimonials: featuredTestimonials.map(mapTestimonial),
     news: {
       ...page.news,
       items: featuredPosts,
@@ -1153,12 +1150,35 @@ export const wixCmsRepository: ContentRepository = {
     );
   },
   async getLifePage() {
-    const [page, coworking] = await Promise.all([
+    const [page, locations, allSpaces] = await Promise.all([
       requirePage<Partial<LifePage>>({ pageKey: "life-at-circles" }),
-      wixCmsRepository.getCoworkingPage("barcelona"),
+      getPublishedLocations(),
+      queryPublished(COLLECTIONS.spaces),
     ]);
-    if (!coworking) throw new Error('CHPages does not contain the published page "coworking:barcelona" required by "life-at-circles".');
-    return requireCompleteLifePage({ ...page, spaces: coworking.spaces });
+    const location = locations.find((item) => asText(item.slug) === "barcelona");
+    if (!location) throw new Error('CHLocations does not contain the published location "barcelona" required by "life-at-circles".');
+    const spaces = allSpaces.filter(
+      (space) =>
+        referenceId(space.location) === asText(location._id) &&
+        hasAccessScope(space, "coliving") &&
+        asText(space.status).toLowerCase() !== "hidden",
+    );
+    const amenities = (await Promise.all(spaces.map((space) => queryReferences(COLLECTIONS.spaces, space, "amenities")))).flat();
+    return requireCompleteLifePage({
+      ...page,
+      spaces: {
+        eyebrow: "Spaces",
+        items: spaces.map((space) => ({
+          title: asText(space.title),
+          text: asText(space.description),
+          images: uniqueWixUrls(space.image, space.gallery),
+        })),
+        amenities: [...new Map(amenities.map((amenity) => [asText(amenity.amenityKey), amenity])).values()].map((amenity) => ({
+          icon: mapCoworkingAmenityIcon(amenity.iconKey),
+          label: asText(amenity.label),
+        })),
+      },
+    });
   },
   async getCoworkingPage(city) {
     const composed = await composePage<Partial<CoworkingPage>>({ routeKey: "coworking", routeParam: city }, true);
@@ -1198,6 +1218,7 @@ export const wixCmsRepository: ContentRepository = {
     if (!location) return undefined;
     const locationId = asText(location._id);
     const amenities = amenityLabels(await queryReferences(COLLECTIONS.locations, location, "amenities"));
+    const testimonials = locationTestimonials(await queryPublished(COLLECTIONS.testimonials), locationId);
     const managers = (await queryPublished(COLLECTIONS.people)).filter(
       (person) => referenceId(person.location) === locationId && hasPersonType(person, "house-manager"),
     );
@@ -1205,6 +1226,7 @@ export const wixCmsRepository: ContentRepository = {
     return requireCompleteLocationPage({
       ...composed,
       comingSoon: isComingSoonLocation(location),
+      testimonials,
       hero: {
         ...composed.hero!,
         title: asText(location.name) || composed.hero?.title || "",

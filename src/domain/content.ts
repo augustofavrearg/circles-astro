@@ -246,7 +246,7 @@ export type PageIntro = {
 };
 
 /** Yellow call-to-action band (Partnerships, For Investors); the body reuses the site promotion text. */
-export type CtaBand = { title: string; primaryCta?: Link; secondaryCta?: Link };
+export type CtaBand = { title: string; text?: string; primaryCta?: Link; secondaryCta?: Link };
 
 export type RoomsPage = {
   seo: { title: string; description: string };
@@ -562,6 +562,8 @@ export type LocationPage = {
   experiences: { eyebrow: string; title: string; subtitle: string; items: Experience[] };
   location: { eyebrow: string; title: string; text: string; address?: string; mapHref?: string };
   manager: { eyebrow: string; title: string; paragraphs: string[]; image?: string };
+  /** Published reviews about this house: the CHTestimonials whose `location` is this location. */
+  testimonials: Testimonial[];
   faq: FaqSection;
 };
 
