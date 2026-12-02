@@ -125,7 +125,8 @@ remain `noindex` automatically.
 There is intentionally no development `robots.txt` rule that blocks all
 crawling: crawlers must be able to read the `noindex` directive. The protection
 is implemented in `src/layouts/SiteLayout.astro`, `src/middleware.ts`, and
-`src/config/seo.ts`.
+`src/config/seo.ts`. Both variables are read at request time through
+`src/config/seo-env.ts`, so `npx wix env set` takes effect without a rebuild.
 
 ## Validation before preview or release
 

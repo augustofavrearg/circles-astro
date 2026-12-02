@@ -61,3 +61,20 @@ describe("SEO environment policy", () => {
     expect(headers.has("X-Robots-Tag")).toBe(false);
   });
 });
+
+describe("SEO environment wiring", () => {
+  it("reads the indexing switch at runtime instead of passing import.meta.env", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walk(path);
+        else if (/\.(astro|ts)$/.test(entry.name) && /getSeoPolicy\(\s*import\.meta\.env/.test(readFileSync(path, "utf8"))) offenders.push(path);
+      }
+    };
+    walk(join(process.cwd(), "src"));
+    expect(offenders).toEqual([]);
+  });
+});

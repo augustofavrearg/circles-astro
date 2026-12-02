@@ -2,6 +2,7 @@
 import type { SiteSettings } from "@/domain/content";
 import { siteNavigation } from "@/config/navigation";
 import { getCanonicalUrl, getRobotsDirective, getSeoPolicy } from "@/config/seo";
+import { readSeoEnvironment } from "@/config/seo-env";
 import { HeaderMenu } from "@/islands/HeaderMenu";
 import Footer from "@/components/layout/Footer.astro";
 import "@/styles/global.css";
@@ -23,7 +24,7 @@ const {
 } = Astro.props;
 const currentPath = Astro.url.pathname;
 const currentLocation = `${Astro.url.pathname}${Astro.url.search}`;
-const seoPolicy = getSeoPolicy(import.meta.env, Astro.url);
+const seoPolicy = getSeoPolicy(readSeoEnvironment(), Astro.url);
 const robotsDirective = getRobotsDirective(seoPolicy, noindex);
 const canonicalUrl = noindex ? undefined : getCanonicalUrl(seoPolicy, currentPath);
 const navigation = settings.navigation ?? siteNavigation;
