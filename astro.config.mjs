@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
@@ -5,6 +6,15 @@ import tailwindcss from "@tailwindcss/vite";
 import wix from "@wix/astro";
 import wixPages from "@wix/astro-pages";
 import wixHostingAdapter from "@wix/astro-wix-hosting-adapter";
+
+// Commit identifier written into every page, to confirm which build Wix serves.
+const buildId = (() => {
+  try {
+    return execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+})();
 
 export default defineConfig({
   integrations: [
@@ -22,6 +32,7 @@ export default defineConfig({
   },
 
   vite: {
+    define: { __CIRCLES_BUILD__: JSON.stringify(buildId) },
     plugins: [tailwindcss()],
   },
 

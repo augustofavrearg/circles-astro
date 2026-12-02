@@ -44,6 +44,7 @@ const hasWixSeoTags = useWixSeo;
     <slot name="seo-tags" />
   </head>
   <body id="top">
+    <Fragment set:html={`<!-- circles-build: ${__CIRCLES_BUILD__} -->`} />
     {settings.promotion && (
       <div class="bg-red px-4 py-1.5 text-center text-detail text-white">
         {settings.promotion}

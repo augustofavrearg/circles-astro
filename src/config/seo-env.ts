@@ -1,5 +1,6 @@
 import { getSecret } from "astro:env/server";
 import type { SeoEnvironment } from "@/config/seo";
+import { parseWixSeoTagsMode, type WixSeoTagsMode } from "@/config/wix-seo-tags";
 
 /**
  * Reads the indexing switch at request time from the server environment
@@ -12,4 +13,9 @@ export function readSeoEnvironment(): SeoEnvironment {
     SEO_ALLOW_INDEXING: getSecret("SEO_ALLOW_INDEXING"),
     SITE_URL: getSecret("SITE_URL"),
   };
+}
+
+/** Read at request time, so `wix env set WIX_SEO_TAGS` switches the mode. */
+export function readWixSeoTagsMode(): WixSeoTagsMode {
+  return parseWixSeoTagsMode(getSecret("WIX_SEO_TAGS"));
 }

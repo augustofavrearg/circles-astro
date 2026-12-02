@@ -128,6 +128,17 @@ is implemented in `src/layouts/SiteLayout.astro`, `src/middleware.ts`, and
 `src/config/seo.ts`. Both variables are read at request time through
 `src/config/seo-env.ts`, so `npx wix env set` takes effect without a rebuild.
 
+Wix injects its dashboard SEO tags (marked `wix-seo-tag`) into every page.
+`WIX_SEO_TAGS` decides which pages keep them (`src/config/wix-seo-tags.ts`):
+
+- `keep` (default): Wix tags stay on every page.
+- `dynamic`: removed on CMS dynamic routes and 404s, where Wix can only give a
+  generic per-route title; static pages and Wix Blog posts keep them.
+- `all`: removed everywhere except Wix Blog posts.
+
+Other Wix embeds (cookie consent, analytics) are never removed. Every page
+carries `<!-- circles-build: <commit> -->` to confirm which build Wix serves.
+
 ## Validation before preview or release
 
 Run the complete local gate before creating any Wix version:

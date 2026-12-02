@@ -1,5 +1,8 @@
 /// <reference types="astro/client" />
 
+/** Short commit id of the build, injected by Vite `define`. */
+declare const __CIRCLES_BUILD__: string;
+
 interface ImportMetaEnv {
   readonly CONTENT_SOURCE?: "fixtures" | "wix";
   readonly CLOUDBEDS_ALLOWED_ORIGIN?: string;
