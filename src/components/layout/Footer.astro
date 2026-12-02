@@ -36,7 +36,7 @@ const socialIcons: Record<SocialNetwork, typeof IconBrandInstagram> = {
   Figma desktop: image | Main | Extras | Info, with address and legal links on a bottom row.
   Figma mobile: image, address, Main, Extras, Info, socials, legal — the DOM follows this order.
 -->
-<footer id="footer" class="grid bg-red px-4 pt-4 pb-6 text-white lg:grid-cols-[34fr_23fr_22fr_21fr] lg:px-6 lg:pt-32">
+<footer id="footer" class="grid bg-background px-4 pt-4 pb-6 lg:grid-cols-[34fr_23fr_22fr_21fr] lg:px-6 lg:pt-32">
   <div class="relative h-[412px] overflow-hidden lg:col-start-1 lg:row-start-1 lg:w-[318px]">
     <Media src={footerImage} alt="Coworking space at Circles House" forceImage />
   </div>
@@ -47,33 +47,33 @@ const socialIcons: Record<SocialNetwork, typeof IconBrandInstagram> = {
   </div>
 
   <div class="mt-12 lg:col-start-2 lg:row-start-1 lg:mt-0">
-    <p class="text-detail text-white/70">Main</p>
+    <p class="text-detail text-black/45">Main</p>
     <nav aria-label="Footer main" class="mt-4 flex flex-col items-start lg:mt-8">
       {main.map((item) =>
         item.status === "link" ? (
           <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} class:list={["font-display text-[2.25rem] leading-[1.4] hover:opacity-50 lg:text-[1.25rem] lg:leading-8", { "underline underline-offset-4": isCurrent(item.href) }]}>{item.label}</a>
         ) : (
-          <span class="font-display text-[2.25rem] leading-[1.4] text-white/70 lg:text-[1.25rem] lg:leading-8">{item.label} <small class="font-sans text-detail">{item.badge ?? "Coming soon"}</small></span>
+          <span class="font-display text-[2.25rem] leading-[1.4] text-black/45 lg:text-[1.25rem] lg:leading-8">{item.label} <small class="font-sans text-detail">{item.badge ?? "Coming soon"}</small></span>
         ),
       )}
     </nav>
   </div>
 
   <div class="mt-12 lg:col-start-3 lg:row-start-1 lg:mt-0">
-    <p class="text-detail text-white/70">Extras</p>
+    <p class="text-detail text-black/45">Extras</p>
     <nav aria-label="Footer extras" class="mt-6 flex flex-col items-start lg:mt-8">
       {extras.map((item) =>
         item.status === "link" ? (
           <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} class:list={["text-[0.9375rem] leading-6 hover:opacity-50", { "underline underline-offset-4": isCurrent(item.href) }]}>{item.label}</a>
         ) : (
-          <span class="text-[0.9375rem] leading-6 text-white/70">{item.label} — {item.badge ?? "Coming soon"}</span>
+          <span class="text-[0.9375rem] leading-6 text-black/45">{item.label} — {item.badge ?? "Coming soon"}</span>
         ),
       )}
     </nav>
   </div>
 
   <div class="relative mt-12 flex flex-col lg:col-start-4 lg:row-start-1 lg:mt-0">
-    <p class="text-detail text-white/70">Info</p>
+    <p class="text-detail text-black/45">Info</p>
     <p class="mt-6 text-[0.9375rem] leading-[1.33] lg:mt-8">{contact.about}</p>
     <a href={`tel:${contact.phone.replace(/\s/g, "")}`} class="mt-4 w-fit text-[0.9375rem]">{contact.phone}</a>
     <div class="mt-12 flex items-center gap-4 lg:mt-14">
@@ -89,7 +89,7 @@ const socialIcons: Record<SocialNetwork, typeof IconBrandInstagram> = {
           );
         })}
       </ul>
-      <a href="#top" aria-label="Back to top" class="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15 lg:absolute lg:right-0 lg:bottom-8">
+      <a href="#top" aria-label="Back to top" class="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-black/8 lg:absolute lg:right-0 lg:bottom-8">
         <IconChevronUp size={16} stroke={1.5} />
       </a>
     </div>
@@ -98,7 +98,7 @@ const socialIcons: Record<SocialNetwork, typeof IconBrandInstagram> = {
   {legal.length > 0 && (
     <nav aria-label="Legal" class="mt-16 grid gap-x-0 text-[0.9375rem] leading-[1.6] lg:col-span-2 lg:col-start-3 lg:row-start-2 lg:mt-12 lg:grid-flow-col lg:grid-rows-2 lg:grid-cols-[205px_auto] lg:justify-end lg:self-end">
       {legal.map((item) =>
-        item.status === "link" ? <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} class:list={["w-fit hover:opacity-50", { "underline underline-offset-4": isCurrent(item.href) }]}>{item.label}</a> : <span class="text-white/70">{item.label}</span>,
+        item.status === "link" ? <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} class:list={["w-fit hover:opacity-50", { "underline underline-offset-4": isCurrent(item.href) }]}>{item.label}</a> : <span class="text-black/45">{item.label}</span>,
       )}
     </nav>
   )}
