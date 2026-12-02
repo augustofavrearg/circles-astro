@@ -6,6 +6,8 @@ dist/
 wix-error.log
 /patchs/
 /analisis/
+/tools/
+/docs/content/
 .codex/
 .env
 .env.*
