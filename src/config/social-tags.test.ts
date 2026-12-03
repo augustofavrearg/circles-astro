@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSocialTags, DEFAULT_SOCIAL_IMAGE } from "./social-tags";
+import { buildSocialTags, DEFAULT_SOCIAL_IMAGE, onlySocialImageTags } from "./social-tags";
 
 const origin = "https://www.circles.house";
 const read = (tags: ReturnType<typeof buildSocialTags>) =>
@@ -24,6 +24,11 @@ describe("social tags", () => {
       "twitter:title": "Barcelona",
     });
     expect(tags["twitter:image"]).toBe(tags["og:image"]);
+  });
+
+  it("can be reduced to the image, for static pages whose other tags come from Wix", () => {
+    expect(Object.keys(read(onlySocialImageTags(buildSocialTags({ title: "Team", origin })))))
+      .toEqual(["og:image", "og:image:width", "og:image:height", "twitter:image"]);
   });
 
   it("falls back to the default image with an absolute URL", () => {

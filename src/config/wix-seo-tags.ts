@@ -36,11 +36,14 @@ export function stripWixSeoTags(html: string): string {
 }
 
 const WIX_TITLE = /<title\b[^>]*\bwix-seo-tag\b[^>]*>\s*[^<\s]/i;
-const WIX_DESCRIPTION = /<meta\b(?=[^>]*\bwix-seo-tag\b)(?=[^>]*\bname="description")(?=[^>]*\bcontent="\s*[^"\s])[^>]*>/i;
+// Descriptions and images: both the injected tags and the per-post ones (`wix-seo-tags`).
+const WIX_DESCRIPTION = /<meta\b(?=[^>]*\bwix-seo-tags?\b)(?=[^>]*\bname="description")(?=[^>]*\bcontent="\s*[^"\s])[^>]*>/i;
 const WIX_CANONICAL = /<link\b(?=[^>]*\bwix-seo-tag\b)(?=[^>]*\brel="canonical")[^>]*>/i;
+const WIX_IMAGE = /<meta\b(?=[^>]*\bwix-seo-tags?\b)(?=[^>]*\bproperty="og:image")(?=[^>]*\bcontent="\s*[^"\s])[^>]*>/i;
 const OWN_TITLE = /<title\b(?![^>]*\bwix-seo-tag\b)[^>]*>[\s\S]*?<\/title\s*>/i;
-const OWN_DESCRIPTION = /<meta\b(?![^>]*\bwix-seo-tag\b)(?=[^>]*\bname="description")[^>]*>/i;
+const OWN_DESCRIPTION = /<meta\b(?![^>]*\bwix-seo-tags?\b)(?=[^>]*\bname="description")[^>]*>/i;
 const OWN_CANONICAL = /<link\b(?![^>]*\bwix-seo-tag\b)(?=[^>]*\brel="canonical")[^>]*>/i;
+const OWN_IMAGES = /<meta\b(?![^>]*\bwix-seo-tags?\b)(?=[^>]*\b(?:property="og:image(?::\w+)?"|name="twitter:image"))[^>]*>/gi;
 
 /**
  * For pages owned by Wix: drops our title and description only when Wix
@@ -50,9 +53,14 @@ const OWN_CANONICAL = /<link\b(?![^>]*\bwix-seo-tag\b)(?=[^>]*\brel="canonical")
 export function preferWixSeoTags(head: string): string {
   let result = head;
   if (WIX_TITLE.test(result)) result = result.replace(OWN_TITLE, "");
-  if (WIX_DESCRIPTION.test(result)) result = result.replace(OWN_DESCRIPTION, "");
   if (OWN_CANONICAL.test(result)) result = result.replace(WIX_CANONICAL, "");
-  return result;
+  return preferWixDescriptionAndImage(result);
+}
+
+/** Wix leaves some pages and posts without description or social image: ours stay unless Wix has them. */
+export function preferWixDescriptionAndImage(head: string): string {
+  const result = WIX_DESCRIPTION.test(head) ? head.replace(OWN_DESCRIPTION, "") : head;
+  return WIX_IMAGE.test(result) ? result.replace(OWN_IMAGES, "") : result;
 }
 
 /**
@@ -85,11 +93,12 @@ export function createHeadRewriter(rewriteHead: (head: string) => string): Trans
 export function resolveSeoTags(response: Response, mode: WixSeoTagsMode, routePattern: string): Response {
   if (mode === "keep") return response;
   if (!response.body || !response.headers.get("Content-Type")?.startsWith("text/html")) return response;
+  const rewriteHead = shouldStripWixSeoTags(mode, routePattern, response.status)
+    ? (head: string) => preferWixDescriptionAndImage(stripWixSeoTags(head))
+    : preferWixSeoTags;
   const body = response.body
     .pipeThrough(new TextDecoderStream())
-    .pipeThrough(createHeadRewriter(
-      shouldStripWixSeoTags(mode, routePattern, response.status) ? stripWixSeoTags : preferWixSeoTags,
-    ))
+    .pipeThrough(createHeadRewriter(rewriteHead))
     .pipeThrough(new TextEncoderStream());
   return new Response(body, response);
 }

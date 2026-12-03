@@ -3,7 +3,7 @@ import type { SiteSettings } from "@/domain/content";
 import { siteNavigation } from "@/config/navigation";
 import { getCanonicalUrl, getRobotsDirective, getSeoPolicy } from "@/config/seo";
 import { readSeoEnvironment, readWixSeoTagsMode } from "@/config/seo-env";
-import { buildSocialTags } from "@/config/social-tags";
+import { buildSocialTags, onlySocialImageTags } from "@/config/social-tags";
 import { shouldStripWixSeoTags } from "@/config/wix-seo-tags";
 import { HeaderMenu } from "@/islands/HeaderMenu";
 import Footer from "@/components/layout/Footer.astro";
@@ -34,11 +34,18 @@ const robotsDirective = getRobotsDirective(seoPolicy, noindex);
 const canonicalUrl = noindex ? undefined : getCanonicalUrl(seoPolicy, currentPath);
 const navigation = settings.navigation ?? siteNavigation;
 const hasWixSeoTags = useWixSeo;
+const wixSeoTagsMode = readWixSeoTagsMode();
+// Posts without a description in Wix use ours; the middleware drops it if Wix has one.
+const writesDescription = !hasWixSeoTags || (wixSeoTagsMode !== "keep" && Boolean(description));
+const ownSocialTags = wixSeoTagsMode === "keep"
+  ? []
+  : buildSocialTags({ title, description, image: socialImage, canonicalUrl, origin: seoPolicy.siteOrigin ?? Astro.url.origin });
 // Same rule as the middleware that removes Wix's tags, so a page never has both sets or none.
-// Wix Blog posts bring their own.
-const socialTags = !hasWixSeoTags && shouldStripWixSeoTags(readWixSeoTagsMode(), Astro.routePattern, Astro.response.status ?? 200)
-  ? buildSocialTags({ title, description, image: socialImage, canonicalUrl, origin: seoPolicy.siteOrigin ?? Astro.url.origin })
-  : [];
+// Static pages and Wix Blog posts bring their own; there only the image is ours, and the
+// middleware drops it if Wix has one.
+const socialTags = !hasWixSeoTags && shouldStripWixSeoTags(wixSeoTagsMode, Astro.routePattern, Astro.response.status ?? 200)
+  ? ownSocialTags
+  : onlySocialImageTags(ownSocialTags);
 ---
 
 <!doctype html>
@@ -46,7 +53,7 @@ const socialTags = !hasWixSeoTags && shouldStripWixSeoTags(readWixSeoTagsMode(),
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    {!hasWixSeoTags && <meta name="description" content={description} />}
+    {writesDescription && <meta name="description" content={description} />}
     {!hasWixSeoTags && <meta name="robots" content={robotsDirective} />}
     {!hasWixSeoTags && canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

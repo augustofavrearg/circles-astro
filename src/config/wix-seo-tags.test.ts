@@ -3,6 +3,7 @@ import {
   createHeadRewriter,
   parseWixSeoTagsMode,
   preferWixSeoTags,
+  preferWixDescriptionAndImage,
   resolveSeoTags,
   shouldStripWixSeoTags,
   stripWixSeoTags,
@@ -86,6 +87,24 @@ describe("preferWixSeoTags", () => {
     const wix = '<title wix-seo-tag="true">Wix</title><meta wix-seo-tag="true" name="description" content="Wix">';
     expect(preferWixSeoTags(`${own}${wix}<link wix-seo-tag="true" rel="canonical" href="https://host.example/team">`))
       .toBe(`<link rel="canonical" href="https://www.circles.house/team">${wix}`);
+  });
+
+  it.each(["wix-seo-tag", "wix-seo-tags"])("uses our social image only when Wix has none (%s)", (marker) => {
+    const images = '<meta property="og:image" content="/own.jpg"><meta property="og:image:width" content="1200"><meta name="twitter:image" content="/own.jpg">';
+    const wixTitle = '<meta property="og:title" content="Wix">'.replace("<meta", `<meta ${marker}="true"`);
+    const wixImage = `<meta property="og:image" content="https://static.wixstatic.com/a.jpg" ${marker}="true"/>`;
+    expect(preferWixDescriptionAndImage(images + wixTitle)).toBe(images + wixTitle);
+    expect(preferWixDescriptionAndImage(images + wixTitle + wixImage)).toBe(wixTitle + wixImage);
+  });
+
+  it("uses our description in posts only when Wix has none", async () => {
+    const own = '<meta name="description" content="Own">';
+    const post = '<title wix-seo-tags="true">Post</title>';
+    const wix = '<meta name="description" content="Wix" wix-seo-tags="true"/>';
+    const render = (head: string) =>
+      resolveSeoTags(new Response(`${head}</head>`, { headers: { "Content-Type": "text/html" } }), "dynamic", "/posts/[slug]").text();
+    expect(await render(own + post)).toBe(`${own}${post}</head>`);
+    expect(await render(own + post + wix)).toBe(`${post}${wix}</head>`);
   });
 
   it("keeps the Wix canonical when we have none", () => {

@@ -141,6 +141,8 @@ The per-post tags of Wix Blog posts are always kept.
 Where Wix tags are removed, `SiteLayout` writes the Open Graph and Twitter tags
 from the CMS instead (`src/config/social-tags.ts`). The image is the page's
 `socialImage`, then its main photo, then `public/images/shared/social/default.jpg`.
+Static pages and blog posts also get this image when Wix has none for them, and
+posts without a description in Wix use their excerpt, shortened.
 
 Other Wix embeds (cookie consent, analytics) are never removed. Every page
 carries `<!-- circles-build: <commit> -->` to confirm which build Wix serves.

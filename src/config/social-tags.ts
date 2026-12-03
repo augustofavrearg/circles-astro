@@ -16,6 +16,11 @@ type SocialTagsInput = {
   origin: string;
 };
 
+/** Wix writes the other social tags of static pages and blog posts, but often no image. */
+export function onlySocialImageTags(tags: SocialTag[]): SocialTag[] {
+  return tags.filter((tag) => "property" in tag ? tag.property.startsWith("og:image") : tag.name === "twitter:image");
+}
+
 /** Open Graph and Twitter tags for the pages whose SEO the CMS owns. */
 export function buildSocialTags({ title, description, image, canonicalUrl, origin }: SocialTagsInput): SocialTag[] {
   const source = image?.trim() || DEFAULT_SOCIAL_IMAGE;

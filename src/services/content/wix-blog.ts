@@ -1,5 +1,6 @@
 import { categories, posts } from "@wix/blog";
 import type { NewsArticle, NewsItem, PostCategory, PostsPage } from "@/domain/content";
+import { metaDescription } from "../../config/meta-description";
 import { wixUrl } from "./wix-mappers";
 
 const CACHE_TTL_MS = 30_000;
@@ -66,7 +67,7 @@ function mapBlogPost(post: posts.Post, labels: Map<string, string>): NewsArticle
     minutesToRead: post.minutesToRead,
     seo: {
       title: post.title || "Circles House post",
-      description: excerpt,
+      description: metaDescription(excerpt),
     },
   };
 }
