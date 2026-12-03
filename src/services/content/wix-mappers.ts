@@ -181,8 +181,8 @@ export function resolveCmsHref(routeKey: unknown, routeParam?: unknown, anchor?:
       case "posts": href = routes.posts; break;
       case "location": href = routes.location(requireRouteParam(key, parameter)); break;
       case "coworking": href = routes.coworking(requireRouteParam(key, parameter)); break;
-      case "month":
-        href = routes.month(requireRouteParam(key, parameter)); break;
+      // Retired /months pages: CMS records that still use the key get no link instead of an error.
+      case "month": return "";
       case "program": href = routes.program(requireRouteParam(key, parameter)); break;
       case "terms": href = routes.legal.terms; break;
       case "cookies": href = routes.legal.cookies; break;

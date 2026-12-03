@@ -123,9 +123,5 @@ function withoutComingSoonLocationPages(repository: ContentRepository): ContentR
     async getStayCampaign(location, period) {
       return (await isComingSoon(location)) ? undefined : repository.getStayCampaign(location, period);
     },
-    async getStayCampaignByLegacySlug(slug) {
-      const campaign = await repository.getStayCampaignByLegacySlug(slug);
-      return campaign && !(await isComingSoon(campaign.location.slug)) ? campaign : undefined;
-    },
   };
 }

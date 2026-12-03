@@ -27,14 +27,7 @@ describe("event discovery repository contract", () => {
     });
     await expect(fixtureRepository.getStayCampaign("barcelona", "2027-06")).resolves.toMatchObject({
       campaignKey: "barcelona-2027-06",
-      legacyRouteParam: "june",
-    });
-    await expect(fixtureRepository.getStayCampaignByLegacySlug("june")).resolves.toMatchObject({
-      period: "2027-06",
-    });
-    await expect(fixtureRepository.getMonthPage("june")).resolves.toMatchObject({
-      slug: "june",
-      seo: { title: "June at Circles House Barcelona · Circles House" },
+      page: { seo: { title: "June at Circles House Barcelona · Circles House" } },
     });
   });
 

@@ -1058,14 +1058,13 @@ async function composeStayCampaign(record: WixRecord): Promise<StayCampaign> {
     campaignKey,
     name,
     period,
-    legacyRouteParam: asText(record.legacyRouteParam) || undefined,
     location: {
       slug: locationSlug,
       name: asText(location.name) || asText(location.shortName) || locationSlug,
     },
     page: requireCompleteMonthPage({
       ...composed,
-      slug: asText(record.legacyRouteParam) || period,
+      slug: period,
       city: locationSlug,
       seo: {
         title: `${name} · Circles House`,
@@ -1309,9 +1308,6 @@ export const wixCmsRepository: ContentRepository = {
       faq: composed?.faq,
     } satisfies LocationSpacePage;
   },
-  async getMonthPage(slug) {
-    return (await this.getStayCampaignByLegacySlug(slug))?.page;
-  },
   async getStayCampaign(location, period) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return undefined;
     const campaigns = await queryPublished(COLLECTIONS.stayCampaigns);
@@ -1321,12 +1317,6 @@ export const wixCmsRepository: ContentRepository = {
     const matches = campaigns.filter((campaign) =>
       asText(campaign.period) === period && referenceId(campaign.location) === asText(locationRecord._id));
     if (matches.length > 1) throw new Error(`CHStayCampaigns has duplicate records for ${location}:${period}.`);
-    return matches[0] ? composeStayCampaign(matches[0]) : undefined;
-  },
-  async getStayCampaignByLegacySlug(slug) {
-    const matches = (await queryPublished(COLLECTIONS.stayCampaigns))
-      .filter((campaign) => asText(campaign.legacyRouteParam) === slug);
-    if (matches.length > 1) throw new Error(`CHStayCampaigns has duplicate legacyRouteParam records for "${slug}".`);
     return matches[0] ? composeStayCampaign(matches[0]) : undefined;
   },
   async getProgramPage(slug) {

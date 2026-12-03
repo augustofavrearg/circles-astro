@@ -23,6 +23,9 @@ Optional editorial blocks may be added to the template, but records must not be
 copied merely because a new calendar month starts. `/months/:slug` remains a legacy
 redirect only.
 
+> Update 2026-12-03: the `/months/:slug` redirects were removed before launch, since
+> no public URL used them. `legacyRouteParam` is no longer read by the website.
+
 ## Consequences
 
 Adding a campaign requires one `CHStayCampaigns` record, not a new Page hierarchy.

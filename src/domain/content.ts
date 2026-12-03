@@ -485,7 +485,6 @@ export type StayCampaign = {
   campaignKey: string;
   name: string;
   period: string;
-  legacyRouteParam?: string;
   location: { slug: string; name: string };
   page: MonthPage;
 };
@@ -579,9 +578,7 @@ export interface ContentRepository {
   getTeamMembers(): Promise<TeamMember[]>;
   getWhatIsCirclesPage(): Promise<WhatIsCirclesPage>;
   getMembershipsPage(): Promise<MembershipsPage>;
-  getMonthPage(slug: string): Promise<MonthPage | undefined>;
   getStayCampaign(location: string, period: string): Promise<StayCampaign | undefined>;
-  getStayCampaignByLegacySlug(slug: string): Promise<StayCampaign | undefined>;
   getProgramPage(slug: string): Promise<ProgramPage | undefined>;
   getPrograms(): Promise<ProgramSummary[]>;
   getCoworkingPage(city: string): Promise<CoworkingPage | undefined>;

@@ -93,7 +93,6 @@ describe("coming soon location pages feature flag", () => {
     getRoom: async (location: string, room: string) => ({ location, room }),
     getCoworkingPage: async (city: string) => ({ city }),
     getStayCampaign: async (location: string) => campaign(location),
-    getStayCampaignByLegacySlug: async (slug: string) => campaign(slug === "june-andorra" ? "andorra" : "barcelona"),
   } as unknown as ContentRepository;
 
   it("is disabled unless FEATURE_COMING_SOON_LOCATION_PAGES is exactly true", () => {
@@ -110,7 +109,6 @@ describe("coming soon location pages feature flag", () => {
     expect(await gated.getRoom("andorra", "double")).toBeUndefined();
     expect(await gated.getCoworkingPage("andorra")).toBeUndefined();
     expect(await gated.getStayCampaign("andorra", "2027-06")).toBeUndefined();
-    expect(await gated.getStayCampaignByLegacySlug("june-andorra")).toBeUndefined();
   });
 
   it("keeps open locations reachable while disabled", async () => {
@@ -120,7 +118,6 @@ describe("coming soon location pages feature flag", () => {
     expect(await gated.getRoom("barcelona", "double")).toEqual({ location: "barcelona", room: "double" });
     expect(await gated.getCoworkingPage("barcelona")).toEqual({ city: "barcelona" });
     expect(await gated.getStayCampaign("barcelona", "2027-06")).toEqual(campaign("barcelona"));
-    expect(await gated.getStayCampaignByLegacySlug("june-barcelona")).toEqual(campaign("barcelona"));
   });
 
   it("opens Coming soon location pages when enabled", async () => {

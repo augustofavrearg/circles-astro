@@ -50,6 +50,9 @@ location and period must be unique. Because this Wix site has reached its global
 index quota, that invariant is enforced by the migration, repository and CMS
 audit rather than by an additional collection index.
 
+> Update 2026-12-03: the `/months/:slug` redirects were removed before launch, since
+> no public URL used them. `legacyRouteParam` is no longer read by the website.
+
 Legacy `/events/:location` URLs permanently redirect to the equivalent event
 explorer filter. Because event slugs and location slugs share that historical
 path shape, location slugs are reserved and cannot be used as event slugs.

@@ -81,14 +81,8 @@ export const fixtureRepository: ContentRepository = {
     const page = coworkingPagesFixture.find((item) => item.city === city);
     return page && { ...page, comingSoon: isComingSoonFixtureLocation(city) };
   },
-  async getMonthPage(slug: string) {
-    return stayCampaignsFixture.find((campaign) => campaign.legacyRouteParam === slug)?.page;
-  },
   async getStayCampaign(location: string, period: string) {
     return stayCampaignsFixture.find((campaign) => campaign.location.slug === location && campaign.period === period);
-  },
-  async getStayCampaignByLegacySlug(slug: string) {
-    return stayCampaignsFixture.find((campaign) => campaign.legacyRouteParam === slug);
   },
   async getProgramPage(slug: string) {
     return programPagesFixture.find((page) => page.slug === slug);

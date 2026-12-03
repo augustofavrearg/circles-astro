@@ -59,7 +59,7 @@ describe("Wix CMS canonical mappers", () => {
     expect(resolveCmsHref("events", "barcelona")).toBe("/events?location=barcelona");
     expect(resolveCmsHref("memberships")).toBe("/memberships");
     expect(resolveCmsHref("for-investors")).toBe("/investors");
-    expect(resolveCmsHref("month", "june")).toBe("/months/june");
+    expect(resolveCmsHref("month", "june")).toBe("");
     expect(resolveCmsHref("program", "founders-month")).toBe("/programs/founders-month");
     expect(() => resolveCmsHref("co-owners")).toThrow(/Unknown Wix CMS routeKey/);
   });

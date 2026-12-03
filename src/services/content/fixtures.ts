@@ -1118,11 +1118,10 @@ export const stayCampaignsFixture: StayCampaign[] = [
     campaignKey: "barcelona-2027-06",
     name: "June at Circles House Barcelona",
     period: "2027-06",
-    legacyRouteParam: "june",
     location: { slug: "barcelona", name: "Circles House Barcelona" },
     page: {
       ...stayCampaignTemplateFixture,
-      slug: "june",
+      slug: "2027-06",
       seo: {
         title: "June at Circles House Barcelona · Circles House",
         description: "Explore rooms, spaces and community events for June at Circles House Barcelona.",

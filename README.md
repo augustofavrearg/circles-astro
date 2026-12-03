@@ -82,7 +82,6 @@ Available routes include:
 
 - `/home` — migrated Home (`/` redirects permanently to it)
 - `/rooms` — room selection before the external Cloudbeds flow
-- `/design-system` — non-indexed visual reference
 
 ### Feature flags
 

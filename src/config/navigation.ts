@@ -21,7 +21,6 @@ export const routes = {
   cityEvents: (city: string) => `/events?location=${encodeURIComponent(city)}`,
   event: (slug: string) => `/events/${slug}`,
   cityRooms: (city: string) => `/rooms/${city}`,
-  month: (slug: string) => `/months/${slug}`,
   stayCampaign: (city: string, period: string) => `/locations/${city}/stays/${period}`,
   program: (slug: string) => `/programs/${slug}`,
   legal: {
