@@ -10,8 +10,8 @@ export type FeatureFlags = {
    */
   eventPrograms: boolean;
   /**
-   * Paid memberships. Until launch the Home "Become a Member" section shows "Coming soon" and its
-   * button joins the waiting list instead; enable with `FEATURE_MEMBERSHIPS=true`.
+   * Paid memberships. Until launch the Home "Become a Member" section and `/memberships` show
+   * "Coming soon" and their buttons join the waiting list instead; enable with `FEATURE_MEMBERSHIPS=true`.
    */
   memberships: boolean;
   /**

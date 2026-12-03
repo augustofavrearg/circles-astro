@@ -444,7 +444,8 @@ export type Member = { name: string; bio: string; photo?: string };
 
 export type MembershipsPage = {
   seo: { title: string; description: string };
-  intro: { eyebrow: string; title: string; body: string; cta: Link; image?: string };
+  /** `comingSoon` shows the badge until memberships launch. */
+  intro: { eyebrow: string; title: string; body: string; cta: Link; image?: string; comingSoon?: boolean };
   benefits: { eyebrow: string; title: string; image?: string; items: { title: string; text: string }[] };
   hub: {
     eyebrow: string;

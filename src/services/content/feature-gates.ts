@@ -39,7 +39,7 @@ export function withoutEventProgram<T extends EventSummary>(event: T): T {
   return rest as T;
 }
 
-/** Until memberships launch, the Home invitation is a "Coming soon" card that joins the waiting list. */
+/** Until memberships launch, the Home invitation and `/memberships` show "Coming soon" and join the waiting list. */
 export const membershipWaitlistCta: Link = { label: "Join the waiting list", href: whatsappLinks.membershipWaitlist };
 
 /**
@@ -60,6 +60,14 @@ function withMembershipWaitlist(repository: ContentRepository): ContentRepositor
     async getHomePage() {
       const page = await repository.getHomePage();
       return { ...page, memberships: { ...page.memberships, comingSoon: true, cta: membershipWaitlistCta } };
+    },
+    async getMembershipsPage() {
+      const page = await repository.getMembershipsPage();
+      return {
+        ...page,
+        intro: { ...page.intro, comingSoon: true, cta: membershipWaitlistCta },
+        band: { ...page.band, primaryCta: membershipWaitlistCta },
+      };
     },
   };
 }

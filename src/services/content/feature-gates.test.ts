@@ -17,6 +17,10 @@ const base = {
     happeningNow: { events: [{ title: "Jam", detail: event }] },
     memberships: { title: "Become a Member", cta: { label: "Join on WhatsApp", href: "https://chat.whatsapp.com/x" } },
   }),
+  getMembershipsPage: async () => ({
+    intro: { title: "Become a Member", cta: { label: "Join on WhatsApp", href: "https://chat.whatsapp.com/x" } },
+    band: { title: "Stay longer", primaryCta: { label: "Join on WhatsApp", href: "https://chat.whatsapp.com/x" } },
+  }),
   getProgramPage: async () => ({ slug: "founders-month" }),
   getPrograms: async () => [{ slug: "founders-month", name: "Founders Month" }],
   getEvents: async (filters?: { programs?: string[] }) => (filters?.programs ? [] : [event]),
@@ -72,6 +76,12 @@ describe("memberships feature flag", () => {
     expect(memberships).toMatchObject({ title: "Become a Member", comingSoon: true, cta: membershipWaitlistCta });
     expect(membershipWaitlistCta.label).toBe("Join the waiting list");
     expect(new URL(membershipWaitlistCta.href).hostname).toBe("wa.me");
+  });
+
+  it("sends every button of the memberships page to the waiting list while disabled", async () => {
+    const page = await withFeatureGates(base, { eventPrograms: true, memberships: false, comingSoonLocationPages: true }).getMembershipsPage();
+    expect(page.intro).toMatchObject({ title: "Become a Member", comingSoon: true, cta: membershipWaitlistCta });
+    expect(page.band).toMatchObject({ title: "Stay longer", primaryCta: membershipWaitlistCta });
   });
 
   it("keeps the CMS invitation once memberships launch", async () => {
