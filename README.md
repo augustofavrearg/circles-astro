@@ -145,6 +145,12 @@ from the CMS instead (`src/config/social-tags.ts`). The image is the page's
 Other Wix embeds (cookie consent, analytics) are never removed. Every page
 carries `<!-- circles-build: <commit> -->` to confirm which build Wix serves.
 
+## Redirects from the previous site
+
+`src/config/legacy-redirects.ts` maps the URLs of the previous `www.circles.house`
+site to the current ones, and the middleware applies it. Add retired URLs there,
+not as page files: Wix lists every page file in its sitemap.
+
 ## Validation before preview or release
 
 Run the complete local gate before creating any Wix version:
