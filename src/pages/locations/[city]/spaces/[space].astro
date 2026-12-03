@@ -27,7 +27,7 @@ const glanceItems = [
 ].filter((item): item is { label: string; value: string } => Boolean(item));
 ---
 
-<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
+<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description} socialImage={page.seo.image || heroImage}>
   <section aria-labelledby="space-title" class="bg-red text-black lg:grid lg:h-[calc(100svh-80px)] lg:min-h-[640px] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
     <div class="flex min-w-0 flex-col px-4 py-8 sm:px-6 lg:overflow-y-auto lg:px-6 lg:py-6 xl:px-8 xl:py-8">
       <div class="shrink-0">

@@ -1,5 +1,6 @@
 ---
 import Faq from "@/components/sections/shared/Faq.astro";
+import { pageTitle } from "@/config/page-title";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import RoomsIntro from "@/components/sections/rooms/RoomsIntro.astro";
 import RoomsGrid from "@/components/sections/rooms/RoomsGrid.astro";
@@ -24,7 +25,7 @@ const booking = createCloudbedsProvider(import.meta.env.CLOUDBEDS_ALLOWED_ORIGIN
 const roomListings = rooms.map((room) => ({ room, bookingHref: booking.getRedirect(room).toString() }));
 ---
 
-<SiteLayout settings={settings} title={`${selectedLocation.name} rooms · Circles House`} description={page.seo.description}>
+<SiteLayout settings={settings} title={pageTitle(`${selectedLocation.name} rooms`)} description={page.seo.description} socialImage={selectedLocation.image}>
   <RoomsIntro
     {...page.intro}
     {locations}

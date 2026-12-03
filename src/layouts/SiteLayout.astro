@@ -2,7 +2,9 @@
 import type { SiteSettings } from "@/domain/content";
 import { siteNavigation } from "@/config/navigation";
 import { getCanonicalUrl, getRobotsDirective, getSeoPolicy } from "@/config/seo";
-import { readSeoEnvironment } from "@/config/seo-env";
+import { readSeoEnvironment, readWixSeoTagsMode } from "@/config/seo-env";
+import { buildSocialTags } from "@/config/social-tags";
+import { shouldStripWixSeoTags } from "@/config/wix-seo-tags";
 import { HeaderMenu } from "@/islands/HeaderMenu";
 import Footer from "@/components/layout/Footer.astro";
 import "@/styles/global.css";
@@ -11,6 +13,8 @@ type Props = {
   settings: SiteSettings;
   title?: string;
   description?: string;
+  /** Image for link previews; only used where the CMS owns the SEO tags. */
+  socialImage?: string;
   noindex?: boolean;
   useWixSeo?: boolean;
 };
@@ -19,6 +23,7 @@ const {
   settings,
   title = "Circles House",
   description = "The coliving and coworking community designed for entrepreneurs and innovators.",
+  socialImage,
   noindex = false,
   useWixSeo = false,
 } = Astro.props;
@@ -29,6 +34,11 @@ const robotsDirective = getRobotsDirective(seoPolicy, noindex);
 const canonicalUrl = noindex ? undefined : getCanonicalUrl(seoPolicy, currentPath);
 const navigation = settings.navigation ?? siteNavigation;
 const hasWixSeoTags = useWixSeo;
+// Same rule as the middleware that removes Wix's tags, so a page never has both sets or none.
+// Wix Blog posts bring their own.
+const socialTags = !hasWixSeoTags && shouldStripWixSeoTags(readWixSeoTagsMode(), Astro.routePattern, Astro.response.status ?? 200)
+  ? buildSocialTags({ title, description, image: socialImage, canonicalUrl, origin: seoPolicy.siteOrigin ?? Astro.url.origin })
+  : [];
 ---
 
 <!doctype html>
@@ -41,6 +51,7 @@ const hasWixSeoTags = useWixSeo;
     {!hasWixSeoTags && canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     {!hasWixSeoTags && <title>{title}</title>}
+    {socialTags.map((tag) => <meta {...tag} />)}
     <slot name="seo-tags" />
   </head>
   <body id="top">

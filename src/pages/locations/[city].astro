@@ -60,7 +60,7 @@ const roomBandIndex = Math.min(2, rooms.length) - 1;
 const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid", resultsId: "rooms" };
 ---
 
-<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
+<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description} socialImage={page.seo.image || page.hero.image}>
   <!-- Figma "Location - Barcelona": centered title, dates and guests, then the hero photo. -->
   <section class="px-4 pt-8 pb-6 text-center lg:px-6 lg:pt-14 lg:pb-7">
     <Eyebrow>{page.hero.eyebrow}</Eyebrow>

@@ -9,9 +9,12 @@
 /**
  * Who owns the SEO tags, set with the `WIX_SEO_TAGS` environment variable:
  * - `keep` (default): Wix injects its tags everywhere, as before.
- * - `dynamic`: the CMS owns CMS-driven dynamic routes and 404s; Wix keeps
- *   static pages and Wix Blog posts.
- * - `all`: Wix SEO tags are removed everywhere except Wix Blog posts.
+ * - `dynamic`: Wix owns static pages, the page itself owns dynamic routes and
+ *   404s. Each page ends up with one title and one description.
+ * - `all`: the injected tags are removed everywhere.
+ *
+ * Wix Blog posts render their own per-post tags (`wix-seo-tags`, plural, see
+ * `WixSeoTags`), which are never removed; only the generic injected ones are.
  */
 export type WixSeoTagsMode = "keep" | "dynamic" | "all";
 
@@ -20,14 +23,9 @@ export function parseWixSeoTagsMode(value: string | undefined): WixSeoTagsMode {
   return mode === "dynamic" || mode === "all" ? mode : "keep";
 }
 
-/** Dynamic routes whose SEO is owned by a Wix app instead of the CMS. */
-const WIX_APP_SEO_ROUTES = new Set(["/posts/[slug]"]);
-
 export function shouldStripWixSeoTags(mode: WixSeoTagsMode, routePattern: string, status: number): boolean {
   if (mode === "keep") return false;
-  if (status === 404) return true;
-  if (WIX_APP_SEO_ROUTES.has(routePattern)) return false;
-  return mode === "all" || routePattern.includes("[");
+  return mode === "all" || status === 404 || routePattern.includes("[");
 }
 
 const WIX_SEO_TAG =
@@ -37,11 +35,31 @@ export function stripWixSeoTags(html: string): string {
   return html.replace(WIX_SEO_TAG, "");
 }
 
+const WIX_TITLE = /<title\b[^>]*\bwix-seo-tag\b[^>]*>\s*[^<\s]/i;
+const WIX_DESCRIPTION = /<meta\b(?=[^>]*\bwix-seo-tag\b)(?=[^>]*\bname="description")(?=[^>]*\bcontent="\s*[^"\s])[^>]*>/i;
+const WIX_CANONICAL = /<link\b(?=[^>]*\bwix-seo-tag\b)(?=[^>]*\brel="canonical")[^>]*>/i;
+const OWN_TITLE = /<title\b(?![^>]*\bwix-seo-tag\b)[^>]*>[\s\S]*?<\/title\s*>/i;
+const OWN_DESCRIPTION = /<meta\b(?![^>]*\bwix-seo-tag\b)(?=[^>]*\bname="description")[^>]*>/i;
+const OWN_CANONICAL = /<link\b(?![^>]*\bwix-seo-tag\b)(?=[^>]*\brel="canonical")[^>]*>/i;
+
+/**
+ * For pages owned by Wix: drops our title and description only when Wix
+ * provides them, so a page whose dashboard fields are empty never loses them.
+ * Our canonical wins, because Wix builds its own from the requested host.
+ */
+export function preferWixSeoTags(head: string): string {
+  let result = head;
+  if (WIX_TITLE.test(result)) result = result.replace(OWN_TITLE, "");
+  if (WIX_DESCRIPTION.test(result)) result = result.replace(OWN_DESCRIPTION, "");
+  if (OWN_CANONICAL.test(result)) result = result.replace(WIX_CANONICAL, "");
+  return result;
+}
+
 /**
  * Buffers the document until `</head>` (where Wix injects its SEO tags),
- * strips them there, then streams the rest of the body unchanged.
+ * rewrites the head, then streams the rest of the body unchanged.
  */
-export function createWixSeoTagStripper(): TransformStream<string, string> {
+export function createHeadRewriter(rewriteHead: (head: string) => string): TransformStream<string, string> {
   let buffer = "";
   let headDone = false;
   return new TransformStream({
@@ -53,21 +71,25 @@ export function createWixSeoTagStripper(): TransformStream<string, string> {
       buffer += chunk;
       const headEnd = buffer.search(/<\/head\s*>/i);
       if (headEnd === -1) return;
-      controller.enqueue(stripWixSeoTags(buffer.slice(0, headEnd)) + buffer.slice(headEnd));
+      controller.enqueue(rewriteHead(buffer.slice(0, headEnd)) + buffer.slice(headEnd));
       buffer = "";
       headDone = true;
     },
     flush(controller) {
-      if (buffer) controller.enqueue(headDone ? buffer : stripWixSeoTags(buffer));
+      if (buffer) controller.enqueue(rewriteHead(buffer));
     },
   });
 }
 
-export function stripWixSeoTagsFromResponse(response: Response): Response {
+/** Leaves each HTML page with a single set of SEO tags, according to `mode`. */
+export function resolveSeoTags(response: Response, mode: WixSeoTagsMode, routePattern: string): Response {
+  if (mode === "keep") return response;
   if (!response.body || !response.headers.get("Content-Type")?.startsWith("text/html")) return response;
   const body = response.body
     .pipeThrough(new TextDecoderStream())
-    .pipeThrough(createWixSeoTagStripper())
+    .pipeThrough(createHeadRewriter(
+      shouldStripWixSeoTags(mode, routePattern, response.status) ? stripWixSeoTags : preferWixSeoTags,
+    ))
     .pipeThrough(new TextEncoderStream());
   return new Response(body, response);
 }

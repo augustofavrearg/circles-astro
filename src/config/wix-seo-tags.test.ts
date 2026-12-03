@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  createWixSeoTagStripper,
+  createHeadRewriter,
   parseWixSeoTagsMode,
+  preferWixSeoTags,
+  resolveSeoTags,
   shouldStripWixSeoTags,
   stripWixSeoTags,
-  stripWixSeoTagsFromResponse,
 } from "./wix-seo-tags";
 
 const WIX_HEAD = `<head>
@@ -33,21 +34,21 @@ describe("shouldStripWixSeoTags", () => {
     expect(shouldStripWixSeoTags("keep", "/team", 404)).toBe(false);
   });
 
-  it("dynamic mode strips CMS dynamic routes and 404s only", () => {
+  it("dynamic mode strips dynamic routes and 404s only", () => {
     expect(shouldStripWixSeoTags("dynamic", "/locations/[city]", 200)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/locations/[city]/rooms/[room]", 200)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/legal/[slug]", 200)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/team", 404)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/team", 200)).toBe(false);
     expect(shouldStripWixSeoTags("dynamic", "/", 200)).toBe(false);
-    expect(shouldStripWixSeoTags("dynamic", "/posts/[slug]", 200)).toBe(false);
+    expect(shouldStripWixSeoTags("dynamic", "/posts/[slug]", 200)).toBe(true);
   });
 
-  it("all mode strips every page except Wix Blog posts", () => {
+  it("all mode strips every page", () => {
     expect(shouldStripWixSeoTags("all", "/team", 200)).toBe(true);
     expect(shouldStripWixSeoTags("all", "/", 200)).toBe(true);
     expect(shouldStripWixSeoTags("all", "/locations/[city]", 200)).toBe(true);
-    expect(shouldStripWixSeoTags("all", "/posts/[slug]", 200)).toBe(false);
+    expect(shouldStripWixSeoTags("all", "/posts/[slug]", 200)).toBe(true);
   });
 });
 
@@ -67,19 +68,45 @@ describe("stripWixSeoTags", () => {
   });
 });
 
+it("keeps the per-post tags of Wix Blog", () => {
+  const post = '<title wix-seo-tags="true">Post</title><meta property="og:title" content="Post" wix-seo-tags="true"/>';
+  expect(stripWixSeoTags(`${post}<title wix-seo-tag="true">Posts | Site</title>`)).toBe(post);
+});
+
+describe("preferWixSeoTags", () => {
+  const own = '<title>Own</title><meta name="description" content="Own"><link rel="canonical" href="https://www.circles.house/team">';
+
+  it("keeps our tags when Wix has none or they are empty", () => {
+    expect(preferWixSeoTags(own)).toBe(own);
+    const empty = `${own}<title wix-seo-tag="true"> </title><meta wix-seo-tag="true" name="description" content="">`;
+    expect(preferWixSeoTags(empty)).toBe(empty);
+  });
+
+  it("uses the Wix title and description, and our canonical", () => {
+    const wix = '<title wix-seo-tag="true">Wix</title><meta wix-seo-tag="true" name="description" content="Wix">';
+    expect(preferWixSeoTags(`${own}${wix}<link wix-seo-tag="true" rel="canonical" href="https://host.example/team">`))
+      .toBe(`<link rel="canonical" href="https://www.circles.house/team">${wix}`);
+  });
+
+  it("keeps the Wix canonical when we have none", () => {
+    const canonical = '<link wix-seo-tag="true" rel="canonical" href="https://host.example/team">';
+    expect(preferWixSeoTags(canonical)).toBe(canonical);
+  });
+});
+
 async function runStream(chunks: string[]): Promise<string> {
   const stream = new ReadableStream<string>({
     start(controller) {
       chunks.forEach((chunk) => controller.enqueue(chunk));
       controller.close();
     },
-  }).pipeThrough(createWixSeoTagStripper());
+  }).pipeThrough(createHeadRewriter(stripWixSeoTags));
   let out = "";
   for await (const chunk of stream as unknown as AsyncIterable<string>) out += chunk;
   return out;
 }
 
-describe("createWixSeoTagStripper", () => {
+describe("createHeadRewriter", () => {
   it("handles tags split across chunks and leaves the body untouched", async () => {
     const chunks = [WIX_HEAD.slice(0, 200), WIX_HEAD.slice(200, 260), WIX_HEAD.slice(260)];
     const result = await runStream(chunks);
@@ -89,10 +116,10 @@ describe("createWixSeoTagStripper", () => {
   });
 });
 
-describe("stripWixSeoTagsFromResponse", () => {
+describe("resolveSeoTags", () => {
   it("rewrites HTML responses and preserves status and headers", async () => {
     const response = new Response(WIX_HEAD, { status: 404, headers: { "Content-Type": "text/html", "X-Test": "1" } });
-    const result = stripWixSeoTagsFromResponse(response);
+    const result = resolveSeoTags(response, "dynamic", "/team");
     expect(result.status).toBe(404);
     expect(result.headers.get("X-Test")).toBe("1");
     expect(await result.text()).not.toContain('wix-seo-tag="true"');
@@ -100,6 +127,19 @@ describe("stripWixSeoTagsFromResponse", () => {
 
   it("does not touch non-HTML responses", () => {
     const response = new Response("{}", { headers: { "Content-Type": "application/json" } });
-    expect(stripWixSeoTagsFromResponse(response)).toBe(response);
+    expect(resolveSeoTags(response, "dynamic", "/team")).toBe(response);
+  });
+
+  it("does not touch any page in keep mode", () => {
+    const response = new Response(WIX_HEAD, { headers: { "Content-Type": "text/html" } });
+    expect(resolveSeoTags(response, "keep", "/locations/[city]")).toBe(response);
+  });
+
+  it("gives static pages the Wix title and dynamic pages their own", async () => {
+    const page = (route: string) =>
+      resolveSeoTags(new Response(WIX_HEAD, { headers: { "Content-Type": "text/html" } }), "dynamic", route).text();
+    const [fixed, dynamic] = await Promise.all([page("/team"), page("/locations/[city]")]);
+    expect(fixed.match(/<title[^>]*>[^<]*/g)).toEqual(['<title wix-seo-tag="true">Locations | Circles Headless']);
+    expect(dynamic.match(/<title[^>]*>[^<]*/g)).toEqual(["<title>Circles House Barcelona"]);
   });
 });

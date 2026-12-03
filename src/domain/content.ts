@@ -1,5 +1,8 @@
 export type Link = { label: string; href: string };
 
+/** `image` is CHPages `socialImage`, shown when the page is shared. */
+export type PageSeo = { title: string; description: string; image?: string };
+
 export type SocialNetwork =
   | "whatsapp"
   | "instagram"
@@ -73,7 +76,7 @@ export type LocationSpaceSummary = {
 };
 
 export type LocationSpacePage = LocationSpaceSummary & {
-  seo: { title: string; description: string };
+  seo: PageSeo;
   gallery: string[];
   amenities: string[];
   hours?: string;
@@ -507,7 +510,7 @@ export type CoworkingPage = {
   city: string;
   /** The house is not open yet: the page is marked Coming soon. */
   comingSoon?: boolean;
-  seo: { title: string; description: string };
+  seo: PageSeo;
   /** `gallery` (CHPageSections.gallery) follows `image` in the hero gallery; duplicates are dropped. */
   hero: { eyebrow: string; title: string; subtitle: string; image?: string; gallery?: string[]; cta?: Link };
   spaces: {
@@ -543,7 +546,7 @@ export type LocationPage = {
   slug: string;
   /** The house is not open yet: the page is marked Coming soon and offers no booking. */
   comingSoon?: boolean;
-  seo: { title: string; description: string };
+  seo: PageSeo;
   hero: {
     eyebrow: string;
     title: string;

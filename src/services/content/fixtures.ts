@@ -1123,7 +1123,7 @@ export const stayCampaignsFixture: StayCampaign[] = [
       ...stayCampaignTemplateFixture,
       slug: "2027-06",
       seo: {
-        title: "June at Circles House Barcelona · Circles House",
+        title: "June at Circles House Barcelona",
         description: "Explore rooms, spaces and community events for June at Circles House Barcelona.",
       },
       hero: { ...stayCampaignTemplateFixture.hero, eyebrow: "June at Circles House Barcelona" },

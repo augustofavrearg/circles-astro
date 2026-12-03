@@ -1,5 +1,6 @@
 import type { ContentRepository } from "@/domain/content";
 import { features } from "../../config/features";
+import { pageTitle } from "../../config/page-title";
 import { isPastEvent } from "../../domain/event-time";
 import { withFeatureGates } from "./feature-gates";
 import {
@@ -133,7 +134,7 @@ export const fixtureRepository: ContentRepository = {
       href: match.href,
       gallery: match.gallery ?? [],
       seo: {
-        title: `${match.name} · ${match.locationName} · Circles House`,
+        title: pageTitle(match.name, match.locationName),
         description: match.description ?? `Explore ${match.name} at ${match.locationName}.`,
       },
     };

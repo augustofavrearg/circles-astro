@@ -131,9 +131,16 @@ Wix injects its dashboard SEO tags (marked `wix-seo-tag`) into every page.
 `WIX_SEO_TAGS` decides which pages keep them (`src/config/wix-seo-tags.ts`):
 
 - `keep` (default): Wix tags stay on every page.
-- `dynamic`: removed on CMS dynamic routes and 404s, where Wix can only give a
-  generic per-route title; static pages and Wix Blog posts keep them.
-- `all`: removed everywhere except Wix Blog posts.
+- `dynamic`: removed on dynamic routes and 404s, where Wix can only give a
+  generic per-route title. Static pages keep them and drop our own title and
+  description, each only if Wix provides it; our canonical wins.
+- `all`: removed everywhere.
+
+The per-post tags of Wix Blog posts are always kept.
+
+Where Wix tags are removed, `SiteLayout` writes the Open Graph and Twitter tags
+from the CMS instead (`src/config/social-tags.ts`). The image is the page's
+`socialImage`, then its main photo, then `public/images/shared/social/default.jpg`.
 
 Other Wix embeds (cookie consent, analytics) are never removed. Every page
 carries `<!-- circles-build: <commit> -->` to confirm which build Wix serves.

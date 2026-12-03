@@ -30,7 +30,7 @@ const roomTypes = rooms.map((room) => room.name);
 const stay = stayFromParams(Astro.url.searchParams);
 ---
 
-<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
+<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description} socialImage={page.hero.image}>
   <MonthHero {...page.hero} />
   <StayApplicationForm id="apply" {...page.form} {roomTypes} />
   <section class="pt-16">

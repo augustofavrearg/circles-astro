@@ -63,6 +63,7 @@ import {
 } from "./wix-mappers";
 import { withWhatsAppSocial } from "@/lib/whatsapp";
 import { routes, siteNavigation, withAmbassadorsFooterNavigation, withAboutInFooterExtras, withDealsNavigation, withLaunchNavigation, withoutPostsNavigation } from "@/config/navigation";
+import { pageTitle } from "@/config/page-title";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
 import { getBlogPost, getBlogPostsPage, getLatestBlogPosts } from "./wix-blog";
 import { parseEditorialEntityReference, parseSectionSource } from "@/domain/editorial";
@@ -713,7 +714,13 @@ async function composePage<T>(identity: PageIdentity, optional = false): Promise
   const itemsBySection = Map.groupBy(allSectionItems, (item) => referenceId(item.section));
   const sectionItems = sections.map((section) => itemsBySection.get(asText(section._id)) ?? []);
 
-  const document: Record<string, unknown> = { seo: { title: asText(page.seoTitle), description: asText(page.seoDescription) } };
+  const document: Record<string, unknown> = {
+    seo: {
+      title: asText(page.seoTitle),
+      description: asText(page.seoDescription),
+      image: wixUrl(page.socialImage) || undefined,
+    },
+  };
   if (routeParam) {
     document.slug = routeParam;
     document.city = routeParam;
@@ -1068,7 +1075,7 @@ async function composeStayCampaign(record: WixRecord): Promise<StayCampaign> {
       slug: period,
       city: locationSlug,
       seo: {
-        title: `${name} · Circles House`,
+        title: pageTitle(name),
         description: `Explore rooms, spaces and community events for ${name}.`,
       },
       hero: { ...composed.hero!, eyebrow: name },
@@ -1301,8 +1308,9 @@ export const wixCmsRepository: ContentRepository = {
       description: composed?.hero?.body || summary.description,
       image: heroImage,
       seo: {
-        title: composed?.seo?.title || `${summary.title} · ${summary.location.name} · Circles House`,
+        title: composed?.seo?.title || pageTitle(summary.title, summary.location.name),
         description: composed?.seo?.description || summary.description,
+        image: composed?.seo?.image,
       },
       gallery: [...new Set(gallery)],
       amenities: amenityLabels(amenities),
@@ -1363,7 +1371,7 @@ export const wixCmsRepository: ContentRepository = {
       endsOn,
       registrationEnabled: asBoolean(program.registrationEnabled),
       seo: {
-        title: `${name} · Circles House`,
+        title: pageTitle(name),
         description: theme || `Explore the events connected to ${name}.`,
       },
       events,
@@ -1522,7 +1530,7 @@ export const wixCmsRepository: ContentRepository = {
       href: room.href,
       gallery: [...new Set([room.image, ...(room.gallery ?? [])].filter((image): image is string => Boolean(image)))],
       seo: {
-        title: `${room.name} · ${room.locationName} · Circles House`,
+        title: pageTitle(room.name, room.locationName),
         description: room.description ?? `Explore ${room.name} at ${room.locationName}.`,
       },
     };

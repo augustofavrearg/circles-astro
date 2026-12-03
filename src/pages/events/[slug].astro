@@ -1,4 +1,5 @@
 ---
+import { pageTitle } from "@/config/page-title";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
@@ -19,7 +20,7 @@ const settings = await repository.getSiteSettings();
 const past = isPastEvent(event);
 ---
 
-<SiteLayout settings={settings} title={`${event.title} · Circles House`} description={event.subtitle ?? `${event.title} at ${event.locationName ?? event.city}.`}>
+<SiteLayout settings={settings} title={pageTitle(event.title)} description={event.subtitle ?? `${event.title} at ${event.locationName ?? event.city}.`} socialImage={event.image}>
   <article class="grid min-h-[70vh] bg-surface lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]">
     <div class="flex min-w-0 flex-col justify-end px-4 py-20 lg:px-6 lg:py-28">
       <Eyebrow>{event.program ? `${event.program.name} · ` : ""}{event.locationName ?? event.city}</Eyebrow>

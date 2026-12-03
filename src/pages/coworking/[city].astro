@@ -21,7 +21,7 @@ const house = `Circles House ${page.city.charAt(0).toUpperCase()}${page.city.sli
 const spacesCta = !page.comingSoon ? { label: "Book", href: "#coworking-pricing" } : page.spaces.cta;
 ---
 
-<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description}>
+<SiteLayout settings={settings} title={page.seo.title} description={page.seo.description} socialImage={page.seo.image || page.hero.image}>
   <CoworkingHero {...page.hero} comingSoon={page.comingSoon} />
 
   <CoworkingSpaces client:visible {...page.spaces} cta={spacesCta} />

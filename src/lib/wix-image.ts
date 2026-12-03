@@ -20,6 +20,16 @@ export function wixImageUrl(source: string | undefined, width: number): string |
   return url.toString();
 }
 
+/**
+ * 1200x630 JPEG crop for link previews, whose crawlers may reject heavy or
+ * modern-format images. Undefined when the source is not an original Wix image.
+ */
+export function wixSocialImageUrl(source: string): string | undefined {
+  const match = source.match(/^https:\/\/static\.wixstatic\.com\/media\/[^/?#]+/);
+  if (!match || source.includes("/v1/")) return undefined;
+  return `${match[0]}/v1/fill/w_1200,h_630,al_c,q_85/social.jpg`;
+}
+
 export function wixImageSrcSet(source: string | undefined): string | undefined {
   if (!source || wixImageUrl(source, RESPONSIVE_WIDTHS[0]) === source) return undefined;
   return RESPONSIVE_WIDTHS.map((width) => `${wixImageUrl(source, width)} ${width}w`).join(", ");
