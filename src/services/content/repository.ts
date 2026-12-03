@@ -85,6 +85,9 @@ export const fixtureRepository: ContentRepository = {
   async getStayCampaign(location: string, period: string) {
     return stayCampaignsFixture.find((campaign) => campaign.location.slug === location && campaign.period === period);
   },
+  async getStayPeriods(location: string) {
+    return stayCampaignsFixture.filter((campaign) => campaign.location.slug === location).map((campaign) => campaign.period);
+  },
   async getProgramPage(slug: string) {
     return programPagesFixture.find((page) => page.slug === slug);
   },

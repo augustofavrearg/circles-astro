@@ -145,6 +145,13 @@ from the CMS instead (`src/config/social-tags.ts`). The image is the page's
 Other Wix embeds (cookie consent, analytics) are never removed. Every page
 carries `<!-- circles-build: <commit> -->` to confirm which build Wix serves.
 
+## Sitemaps
+
+Wix generates `/sitemap.xml` with the static pages and blog posts, but not the
+pages built from the CMS. `/sitemap-cms.xml` (`src/services/content/sitemap.ts`)
+lists those. At launch, submit both in Google Search Console and add a
+`Sitemap:` line for `/sitemap-cms.xml` in the Wix robots.txt editor.
+
 ## Redirects from the previous site
 
 `src/config/legacy-redirects.ts` maps the URLs of the previous `www.circles.house`

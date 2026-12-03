@@ -1331,6 +1331,15 @@ export const wixCmsRepository: ContentRepository = {
     if (matches.length > 1) throw new Error(`CHStayCampaigns has duplicate records for ${location}:${period}.`);
     return matches[0] ? composeStayCampaign(matches[0]) : undefined;
   },
+  async getStayPeriods(location) {
+    const [campaigns, locations] = await Promise.all([queryPublished(COLLECTIONS.stayCampaigns), getPublishedLocations()]);
+    const locationId = asText(locations.find((candidate) => asText(candidate.slug) === location)?._id);
+    if (!locationId) return [];
+    return campaigns
+      .filter((campaign) => referenceId(campaign.location) === locationId)
+      .map((campaign) => asText(campaign.period))
+      .filter((period) => /^\d{4}-(0[1-9]|1[0-2])$/.test(period));
+  },
   async getProgramPage(slug) {
     const rawProgram = await findOne(COLLECTIONS.programs, "slug", slug);
     const program = rawProgram ? (await hydrateProgramLocations([rawProgram]))[0] : undefined;

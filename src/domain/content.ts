@@ -582,6 +582,8 @@ export interface ContentRepository {
   getWhatIsCirclesPage(): Promise<WhatIsCirclesPage>;
   getMembershipsPage(): Promise<MembershipsPage>;
   getStayCampaign(location: string, period: string): Promise<StayCampaign | undefined>;
+  /** Published `YYYY-MM` periods that have a stay page in this location. */
+  getStayPeriods(location: string): Promise<string[]>;
   getProgramPage(slug: string): Promise<ProgramPage | undefined>;
   getPrograms(): Promise<ProgramSummary[]>;
   getCoworkingPage(city: string): Promise<CoworkingPage | undefined>;
