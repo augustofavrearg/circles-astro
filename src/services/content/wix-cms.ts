@@ -735,8 +735,9 @@ async function composePage<T>(identity: PageIdentity, optional = false): Promise
 }
 
 /** Optional FAQ sections render only when the CMS links at least one question to the page. */
-function optionalFaq(faq: FaqSection | undefined): FaqSection | undefined {
-  return faq?.items?.length ? faq : undefined;
+/** A section can be composed without `items`; it then counts as absent. */
+function optionalItems<T extends { items: unknown[] }>(section: T | undefined): T | undefined {
+  return section?.items?.length ? section : undefined;
 }
 
 async function requirePage<T>(identity: PageIdentity): Promise<T> {
@@ -871,7 +872,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
 
   return {
     ...page,
-    faq: optionalFaq(page.faq),
+    faq: optionalItems(page.faq),
     slider: locationCards.map((location) => ({
       name: asText(location.name),
       address: asText(location.address),
@@ -1071,6 +1072,9 @@ async function composeStayCampaign(record: WixRecord): Promise<StayCampaign> {
         description: `Explore rooms, spaces and community events for ${name}.`,
       },
       hero: { ...composed.hero!, eyebrow: name },
+      external: optionalItems(composed.external),
+      seasonal: optionalItems(composed.seasonal),
+      faq: optionalItems(composed.faq),
       space: { ...composed.space!, spaces },
     }, campaignKey),
   };
@@ -1107,7 +1111,7 @@ export const wixCmsRepository: ContentRepository = {
   getHomePage: getCmsHomePage,
   getRoomsPage: async () => {
     const page = await requirePage<RoomsPage>({ pageKey: "rooms" });
-    return { ...page, faq: optionalFaq(page.faq) };
+    return { ...page, faq: optionalItems(page.faq) };
   },
   async getSearchLocations() {
     return (await getPublishedLocations()).map(toSearchLocation);
@@ -1418,7 +1422,7 @@ export const wixCmsRepository: ContentRepository = {
         locations: headingsFor("location"),
         programs: headingsFor("program"),
       },
-      faq: optionalFaq(document.faq),
+      faq: optionalItems(document.faq),
     };
   },
   async getEvents(filters = {}) {
@@ -1460,7 +1464,7 @@ export const wixCmsRepository: ContentRepository = {
   },
   async getDealsPage() {
     const page = await composePage<DealsPage>({ pageKey: "deals" }, true);
-    if (page) return { ...page, faq: optionalFaq(page.faq) };
+    if (page) return { ...page, faq: optionalItems(page.faq) };
     return {
       seo: {
         title: "Deals · Circles House",
@@ -1528,7 +1532,7 @@ export const wixCmsRepository: ContentRepository = {
       getBlogPostsPage(page, pageSize, category),
       composePage<{ faq?: FaqSection }>({ pageKey: "posts" }, true),
     ]);
-    return { ...posts, faq: optionalFaq(composed?.faq) };
+    return { ...posts, faq: optionalItems(composed?.faq) };
   },
   async getPost(slug) {
     return getBlogPost(slug);
