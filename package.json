@@ -22,8 +22,6 @@
     "cms:audit": "CMS_AUDIT_HEALTH=1 node scripts/audit-wix-cms.mjs",
     "cms:audit:summary": "CMS_AUDIT_SUMMARY=1 node scripts/audit-wix-cms.mjs",
     "cms:audit:dump": "node scripts/audit-wix-cms.mjs",
-    "cms:seed": "node scripts/seed-wix-cms.mjs",
-    "cms:seed:staging": "node scripts/seed-wix-cms.mjs --apply",
     "pretest": "node scripts/check-node-version.mjs",
     "test": "vitest run src scripts",
     "astro": "astro",
@@ -54,6 +52,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.6",
+    "@types/node": "24.19.4",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
     "@wix/astro": "^3.0.1",

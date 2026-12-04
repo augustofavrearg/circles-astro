@@ -49,8 +49,11 @@ Review decisions:
 
 Safety boundaries:
 
-- Do not run seeds, imports, releases, deployments, production writes, or enable
-  indexing without explicit user authorization.
+- The Wix site in `wix.config.json` is production. Never write to its CMS (records,
+  collections, or fields) through scripts, APIs, or connectors, and never add code
+  that does. Only the Website Lead may authorize an exception.
+- Do not run imports, releases, deployments, production writes, or enable indexing
+  without explicit user authorization.
 - Do not expose credentials or environment values in output or evidence.
 - Do not create commits or push changes unless the user explicitly requests it.
 

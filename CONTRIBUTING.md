@@ -16,7 +16,10 @@ npm run dev:local
 
 This runs the whole site with local sample content (fixtures). It needs no accounts.
 
-To work with the real CMS, ask the Website Lead for access to the Wix site, then:
+It is the normal way to work, including on the integrations.
+
+The linked Wix site is **production**, and only the Website Lead writes to its CMS.
+If a task needs the real content, ask the Website Lead. Once you have access:
 
 ```bash
 npx wix login
@@ -42,19 +45,31 @@ commit it or paste its contents in an issue or pull request.
 | Command | Needs Wix access | Run it when |
 |---|---|---|
 | `npm test` | No | Always |
-| `npm run check` | Yes (`.env.local`) | Always |
+| `npm run check` | No, with a placeholder (see below) | Always |
 | `npm run build` | Yes | Pages, routes, middleware or integrations change |
 | `npm run docs:check` | No | Markdown files change |
 | `npm run assets:check` | No | Files in `public/` change |
 | `npm run cms:audit` | Yes | CMS queries, mappers or records change (read-only) |
 
-## Ask the Website Lead first
+Without Wix access, run the type check with a placeholder identifier:
 
-These commands affect the shared Wix site, not your machine:
+```bash
+WIX_CLIENT_ID=offline npm run check
+```
 
-- `npm run release`, `npm run preview` and `npx wix env set`
-- `npm run cms:seed:staging`, which writes records to the CMS
-- any change to CMS collections or fields, or to `wix.config.json`
+The Website Lead runs the checks that need Wix access before merging.
+
+## Reserved for the Website Lead
+
+These actions affect the production Wix site, not your machine:
+
+- Adding, editing or deleting CMS records, collections or fields, by any means: the
+  Wix dashboard, the API, a script or an AI assistant
+- `npm run release`, `npm run preview`, `npx wix env set` and `npx wix env remove`
+- Changing `wix.config.json`
+
+Do not add code or scripts that write to the CMS. If an integration needs a new field
+or record, describe it in the pull request.
 
 ## How the code is organized
 
@@ -65,7 +80,7 @@ These commands affect the shared Wix site, not your machine:
 | `src/domain` | Types and rules that do not depend on Wix or any provider |
 | `src/services` | Adapters for external systems: `content` (Wix CMS and Blog), `booking` (Cloudbeds) |
 | `src/config` | Routes, feature flags, SEO and redirects |
-| `scripts` | CMS audit and seed, and repository checks |
+| `scripts` | Read-only CMS audit and repository checks |
 
 Pages never call Wix directly. They use the `ContentRepository` interface in
 `src/domain/content.ts`, which has a Wix implementation and a fixtures one. When you

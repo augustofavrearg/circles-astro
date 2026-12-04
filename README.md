@@ -74,7 +74,8 @@ the public cookie and privacy disclosures before production launch.
 
 Pull the Wix credentials into the uncommitted `.env.local` once. It needs access to
 the site; without it, `npm run dev`, `npm run check` and `npm run build` stop with
-`WIX_CLIENT_ID not found`:
+`WIX_CLIENT_ID not found`. `npm run check` also works with a placeholder, as explained
+in [CONTRIBUTING.md](CONTRIBUTING.md):
 
 ```bash
 npx wix login
@@ -193,7 +194,7 @@ git status --short
 `cms:audit` is the pass/fail health check used by the gate. For diagnostics,
 `npm run cms:audit:summary` prints collection details and
 `npm run cms:audit:dump` prints the complete raw audit. These commands are
-read-only; seeds remain separate and require explicit authorization.
+read-only.
 
 Do not preview or release with failing checks, unexpected Git changes, or a
 failed CMS audit.
@@ -329,33 +330,18 @@ Required Wix singleton convention:
 `CHRooms` references `CHLocations` through its `location` field and requires a
 published location before rooms can be rendered.
 
-### Staging CMS data
+### Production CMS
 
-The Wix site currently linked in `wix.config.json` is the staging CMS. It is
-not Wix's native Sandbox feature: staging and the future production CMS are
-separate Wix sites that share one versioned collection model.
+The Wix site linked in `wix.config.json` is the production site, and its CMS holds the
+content the website will launch with. There is no separate staging CMS.
 
-Preview the additive staging seed without writing anything:
+Only the Website Lead writes to it or authorizes changes to its content and
+collections. This repository contains no command that writes to the CMS, and none
+should be added. `npm run cms:audit` only reads.
 
-```bash
-npm run cms:seed
-```
-
-Apply it only to the approved staging `siteId`:
-
-```bash
-npm run cms:seed:staging
-```
-
-The seed covers the canonical `CH...` collections and representative
-references, dates, arrays, and Rich Content. It creates missing records and
-never deletes or replaces existing CMS content. The script aborts before any
-write if `wix.config.json` does not point to the approved staging site. Run
-`npm run cms:audit` afterwards and inspect the content in the Wix dashboard.
-
-Do not change the approved staging ID inside the seed script to load production
-content. Production will use a separate, explicitly reviewed migration and
-content-import workflow.
+The rule is enforced by the roles in the Wix dashboard, not by this repository: a
+collaborator with an admin role always has full access to the CMS. Work with fixtures
+(`npm run dev:local`) unless you have been given access.
 
 ## Cloudbeds
 
