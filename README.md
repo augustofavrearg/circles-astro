@@ -10,8 +10,7 @@ New to the project? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - Node.js 24.22.1 or newer (required by the Wix-managed Astro workflow)
 - npm
-- A Wix account with access to the site, for everything except offline development
-  and `npm test`
+- A Wix account with access to the site, only to release or to audit the CMS
 
 This repository pins Node in `.nvmrc` and rejects dependency installation on
 older Node versions. With nvm, select it before installing or running commands:
@@ -72,30 +71,18 @@ the public cookie and privacy disclosures before production launch.
 
 ### Local development with Wix CMS
 
-Pull the Wix credentials into the uncommitted `.env.local` once. It needs access to
-the site; without it, `npm run dev`, `npm run check` and `npm run build` stop with
-`WIX_CLIENT_ID not found`. `npm run check` also works with a placeholder, as explained
-in [CONTRIBUTING.md](CONTRIBUTING.md):
+With the `.env` file created from `.env.example`, run:
 
 ```bash
-npx wix login
-npx wix env pull
+npm run dev:wix
 ```
 
-Then run:
+It shows the real content of the production site and needs no Wix account. The site
+reads the CMS as an anonymous visitor: the collections it uses are public to read, and
+only CMS editors can add or change records.
 
-```bash
-npm run dev
-```
-
-This uses the Wix-managed Astro integration and the site linked in
-`wix.config.json`. The command sets `CONTENT_SOURCE=wix` itself; use
-`npm run dev:local` when CMS access is not required.
-
-Available routes include:
-
-- `/home` — migrated Home (`/` redirects permanently to it)
-- `/rooms` — room selection before the external Cloudbeds flow
+The Website Lead can also use `npm run dev`, which runs the Wix CLI. It needs a Wix
+login and the credentials that `npx wix env pull` writes to `.env.local`.
 
 ### Feature flags
 
@@ -341,7 +328,8 @@ should be added. `npm run cms:audit` only reads.
 
 The rule is enforced by the roles in the Wix dashboard, not by this repository: a
 collaborator with an admin role always has full access to the CMS. Work with fixtures
-(`npm run dev:local`) unless you have been given access.
+(`npm run dev:local`) or read the real content with `npm run dev:wix`; neither can
+change it.
 
 ## Cloudbeds
 

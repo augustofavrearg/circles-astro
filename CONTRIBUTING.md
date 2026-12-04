@@ -5,30 +5,26 @@ The [README](README.md) is the reference for configuration, releases and SEO.
 
 ## Set up
 
+The npm scripts use Unix shell syntax. On Windows, work inside WSL.
+
 Use the Node version in `.nvmrc`; older versions are rejected.
 
 ```bash
 nvm use
 npm ci
 cp .env.example .env
-npm run dev:local
+npm run dev:wix
 ```
 
-This runs the whole site with local sample content (fixtures). It needs no accounts.
+You can run the site in two ways. Neither needs a Wix account or can change the CMS:
 
-It is the normal way to work, including on the integrations.
+| Command | Content | Use it to |
+|---|---|---|
+| `npm run dev:wix` | Real content, read from the production Wix site | Check real rooms and their Cloudbeds links |
+| `npm run dev:local` | Sample content in the repository (fixtures) | Work offline, or test a field that is not in the CMS yet |
 
-The linked Wix site is **production**, and only the Website Lead writes to its CMS.
-If a task needs the real content, ask the Website Lead. Once you have access:
-
-```bash
-npx wix login
-npx wix env pull
-npm run dev
-```
-
-`npx wix env pull` writes credentials to `.env.local`, which Git ignores. Never
-commit it or paste its contents in an issue or pull request.
+Keep the `WIX_CLIENT_*` values of `.env.example` as they are. Never commit `.env` or
+`.env.local`, or paste real credentials in an issue or pull request.
 
 ## Make a change
 
@@ -45,19 +41,13 @@ commit it or paste its contents in an issue or pull request.
 | Command | Needs Wix access | Run it when |
 |---|---|---|
 | `npm test` | No | Always |
-| `npm run check` | No, with a placeholder (see below) | Always |
-| `npm run build` | Yes | Pages, routes, middleware or integrations change |
+| `npm run check` | No | Always |
+| `npm run build` | No | Pages, routes, middleware or integrations change |
 | `npm run docs:check` | No | Markdown files change |
 | `npm run assets:check` | No | Files in `public/` change |
 | `npm run cms:audit` | Yes | CMS queries, mappers or records change (read-only) |
 
-Without Wix access, run the type check with a placeholder identifier:
-
-```bash
-WIX_CLIENT_ID=offline npm run check
-```
-
-The Website Lead runs the checks that need Wix access before merging.
+The Website Lead runs `npm run cms:audit` when it applies.
 
 ## Reserved for the Website Lead
 
@@ -112,6 +102,10 @@ opens it. There is no API connection: no availability, prices or payments.
 - `CLOUDBEDS_ALLOWED_ORIGIN` is read through `import.meta.env`, so it is fixed at
   build time. In the build inspected on 2026-12-04 it was `undefined`, which turns the
   origin check off. Read it at request time, as `src/config/seo-env.ts` does.
+
+**Check the links:** run `npm run dev:wix`, open `/rooms/barcelona`, choose dates and
+follow "Book now" on each room. The links come from `CHRooms.bookingUrl`; send the
+Website Lead any that must change.
 
 Any future API key must stay on the server. Variables starting with `PUBLIC_` are sent
 to the browser.

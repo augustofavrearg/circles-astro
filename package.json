@@ -11,6 +11,8 @@
     "dev": "node scripts/print-mobile-url.mjs && CONTENT_SOURCE=wix ASTRO_TELEMETRY_DISABLED=1 wix dev",
     "predev:local": "node scripts/check-node-version.mjs",
     "dev:local": "ASTRO_TELEMETRY_DISABLED=1 astro dev --config astro.offline.config.mjs",
+    "predev:wix": "node scripts/check-node-version.mjs",
+    "dev:wix": "CONTENT_SOURCE=wix ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "prebuild": "node scripts/check-node-version.mjs",
     "build": "CONTENT_SOURCE=wix ASTRO_TELEMETRY_DISABLED=1 wix build",
     "prepreview": "node scripts/check-node-version.mjs",
