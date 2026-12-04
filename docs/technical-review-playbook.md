@@ -66,7 +66,7 @@ Cada pregunta tiene una fuente diferente:
 | ¿Qué decisiones y restricciones deben respetarse? | ADRs aceptados en `docs/decisions/` |
 | ¿Cómo funciona el sistema actualmente? | código y pruebas actuales del repositorio |
 | ¿Cómo debe verse o qué contenido está aprobado? | referencia de diseño o contenido identificada por la tarea |
-| ¿Quién revisa y cómo cambia el estado? | workflow activo |
+| ¿Quién revisa y cómo se integra el cambio? | `CONTRIBUTING.md` |
 | ¿Cómo se obtiene la evidencia técnica? | este playbook |
 | ¿Cómo se desarrolla, previsualiza o publica? | `README.md` |
 
@@ -74,7 +74,7 @@ Si dos fuentes se contradicen, no resolver la contradicción por memoria ni asum
 
 Este playbook explica **cómo auditar**. No inventa requisitos ni reemplaza los criterios de aceptación.
 
-El workflow activo es [`docs/workflow/website-delivery.md`](workflow/website-delivery.md).
+El flujo de contribución está en [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ## 5. Niveles de auditoría
 
@@ -567,7 +567,7 @@ Adjuntar o enlazar solamente evidencia útil: capturas comparables, salida resum
 
 ## 18. Tomar la decisión
 
-### APPROVED o SELF-REVIEW APPROVED
+### APPROVED
 
 Se permite cuando:
 

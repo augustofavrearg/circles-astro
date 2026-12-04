@@ -10,32 +10,30 @@ Does not cover: product brainstorming, meeting notes, personal notes, or transie
 
 | Question | Canonical source |
 |---|---|
-| Expected outcome, priority, owner, and current status | ClickUp `Website Delivery` task |
+| Expected outcome, acceptance criteria, and review evidence | Pull request |
 | Approved visual composition | Figma reference identified by the task and [`reference/design-sources.md`](reference/design-sources.md) |
 | Current editorial content and CMS relationships | Wix CMS in the environment identified by the task |
 | Current technical behavior | Repository code and tests |
 | Accepted technical decisions | [`decisions/`](decisions/) |
 | Development, preview, release, and rollback | [`../README.md`](../README.md) |
-| Task transitions and evidence | [`workflow/website-delivery.md`](workflow/website-delivery.md) |
+| Contribution flow and integration entry points | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Technical review procedure | [`technical-review-playbook.md`](technical-review-playbook.md) |
-| Marketing CMS operations | [`content/cms-content-guide.md`](content/cms-content-guide.md) |
+| Marketing CMS operations | CMS content guide, maintained outside this repository (ask the Website Lead) |
 
-No source replaces another. A Figma frame does not approve business facts, Wix does not define route behavior, and a completed ClickUp status does not replace technical evidence.
+No source replaces another. A Figma frame does not approve business facts, Wix does not define route behavior, and a merged pull request does not replace technical evidence.
 
 ## Active documents
 
 | Document | Lifecycle role | Status |
 |---|---|---|
 | [`decisions/0001-content-model-and-routing-baseline.md`](decisions/0001-content-model-and-routing-baseline.md) | Architecture decision | accepted |
-| [`workflow/website-delivery.md`](workflow/website-delivery.md) | Delivery workflow | active |
 | [`technical-review-playbook.md`](technical-review-playbook.md) | Review runbook | active |
-| [`content/cms-content-guide.md`](content/cms-content-guide.md) | CMS operating guide | active |
 | [`reference/design-sources.md`](reference/design-sources.md) | Figma traceability reference | active |
 
 ## Location policy
 
 - `docs/` contains current technical and operational truth needed to work safely.
-- ClickUp contains planning, ownership, priority, task status, acceptance criteria, and review evidence.
+- Pull requests contain the scope, acceptance criteria, and review evidence of each change.
 - Figma contains approved visual references.
 - Wix contains environment-specific editorial content and CMS relationships.
 - Historical research and obsolete proposals belong in `docs/archive/` only when they remain useful; every archived file must say why it is historical.

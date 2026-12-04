@@ -3,7 +3,7 @@
 - Status: active
 - Owner: Website Lead
 - Last reviewed: 2026-11-10
-- Scope: stable references connecting ClickUp tasks, Figma screens, repository routes, and recovered assets.
+- Scope: stable references connecting pull requests, Figma screens, repository routes, and recovered assets.
 Does not cover: approval of copy, prices, legal facts, dates, external URLs, or CMS publication.
 
 ## Active Figma source
@@ -42,8 +42,8 @@ Other routes do not yet have a complete asset registry. Add one registry per scr
 ## Authority boundaries
 
 - Figma approves layout, visual hierarchy, responsive composition, and identified design assets.
-- ClickUp approves scope, provisional exceptions, owners, and acceptance criteria.
+- The pull request records scope, provisional exceptions, and acceptance criteria.
 - Wix owns current editorial records and relationships for the named environment.
 - Git owns route behavior, rendering, validation, and technical constraints.
 
-When these sources conflict, record the conflict in ClickUp and obtain a decision before implementation or approval.
+When these sources conflict, record the conflict in the pull request and obtain a decision before implementation or approval.

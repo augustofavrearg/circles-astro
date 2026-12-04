@@ -1,37 +1,37 @@
-import { readdir, readFile, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-async function markdownFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await markdownFiles(path)));
-    if (entry.isFile() && entry.name.endsWith(".md")) files.push(path);
-  }
-  return files;
+// Only files Git tracks or would add: a link to an ignored local file works on
+// one machine and is broken in every other clone.
+const repositoryFiles = execFileSync(
+  "git",
+  ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+  { cwd: repositoryRoot, encoding: "utf8" },
+)
+  .split("\0")
+  .filter((path) => path && existsSync(join(repositoryRoot, path)));
+
+const linkTargets = new Set([""]);
+for (const path of repositoryFiles) {
+  for (let current = path; current !== "."; current = dirname(current)) linkTargets.add(current);
 }
 
-const files = [
-  join(repositoryRoot, "README.md"),
-  ...(await markdownFiles(join(repositoryRoot, "docs"))),
-];
+const files = repositoryFiles.filter((path) => path.endsWith(".md"));
 const errors = [];
 
 for (const file of files) {
-  const source = await readFile(file, "utf8");
-  const links = source.matchAll(/\[[^\]]*\]\(([^)]+)\)/g);
-  for (const match of links) {
+  const source = await readFile(join(repositoryRoot, file), "utf8");
+  for (const match of source.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
     const target = match[1].trim().replace(/^<|>$/g, "").split("#", 1)[0];
     if (!target || /^(?:https?:|mailto:)/.test(target)) continue;
-    const targetPath = resolve(dirname(file), decodeURIComponent(target));
-    try {
-      await stat(targetPath);
-    } catch {
-      errors.push(`${file.slice(repositoryRoot.length + 1)}: missing ${target}`);
+    const targetPath = resolve(repositoryRoot, dirname(file), decodeURIComponent(target));
+    if (!linkTargets.has(relative(repositoryRoot, targetPath))) {
+      errors.push(`${file}: missing ${target}`);
     }
   }
 }

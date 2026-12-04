@@ -1,13 +1,17 @@
 # Circles House — Astro + Wix Headless
 
-Parallel migration of the Circles House frontend. The existing `../circles-web` and
-`../studio-circles-house` projects remain untouched and are the visual/content baseline.
+Website of Circles House, built with Astro and hosted on Wix, with Wix CMS as its
+content source. It will replace the current `www.circles.house`, which stays online
+until the launch checklist below is accepted.
+
+New to the project? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Requirements
 
 - Node.js 24.22.1 or newer (required by the Wix-managed Astro workflow)
 - npm
-- A Wix account when linking or releasing the project
+- A Wix account with access to the site, for everything except offline development
+  and `npm test`
 
 This repository pins Node in `.nvmrc` and rejects dependency installation on
 older Node versions. With nvm, select it before installing or running commands:
@@ -68,15 +72,24 @@ the public cookie and privacy disclosures before production launch.
 
 ### Local development with Wix CMS
 
-Set `CONTENT_SOURCE=wix` in the uncommitted local environment file, then run:
+Pull the Wix credentials into the uncommitted `.env.local` once. It needs access to
+the site; without it, `npm run dev`, `npm run check` and `npm run build` stop with
+`WIX_CLIENT_ID not found`:
+
+```bash
+npx wix login
+npx wix env pull
+```
+
+Then run:
 
 ```bash
 npm run dev
 ```
 
 This uses the Wix-managed Astro integration and the site linked in
-`wix.config.json`. Switch back to `CONTENT_SOURCE=fixtures` when CMS access is
-not required.
+`wix.config.json`. The command sets `CONTENT_SOURCE=wix` itself; use
+`npm run dev:local` when CMS access is not required.
 
 Available routes include:
 
@@ -95,8 +108,10 @@ pages read. A disabled feature keeps its code, CMS model and data untouched.
 | `FEATURE_MEMBERSHIPS` | `false` | Memberships are not launched: the Home "Become a Member" section and `/memberships` show "Coming soon" and their buttons become "Join the waiting list" (a WhatsApp message to the business number) instead of the CMS invitation. |
 | `FEATURE_COMING_SOON_LOCATION_PAGES` | `false` | Pages of locations whose CMS `status` is `comingSoon` (`/locations/:city`, its rooms, spaces and stays, and `/coworking/:city`) return 404. The location still appears as Coming soon in menus and on Home, without a link. Its pages open automatically once its `status` is `open`. |
 
-Enable a feature in the Wix-hosted environment with
-`npx wix env set --key FEATURE_EVENT_PROGRAMS --value true`.
+Flags are read through `import.meta.env`, so their value is fixed when the site is
+built: set it in the environment that runs the build, then release. Changing it in
+Wix with `npx wix env set` does not affect a version that is already built. The same
+applies to `CLOUDBEDS_ALLOWED_ORIGIN` and `PUBLIC_GOOGLE_MAPS_EMBED_API_KEY`.
 
 ## Search indexing safety
 
@@ -125,7 +140,8 @@ There is intentionally no development `robots.txt` rule that blocks all
 crawling: crawlers must be able to read the `noindex` directive. The protection
 is implemented in `src/layouts/SiteLayout.astro`, `src/middleware.ts`, and
 `src/config/seo.ts`. Both variables are read at request time through
-`src/config/seo-env.ts`, so `npx wix env set` takes effect without a rebuild.
+`src/config/seo-env.ts`. A value changed with `npx wix env set` reaches the site
+only after a new release.
 
 Wix injects its dashboard SEO tags (marked `wix-seo-tag`) into every page.
 `WIX_SEO_TAGS` decides which pages keep them (`src/config/wix-seo-tags.ts`):
@@ -184,7 +200,12 @@ failed CMS audit.
 
 ## Preview / staging workflow
 
-Wix preview is the staging mechanism for this project. Before creating a
+> **Known problem (2026-12-02):** none of the previews tested served the uploaded
+> build; releases did. Until this is solved, do not accept a preview as evidence.
+> Compare the `<!-- circles-build: <commit> -->` comment in the page source with
+> the commit you expect.
+
+Wix preview is the intended staging mechanism for this project. Before creating a
 preview, keep the Wix-hosted environment non-indexable:
 
 ```bash
@@ -274,22 +295,18 @@ Keep one logical change per commit and use the Git commit history as the
 canonical record of development. Patch files are no longer part of the active
 contribution workflow.
 
-Before committing, run the checks appropriate to the change. Record the commit
-hash, validation evidence, remaining findings, and resulting task status in the
-Kanban. Publish commits through the agreed Git remote or pull-request workflow
-when the change is ready to be shared.
+Before committing, run the checks appropriate to the change. Share it through a pull
+request, as described in [CONTRIBUTING.md](CONTRIBUTING.md), and record the validation
+evidence and remaining findings there.
 
-Before approving a technical task, follow the
+Before approving a change, follow the
 [technical review playbook](docs/technical-review-playbook.md). It explains the
 per-commit diff audit, visual comparison with Figma, responsive and functional
 checks, CMS validation, automated commands, review decisions, and the evidence
-recorded in the task tracker.
+recorded in the pull request.
 
-The canonical task transitions, Definition of Ready/Done, responsibilities,
-and evidence templates are in the
-[Website Delivery workflow](docs/workflow/website-delivery.md). The
-[documentation index](docs/README.md) defines which questions are owned by
-ClickUp, Figma, Wix, and Git.
+The [documentation index](docs/README.md) defines which questions are owned by
+pull requests, Figma, Wix, and Git.
 
 ## Content architecture
 
@@ -330,7 +347,7 @@ Apply it only to the approved staging `siteId`:
 npm run cms:seed:staging
 ```
 
-The seed covers all 21 canonical `CH...` collections and representative
+The seed covers the canonical `CH...` collections and representative
 references, dates, arrays, and Rich Content. It creates missing records and
 never deletes or replaces existing CMS content. The script aborts before any
 write if `wix.config.json` does not point to the approved staging site. Run
@@ -376,6 +393,7 @@ This repository is already linked to its Wix-managed project through
 npm install
 npx wix login
 npx wix whoami
+npx wix env pull
 ```
 
 Do not run another linking or project-creation workflow, and do not hand-write
