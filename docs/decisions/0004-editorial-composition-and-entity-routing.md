@@ -75,6 +75,5 @@ dates, price, availability or booking destination.
   uniqueness in addition to collection shape.
 
 The executable contract lives in `src/domain/editorial.ts` and
-`src/config/entity-routes.ts`. The additive Wix schema migration is
-`scripts/cms/migrate-editorial-composition.mjs`; it is dry-run by default and
-may only write to the approved staging site when explicitly run with `--apply`.
+`src/config/entity-routes.ts`. The additive Wix schema migration has been applied
+and its script was removed from the repository; it remains in the Git history.
