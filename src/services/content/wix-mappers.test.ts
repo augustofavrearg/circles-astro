@@ -53,6 +53,11 @@ describe("Wix CMS canonical mappers", () => {
     });
   });
 
+  it("maps the contact email only when CHSiteSettings has one", () => {
+    expect(mapSiteSettings({ contactEmail: "hello@example.com" }, []).contact.email).toBe("hello@example.com");
+    expect(mapSiteSettings({ contactEmail: "" }, []).contact.email).toBeUndefined();
+  });
+
   it("resolves internal route keys without storing internal URLs in Wix", () => {
     expect(resolveCmsHref("home")).toBe("/home");
     expect(resolveCmsHref("location", "barcelona", "rooms")).toBe("/locations/barcelona#rooms");

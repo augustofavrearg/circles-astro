@@ -45,5 +45,5 @@ const roomListings = rooms.map((room) => ({ room, bookingHref: booking.getRedire
     <MemberDiscounts slot="band" {...page.band} secondaryCta={undefined} text={settings.promotion} compact class="mt-0 px-0 lg:mt-0 lg:px-0" />
   </RoomsGrid>
   {page.faq && <Faq {...page.faq} centered uppercase={false} />}
-  <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
+  <Newsletter newsletter={settings.newsletter} class="mt-12" />
 </SiteLayout>

@@ -4,11 +4,9 @@ import { cn } from "@/lib/cn";
 import type { SiteSettings } from "@/domain/content";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
 
-type Props = { newsletter: SiteSettings["newsletter"]; copy?: Record<string, string>; class?: string };
-const { newsletter, copy = {}, class: className } = Astro.props;
-const { title, description, consentText } = newsletter;
-const placeholder = copy["newsletter.emailPlaceholder"] ?? "Enter your email";
-const note = copy["newsletter.disabled"] ?? consentText;
+type Props = { newsletter: SiteSettings["newsletter"]; class?: string };
+const { newsletter, class: className } = Astro.props;
+const { title, description } = newsletter;
 ---
 
 <section class={cn("mt-12 px-4 lg:mt-28 lg:px-6", className)}>
@@ -24,7 +22,7 @@ const note = copy["newsletter.disabled"] ?? consentText;
           type="email"
           name="email"
           autocomplete="email"
-          placeholder={placeholder}
+          placeholder="Enter your email"
           disabled
           class="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-white placeholder:text-white disabled:cursor-not-allowed"
         />
@@ -33,7 +31,7 @@ const note = copy["newsletter.disabled"] ?? consentText;
           <IconArrowNarrowRight size={16} stroke={1.5} />
         </InteractiveButton>
       </div>
-      <p id="newsletter-note" class="sr-only">{note}</p>
+      <p id="newsletter-note" class="sr-only">Newsletter subscriptions are temporarily unavailable.</p>
     </form>
   </div>
 </section>

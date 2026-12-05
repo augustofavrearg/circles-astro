@@ -169,11 +169,11 @@ export type SiteSettings = {
   contact: {
     about: string;
     phone: string;
+    email?: string;
     address: string;
     copyright: string;
   };
   socials: { network: SocialNetwork; label: string; href: string }[];
-  interfaceCopy?: Record<string, string>;
   navigation?: import("./navigation").SiteNavigation;
 };
 

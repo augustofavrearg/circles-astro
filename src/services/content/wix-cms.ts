@@ -75,7 +75,6 @@ import { requireCompleteAmbassadorsPage } from "./ambassadors-contract";
 
 export const COLLECTIONS = {
   siteSettings: "CHSiteSettings",
-  interfaceCopy: "CHInterfaceCopy",
   pages: "CHPages",
   amenities: "CHAmenities",
   locations: "CHLocations",
@@ -1092,10 +1091,9 @@ function getCmsHomePage(): Promise<HomePage> {
 }
 
 async function loadSiteSettings() {
-  const [settings, socialResult, copyResult, navigation, locations, pages] = await Promise.all([
+  const [settings, socialResult, navigation, locations, pages] = await Promise.all([
     getRequiredSingleton(COLLECTIONS.siteSettings),
     queryItems(COLLECTIONS.socialLinks, { filter: { published: true }, sortField: "sortOrder", limit: 50 }),
-    queryItems(COLLECTIONS.interfaceCopy, { limit: 500 }),
     queryPublished(COLLECTIONS.navigationItems),
     getPublishedLocations(),
     queryPublished(COLLECTIONS.pages),
@@ -1104,9 +1102,6 @@ async function loadSiteSettings() {
   return {
     ...mapped,
     socials: withWhatsAppSocial(mapped.socials),
-    interfaceCopy: Object.fromEntries(
-      copyResult.map((item) => [asText(item.copyKey), asText(item.value)]).filter(([key]) => Boolean(key)),
-    ),
     navigation: buildNavigation(navigation, locations, pages),
   };
 }

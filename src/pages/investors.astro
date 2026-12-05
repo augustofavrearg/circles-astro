@@ -38,5 +38,5 @@ const features = page.features && {
   {page.band && <MemberDiscounts {...page.band} text={settings.promotion} compact class="mt-12 lg:mt-21" />}
   <!-- Figma For Investors keeps the questions in sentence case on desktop. -->
   {page.faq && <Faq {...page.faq} centered uppercase={false} />}
-  <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
+  <Newsletter newsletter={settings.newsletter} class="mt-12" />
 </SiteLayout>

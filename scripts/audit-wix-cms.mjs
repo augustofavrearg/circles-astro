@@ -230,8 +230,7 @@ if (process.env.CMS_AUDIT_SUMMARY === "1") {
 
 if (process.env.CMS_AUDIT_HEALTH === "1") {
   const expectedCollections = {
-    CHSiteSettings: [15, "siteName"],
-    CHInterfaceCopy: [4, "copyKey"],
+    CHSiteSettings: [11, "key"],
     CHPages: [9, "pageKey"],
     CHAmenities: [7, "amenityKey"],
     CHLocations: [21, "name"],
@@ -240,7 +239,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHStayCampaigns: [8, "name"],
     CHPageSections: [28, "sectionKey"],
     CHSectionItems: [22, "itemKey"],
-    CHSocialLinks: [6, "label"],
+    CHSocialLinks: [5, "label"],
     CHNavigationItems: [15, "label"],
     CHSpaces: [24, "title"],
     CHRooms: [18, "name"],
@@ -253,6 +252,10 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHLegalPages: [9, "title"],
   };
   const expectedIds = new Set(Object.keys(expectedCollections));
+  const expectedManualFieldCount = Object.values(expectedCollections).reduce(
+    (total, [fieldCount]) => total + fieldCount,
+    0,
+  );
   const customCollections = audit.filter(
     (collection) => collection.collectionType === "NATIVE",
   );
@@ -528,7 +531,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
         auditedAt: new Date().toISOString(),
         expectedCollectionCount: expectedIds.size,
         actualCustomCollectionCount: customCollections.length,
-        expectedManualFieldCount: 276,
+        expectedManualFieldCount,
         actualManualFieldCount: manualFieldCount,
         userIndexCount,
         itemCount,
@@ -541,7 +544,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
           missingCollections.length === 0 &&
           unexpectedCollections.length === 0 &&
           issues.length === 0 &&
-          manualFieldCount === 276,
+          manualFieldCount === expectedManualFieldCount,
       },
       null,
       2,

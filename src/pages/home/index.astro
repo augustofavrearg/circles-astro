@@ -43,5 +43,5 @@ const [settings, home] = await Promise.all([repository.getSiteSettings(), reposi
   <Testimonials testimonials={home.testimonials} />
   <NewsGrid {...home.news} />
   {home.faq && <Faq {...home.faq} centered uppercase={false} />}
-  <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} />
+  <Newsletter newsletter={settings.newsletter} />
 </SiteLayout>

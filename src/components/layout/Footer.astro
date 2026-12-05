@@ -76,6 +76,7 @@ const socialIcons: Record<SocialNetwork, typeof IconBrandInstagram> = {
     <p class="text-detail text-black/45">Info</p>
     <p class="mt-6 text-[0.9375rem] leading-[1.33] lg:mt-8">{contact.about}</p>
     <a href={`tel:${contact.phone.replace(/\s/g, "")}`} class="mt-4 w-fit text-[0.9375rem]">{contact.phone}</a>
+    {contact.email && <a href={`mailto:${contact.email}`} class="mt-2 w-fit text-[0.9375rem]">{contact.email}</a>}
     <div class="mt-12 flex items-center gap-4 lg:mt-14">
       <ul class="flex flex-wrap gap-4">
         {socials.map((social) => {

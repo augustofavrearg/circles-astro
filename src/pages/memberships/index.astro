@@ -18,5 +18,5 @@ const [settings, page] = await Promise.all([repository.getSiteSettings(), reposi
   <MemberHub {...page.hub} />
   <MemberDiscounts {...page.band} text={settings.promotion} compact class="lg:mt-28" />
   <Faq {...page.faq} centered uppercase={false} />
-  <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
+  <Newsletter newsletter={settings.newsletter} class="mt-12" />
 </SiteLayout>

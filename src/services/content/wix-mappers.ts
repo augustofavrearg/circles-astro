@@ -227,6 +227,7 @@ export function mapSiteSettings(item: WixRecord, socialItems: WixRecord[]): Site
     contact: {
       about: asText(item.contactAbout),
       phone: asText(item.contactPhone),
+      email: asText(item.contactEmail) || undefined,
       address: asText(item.contactAddress),
       copyright,
     },

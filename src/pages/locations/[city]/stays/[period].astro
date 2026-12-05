@@ -61,5 +61,5 @@ const stay = stayFromParams(Astro.url.searchParams);
   <StayApplicationForm id="apply-again" {...page.form} {roomTypes} variant="red" />
   {page.seasonal?.items.length ? <ExternalEventsCarousel id="seasonal-events" {...page.seasonal} /> : null}
   {page.faq?.items.length ? <Faq {...page.faq} centered uppercase={false} /> : null}
-  <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
+  <Newsletter newsletter={settings.newsletter} class="mt-12" />
 </SiteLayout>

@@ -27,5 +27,5 @@ const intro = {
   {partners.length > 0 && <PartnerList {...page.partners} items={partners} />}
   {page.membership && <MemberDiscounts {...page.membership} text={settings.promotion} />}
   {page.faq && <Faq {...page.faq} centered />}
-  <Newsletter newsletter={settings.newsletter} copy={settings.interfaceCopy} class="mt-12" />
+  <Newsletter newsletter={settings.newsletter} class="mt-12" />
 </SiteLayout>
