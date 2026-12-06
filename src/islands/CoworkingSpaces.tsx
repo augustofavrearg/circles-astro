@@ -3,6 +3,11 @@ import {
   IconAlertTriangle,
   IconBarbell,
   IconBriefcase,
+  IconCoffee,
+  IconElevator,
+  IconGlassCocktail,
+  IconParking,
+  IconPlant2,
   IconBuildingSkyscraper,
   IconCalendarEvent,
   IconDeviceLaptop,
@@ -29,6 +34,11 @@ const ICONS: Record<CoworkingAmenity, typeof IconWifi> = {
   coworking: IconBriefcase,
   kitchen: IconToolsKitchen2,
   "air-conditioning": IconAirConditioning,
+  coffee: IconCoffee,
+  lift: IconElevator,
+  parking: IconParking,
+  garden: IconPlant2,
+  "social-club": IconGlassCocktail,
   missing: IconAlertTriangle,
 };
 

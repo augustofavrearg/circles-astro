@@ -342,6 +342,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   // Shared amenities are shown with an icon; keep in step with coworkingAmenityIconKeys in src/domain/content.ts.
   const amenityIconKeys = new Set([
     "wifi", "booths", "meeting", "printing", "gym", "events", "rooftop", "coworking", "kitchen", "air-conditioning",
+    "coffee", "lift", "parking", "garden", "social-club",
   ]);
   for (const amenity of byId.get("CHAmenities")?.items ?? []) {
     if (amenity.kind === "shared" && !amenityIconKeys.has(amenity.iconKey)) {

@@ -505,6 +505,11 @@ export const coworkingAmenityIconKeys = [
   "coworking",
   "kitchen",
   "air-conditioning",
+  "coffee",
+  "lift",
+  "parking",
+  "garden",
+  "social-club",
 ] as const;
 export type CoworkingAmenity = (typeof coworkingAmenityIconKeys)[number] | "missing";
 
