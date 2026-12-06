@@ -493,7 +493,20 @@ export type StayCampaign = {
   page: MonthPage;
 };
 
-export type CoworkingAmenity = "wifi" | "booths" | "meeting" | "printing" | "gym" | "events" | "rooftop";
+/** Icons for CHAmenities.iconKey. "missing" marks a key that is empty or not in this list. */
+export const coworkingAmenityIconKeys = [
+  "wifi",
+  "booths",
+  "meeting",
+  "printing",
+  "gym",
+  "events",
+  "rooftop",
+  "coworking",
+  "kitchen",
+  "air-conditioning",
+] as const;
+export type CoworkingAmenity = (typeof coworkingAmenityIconKeys)[number] | "missing";
 
 export type CoworkingPlan = {
   title: string;

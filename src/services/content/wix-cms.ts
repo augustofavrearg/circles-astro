@@ -34,6 +34,7 @@ import {
   hasValidEventDates,
   isCurrentOrUpcomingEvent,
   mapCmsLink,
+  amenityIcons,
   mapCoworkingAmenityIcon,
   mapDeal,
   mapEvent,
@@ -1072,7 +1073,8 @@ export const wixCmsRepository: ContentRepository = {
         hasAccessScope(space, "coliving") &&
         asText(space.status).toLowerCase() !== "hidden",
     );
-    const amenities = (await Promise.all(spaces.map((space) => queryReferences(COLLECTIONS.spaces, space, "amenities")))).flat();
+    // Residents have everything the house lists (CHLocations.amenities).
+    const amenities = await queryReferences(COLLECTIONS.locations, location, "amenities");
     return requireCompleteLifePage({
       ...page,
       spaces: {
@@ -1082,10 +1084,7 @@ export const wixCmsRepository: ContentRepository = {
           text: asText(space.description),
           images: uniqueWixUrls(space.image, space.gallery),
         })),
-        amenities: [...new Map(amenities.map((amenity) => [asText(amenity.amenityKey), amenity])).values()].map((amenity) => ({
-          icon: mapCoworkingAmenityIcon(amenity.iconKey),
-          label: asText(amenity.label),
-        })),
+        amenities: amenityIcons(amenities),
       },
     });
   },
@@ -1101,7 +1100,8 @@ export const wixCmsRepository: ContentRepository = {
         hasAccessScope(space, "coworking") &&
         asText(space.status).toLowerCase() !== "hidden",
     );
-    const amenities = (await Promise.all(spaces.map((space) => queryReferences(COLLECTIONS.spaces, space, "amenities")))).flat();
+    // Coworkers have the part of the house list that the house marks as included in its coworking.
+    const amenities = await queryReferences(COLLECTIONS.locations, location, "coworkingAmenities");
     return requireCompleteCoworkingPage({
       ...composed,
       comingSoon: isComingSoonLocation(location),
@@ -1113,10 +1113,7 @@ export const wixCmsRepository: ContentRepository = {
           text: asText(space.description),
           images: uniqueWixUrls(space.image, space.gallery),
         })),
-        amenities: [...new Map(amenities.map((amenity) => [asText(amenity.amenityKey), amenity])).values()].map((amenity) => ({
-          icon: mapCoworkingAmenityIcon(amenity.iconKey),
-          label: asText(amenity.label),
-        })),
+        amenities: amenityIcons(amenities),
       },
     }, city);
   },

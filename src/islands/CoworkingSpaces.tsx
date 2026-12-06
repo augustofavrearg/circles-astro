@@ -1,9 +1,13 @@
 import {
+  IconAirConditioning,
+  IconAlertTriangle,
   IconBarbell,
+  IconBriefcase,
   IconBuildingSkyscraper,
   IconCalendarEvent,
   IconDeviceLaptop,
   IconPrinter,
+  IconToolsKitchen2,
   IconUsersGroup,
   IconWifi,
 } from "@tabler/icons-react";
@@ -22,6 +26,10 @@ const ICONS: Record<CoworkingAmenity, typeof IconWifi> = {
   gym: IconBarbell,
   events: IconCalendarEvent,
   rooftop: IconBuildingSkyscraper,
+  coworking: IconBriefcase,
+  kitchen: IconToolsKitchen2,
+  "air-conditioning": IconAirConditioning,
+  missing: IconAlertTriangle,
 };
 
 /**
@@ -69,7 +77,14 @@ export function CoworkingSpaces({ eyebrow, items, amenities, cta }: CoworkingPag
               const Icon = ICONS[amenity.icon];
               return (
                 <li key={amenity.label} className="flex items-center gap-1.5">
-                  <Icon size={14} stroke={1.5} aria-hidden />
+                  {amenity.icon === "missing" ? (
+                    // Unknown CHAmenities.iconKey: show the problem instead of a misleading icon.
+                    <span title="Missing icon: check iconKey in Amenities" className="text-red">
+                      <Icon size={14} stroke={1.5} aria-label="Missing icon" />
+                    </span>
+                  ) : (
+                    <Icon size={14} stroke={1.5} aria-hidden />
+                  )}
                   {amenity.label}
                 </li>
               );

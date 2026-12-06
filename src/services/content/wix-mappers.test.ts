@@ -4,6 +4,7 @@ import {
   compareLocations,
   isComingSoonLocation,
   hasAccessScope,
+  amenityIcons,
   mapCoworkingAmenityIcon,
   mapTestimonial,
   locationTestimonials,
@@ -368,11 +369,24 @@ describe("Wix CMS canonical mappers", () => {
     });
   });
 
-  it("normalizes CMS amenity icon aliases and safely handles unknown values", () => {
-    expect(mapCoworkingAmenityIcon("phone-booth")).toBe("booths");
-    expect(mapCoworkingAmenityIcon("meeting_room")).toBe("meeting");
-    expect(mapCoworkingAmenityIcon("briefcase")).toBe("wifi");
+  it("shows icon amenities like the other lists: published only, in sortOrder, without repeats", () => {
+    const wifi = { amenityKey: "wifi", label: "Wi-Fi", iconKey: "wifi", published: true, sortOrder: 30 };
+    const booths = { amenityKey: "booths", label: "Booths", iconKey: "booths", published: true, sortOrder: 10 };
+    const hidden = { amenityKey: "gym", label: "Gym", iconKey: "gym", published: false, sortOrder: 20 };
+    expect(amenityIcons([wifi, hidden, booths, wifi])).toEqual([
+      { icon: "booths", label: "Booths" },
+      { icon: "wifi", label: "Wi-Fi" },
+    ]);
   });
+
+  it("accepts only exact icon keys and marks anything else as missing", () => {
+    expect(mapCoworkingAmenityIcon("booths")).toBe("booths");
+    expect(mapCoworkingAmenityIcon(" Air-Conditioning ")).toBe("air-conditioning");
+    expect(mapCoworkingAmenityIcon("phone-booth")).toBe("missing");
+    expect(mapCoworkingAmenityIcon("briefcase")).toBe("missing");
+    expect(mapCoworkingAmenityIcon("")).toBe("missing");
+  });
+
 });
 
 describe("CHTestimonials", () => {

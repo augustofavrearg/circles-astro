@@ -133,7 +133,13 @@ for (const collection of collections) {
     "CHPartners",
     "CHRooms",
     "CHNavigationItems",
+    "CHAmenities",
+    "CHLocations",
   ].includes(collectionId);
+  // Amenity rules need the referenced amenities, which a query only returns when asked.
+  const healthReferenceFields = includeHealthItems
+    ? { CHLocations: ["amenities", "coworkingAmenities"], CHSpaces: ["amenities"], CHRooms: ["amenities"] }[collectionId] ?? []
+    : [];
   const [permissions, indexes, itemQuery] = await Promise.all([
     optionalRequest(
       `https://www.wixapis.com/wix-data/v1/permissions?data_collection_id=${encodedId}`,
@@ -146,7 +152,7 @@ for (const collection of collections) {
       body: JSON.stringify({
         dataCollectionId: collectionId,
         query: { paging: { limit: includeItems || includeHealthItems ? 100 : 1, offset: 0 } },
-        includeReferencedItems: includedReferenceFields,
+        includeReferencedItems: [...new Set([...includedReferenceFields, ...healthReferenceFields])],
         returnTotalCount: true,
       }),
     }),
@@ -233,8 +239,8 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   const expectedCollections = {
     CHSiteSettings: [11, "key"],
     CHPages: [9, "pageKey"],
-    CHAmenities: [7, "amenityKey"],
-    CHLocations: [21, "name"],
+    CHAmenities: [6, "amenityKey"],
+    CHLocations: [22, "name"],
     CHPeople: [10, "name"],
     CHPrograms: [12, "name"],
     CHStayCampaigns: [8, "name"],
@@ -323,6 +329,61 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     issues.push({ collectionId: "CHNavigationItems", issue: "more-than-one-header-button" });
   }
 
+  // Amenities: the catalogue says what each amenity is (kind shared or room), each house lists the
+  // shared ones it has (residents) and marks the part its coworking includes; rooms add room ones.
+  const amenityKinds = new Map(
+    (byId.get("CHAmenities")?.items ?? []).map((item) => [item.amenityKey, item.kind]),
+  );
+  for (const [amenityKey, kind] of amenityKinds) {
+    if (!["shared", "room"].includes(kind)) {
+      issues.push({ collectionId: "CHAmenities", itemKey: amenityKey, issue: "invalid-amenity-kind" });
+    }
+  }
+  // Shared amenities are shown with an icon; keep in step with coworkingAmenityIconKeys in src/domain/content.ts.
+  const amenityIconKeys = new Set([
+    "wifi", "booths", "meeting", "printing", "gym", "events", "rooftop", "coworking", "kitchen", "air-conditioning",
+  ]);
+  for (const amenity of byId.get("CHAmenities")?.items ?? []) {
+    if (amenity.kind === "shared" && !amenityIconKeys.has(amenity.iconKey)) {
+      issues.push({ collectionId: "CHAmenities", itemKey: amenity.amenityKey, iconKey: amenity.iconKey, issue: "unknown-icon-key" });
+    }
+  }
+  const amenityKeys = (value) =>
+    (Array.isArray(value) ? value : []).map((amenity) => amenity?.amenityKey).filter(Boolean);
+  const houseAmenities = new Map();
+  for (const location of byId.get("CHLocations")?.items ?? []) {
+    const house = amenityKeys(location.amenities);
+    houseAmenities.set(location._id, { keys: new Set(house), comingSoon: location.status === "comingSoon" });
+    const locationIssue = (issue, amenityKey) =>
+      issues.push({ collectionId: "CHLocations", itemKey: location.slug, amenityKey, issue });
+    for (const key of house) {
+      if (amenityKinds.get(key) !== "shared") locationIssue("house-lists-room-amenity", key);
+    }
+    for (const key of amenityKeys(location.coworkingAmenities)) {
+      if (!house.includes(key)) locationIssue("coworking-amenity-not-in-house", key);
+    }
+    if (location.published === true && location.status !== "comingSoon" && house.length === 0) {
+      locationIssue("open-house-without-amenities");
+    }
+  }
+  for (const room of byId.get("CHRooms")?.items ?? []) {
+    for (const key of amenityKeys(room.amenities)) {
+      if (amenityKinds.get(key) !== "room") {
+        issues.push({ collectionId: "CHRooms", itemKey: room.slug, amenityKey: key, issue: "room-uses-shared-amenity" });
+      }
+    }
+  }
+  for (const space of byId.get("CHSpaces")?.items ?? []) {
+    const house = houseAmenities.get(typeof space.location === "object" ? space.location?._id : space.location);
+    // Houses that have not opened yet are completed when they open.
+    if (house?.comingSoon) continue;
+    for (const key of amenityKeys(space.amenities)) {
+      if (!house?.keys.has(key)) {
+        issues.push({ collectionId: "CHSpaces", itemKey: space.slug, amenityKey: key, issue: "space-amenity-not-in-house" });
+      }
+    }
+  }
+
   const pages = byId.get("CHPages")?.items ?? [];
   const stayTemplate = pages.find((item) => item.pageKey === "stay-campaign-template");
   if (!stayTemplate || stayTemplate.published !== true) {
@@ -332,7 +393,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     issues.push({ collectionId: "CHPages", itemKey: "june", issue: "legacy-month-page-present" });
   }
   const spaceItems = byId.get("CHSpaces")?.items ?? [];
-  const approvedAccessScopes = new Set(["coworking", "coliving"]);
+  const approvedAccessScopes = new Set(["coworking", "coliving", "public"]);
   const publishedSpaces = spaceItems.filter((item) => item.published === true);
   if (publishedSpaces.some((item) => !Array.isArray(item.accessScopes) || item.accessScopes.length === 0)) {
     issues.push({ collectionId: "CHSpaces", issue: "published-space-missing-access-scopes" });

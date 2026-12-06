@@ -1,5 +1,7 @@
 import { routes } from "../../config/navigation";
+import { coworkingAmenityIconKeys } from "../../domain/content";
 import type {
+  CoworkingAmenity,
   Deal,
   EventSummary,
   FaqBlock,
@@ -475,31 +477,24 @@ export function mapMembershipPlan(item: WixRecord): MembershipPlan {
   };
 }
 
-const coworkingAmenityIcons = new Set(["wifi", "booths", "meeting", "printing", "gym", "events", "rooftop"] as const);
-type CoworkingAmenityIcon = (typeof coworkingAmenityIcons extends Set<infer T> ? T : never);
+const coworkingAmenityIcons = new Set<string>(coworkingAmenityIconKeys);
 
-/** Keeps editor-friendly Wix icon keys inside the finite icon vocabulary used by the UI. */
-export function mapCoworkingAmenityIcon(value: unknown): CoworkingAmenityIcon {
-  const key = asText(value).toLowerCase().replaceAll(/[-_\s]/g, "");
-  const aliases: Record<string, CoworkingAmenityIcon> = {
-    wifi: "wifi",
-    highspeedwifi: "wifi",
-    booth: "booths",
-    booths: "booths",
-    phonebooth: "booths",
-    meeting: "meeting",
-    meetingroom: "meeting",
-    printing: "printing",
-    printer: "printing",
-    gym: "gym",
-    fitness: "gym",
-    event: "events",
-    events: "events",
-    rooftop: "rooftop",
-    terrace: "rooftop",
-  };
-  const mapped = aliases[key];
-  return mapped && coworkingAmenityIcons.has(mapped) ? mapped : "wifi";
+/** Amenities shown with an icon (Coworking, Life @ Circles): same visibility and order as amenityLabels. */
+export function amenityIcons(records: WixRecord[]) {
+  const unique = new Map(
+    records
+      .filter((amenity) => asBoolean(amenity.published) && asText(amenity.label))
+      .map((amenity) => [asText(amenity.amenityKey) || asText(amenity.label), amenity]),
+  );
+  return [...unique.values()]
+    .sort((left, right) => Number(left.sortOrder ?? 0) - Number(right.sortOrder ?? 0))
+    .map((amenity) => ({ icon: mapCoworkingAmenityIcon(amenity.iconKey), label: asText(amenity.label) }));
+}
+
+/** Exact keys only: an unknown or empty iconKey shows a warning instead of a wrong icon. */
+export function mapCoworkingAmenityIcon(value: unknown): CoworkingAmenity {
+  const key = asText(value).trim().toLowerCase();
+  return coworkingAmenityIcons.has(key) ? (key as CoworkingAmenity) : "missing";
 }
 
 function dateLabel(value: unknown): string {
