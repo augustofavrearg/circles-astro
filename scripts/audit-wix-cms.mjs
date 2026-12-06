@@ -132,6 +132,7 @@ for (const collection of collections) {
     "CHSectionItems",
     "CHPartners",
     "CHRooms",
+    "CHNavigationItems",
   ].includes(collectionId);
   const [permissions, indexes, itemQuery] = await Promise.all([
     optionalRequest(
@@ -240,7 +241,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHPageSections: [28, "sectionKey"],
     CHSectionItems: [22, "itemKey"],
     CHSocialLinks: [5, "label"],
-    CHNavigationItems: [15, "label"],
+    CHNavigationItems: [12, "label"],
     CHSpaces: [24, "title"],
     CHRooms: [18, "name"],
     CHEvents: [19, "title"],
@@ -289,6 +290,37 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   }
   if (stayCampaignItems.some((item) => Boolean(item.page))) {
     issues.push({ collectionId: "CHStayCampaigns", issue: "legacy-page-reference-must-be-empty" });
+  }
+
+  // Navigation: one record per link, placed with inHeader and footerColumn.
+  const navigationItems = byId.get("CHNavigationItems")?.items ?? [];
+  const navigationKeys = new Set(navigationItems.map((item) => item.itemKey));
+  if (navigationKeys.size !== navigationItems.length) {
+    issues.push({ collectionId: "CHNavigationItems", issue: "duplicate-item-key" });
+  }
+  for (const item of navigationItems) {
+    const navigationIssue = (issue) =>
+      issues.push({ collectionId: "CHNavigationItems", itemKey: item.itemKey, issue });
+    if (item.footerColumn && !["main", "extras", "legal"].includes(item.footerColumn)) {
+      navigationIssue("invalid-footer-column");
+    }
+    if (!["active", "comingSoon"].includes(item.status)) navigationIssue("invalid-status");
+    if (item.parentKey) {
+      if (!navigationKeys.has(item.parentKey)) navigationIssue("missing-parent");
+      if (item.inHeader || item.footerColumn || item.isButton) navigationIssue("child-with-placement");
+    } else if (item.published === true && !item.inHeader && !item.footerColumn) {
+      navigationIssue("published-without-placement");
+    }
+    if (item.isButton && !item.inHeader) navigationIssue("button-outside-header");
+    if (item.status === "active" && !item.routeKey && !item.externalUrl) {
+      navigationIssue("link-without-destination");
+    }
+  }
+  const headerButtons = navigationItems.filter(
+    (item) => item.published === true && item.inHeader && item.isButton,
+  );
+  if (headerButtons.length > 1) {
+    issues.push({ collectionId: "CHNavigationItems", issue: "more-than-one-header-button" });
   }
 
   const pages = byId.get("CHPages")?.items ?? [];

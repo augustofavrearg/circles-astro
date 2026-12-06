@@ -348,27 +348,23 @@ describe("Wix CMS canonical mappers", () => {
   });
 
   it("maps CMS navigation status and route keys", () => {
-    expect(mapNavigationItem({ label: "News", status: "link", routeKey: "news" })).toEqual({
+    expect(mapNavigationItem({ label: "News", status: "active", routeKey: "news" })).toEqual({
       status: "link",
       label: "News",
       href: "/posts",
-      image: undefined,
       menuLabel: undefined,
       children: undefined,
     });
-    expect(mapNavigationItem({ label: "Spa Andorra", status: "comingSoon", badge: "Coming soon" })).toEqual({
+    expect(mapNavigationItem({ label: "Spa Andorra", status: "comingSoon" })).toEqual({
       status: "comingSoon",
       label: "Spa Andorra",
       badge: "Coming soon",
-      image: undefined,
     });
-    expect(mapNavigationItem({ label: "Barcelona rooms", status: "link", routeKey: "rooms", routeParam: "barcelona" })).toEqual({
-      status: "link",
-      label: "Barcelona rooms",
+    expect(mapNavigationItem({ label: "Barcelona rooms", status: "active", routeKey: "rooms", routeParam: "barcelona" })).toMatchObject({
       href: "/rooms/barcelona",
-      image: undefined,
-      menuLabel: undefined,
-      children: undefined,
+    });
+    expect(mapNavigationItem({ label: "Partner", status: "active", externalUrl: "https://example.com/" })).toMatchObject({
+      href: "https://example.com/",
     });
   });
 

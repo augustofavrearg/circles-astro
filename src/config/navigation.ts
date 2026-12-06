@@ -67,7 +67,7 @@ const community: NavigationItem = {
 
 const happeningNow: NavigationItem = {
   status: "link",
-  label: "Events",
+  label: "Happening now",
   href: routes.events,
   children: [
     { status: "link", label: "All events", href: routes.events },
@@ -76,97 +76,27 @@ const happeningNow: NavigationItem = {
   ],
 };
 
-const about: NavigationItem = {
-  status: "link",
-  label: "About",
-  href: routes.whatIsCircles,
-  children: [
-    { status: "link", label: "What is Circles", href: routes.whatIsCircles },
-    { status: "link", label: "Team", href: routes.team },
-    { status: "link", label: "For Investors", href: routes.forInvestors },
-    { status: "link", label: "Partnerships", href: routes.partnerships },
-    { status: "link", label: "Ambassadors", href: routes.ambassadors },
-  ],
-};
-
 const dealsNavigation = { status: "link", label: "Deals", href: routes.deals } as const;
-
-/** Posts stay reachable from the footer ("News") but are not part of the header navbar. */
-export function withoutPostsNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
-  return items.filter((item) => !(item.status === "link" && item.href === routes.posts));
-}
-
-/**
- * Header adjustments while the site is pre-launch: memberships are still in development (no header
- * link), "Events" reads "Happening now", and houses not open yet are listed in its menu as
- * Coming soon (e.g. "Andorra").
- */
-export function withLaunchNavigation(items: readonly NavigationItem[], comingSoonPlaces: readonly string[] = []): readonly NavigationItem[] {
-  return items
-    .filter((item) => !(item.status === "link" && item.href === routes.memberships))
-    .map((item) => {
-      if (item.status !== "link" || item.href !== routes.events) return item;
-      const children = item.children ?? [];
-      const soon = comingSoonPlaces
-        .filter((place) => !children.some((child) => child.label.toLowerCase().startsWith(place.toLowerCase())))
-        .map((place): NavigationItem => ({ status: "comingSoon", label: place, badge: "Coming soon" }));
-      return { ...item, label: "Happening now", children: [...children, ...soon] };
-    });
-}
-
-/** "About" sits at the top of the footer Extras (with its Team, Partnerships… pages), not in Main. */
-export function withAboutInFooterExtras(
-  main: readonly NavigationItem[],
-  extras: readonly NavigationItem[],
-): { main: readonly NavigationItem[]; extras: readonly NavigationItem[] } {
-  const isAbout = (item: NavigationItem) => item.status === "link" && (item.href === routes.whatIsCircles || item.label.toLowerCase() === "about");
-  const about = main.find(isAbout);
-  if (!about || extras.some(isAbout)) return { main: main.filter((item) => !isAbout(item)), extras };
-  const { children: _children, ...link } = about as NavigationItem & { children?: unknown };
-  return { main: main.filter((item) => !isAbout(item)), extras: [link as NavigationItem, ...extras] };
-}
-
-export function withDealsNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
-  if (items.some((item) => item.status === "link" && item.href === routes.deals)) return items;
-  return [...items, dealsNavigation];
-}
-
-const ambassadorsNavigation = { status: "link", label: "Ambassadors", href: routes.ambassadors } as const;
-
-export function withAmbassadorsFooterNavigation(items: readonly NavigationItem[]): readonly NavigationItem[] {
-  if (items.some((item) => item.status === "link" && item.href === routes.ambassadors)) return items;
-
-  const investorsIndex = items.findIndex((item) => item.status === "link" && item.href === routes.forInvestors);
-  if (investorsIndex < 0) return [...items, ambassadorsNavigation];
-  return [...items.slice(0, investorsIndex + 1), ambassadorsNavigation, ...items.slice(investorsIndex + 1)];
-}
-
-const primary = [
-  coliving,
-  coworking,
-  community,
-  happeningNow,
-  about,
-  dealsNavigation,
-] satisfies readonly NavigationItem[];
 
 export const bookStayLink = { status: "link", label: "Book a Stay", href: routes.rooms } as const;
 
+/** Sample menu for fixtures, and the fallback when the CMS menu cannot be read. */
 export const siteNavigation: SiteNavigation = {
   header: {
     locations,
-    primary,
+    primary: [coliving, coworking, happeningNow, dealsNavigation],
     actions: {
       book: bookStayLink,
     },
   },
   footer: {
-    main: [...primary, bookStayLink],
+    main: [coliving, coworking, community, happeningNow, dealsNavigation, bookStayLink],
     extras: [
+      { status: "link", label: "About", href: routes.whatIsCircles },
       { status: "link", label: "Team", href: routes.team },
       { status: "link", label: "Partnerships", href: routes.partnerships },
       { status: "link", label: "For investors", href: routes.forInvestors },
-      ambassadorsNavigation,
+      { status: "link", label: "Ambassadors", href: routes.ambassadors },
       { status: "link", label: "News", href: routes.posts },
     ],
     legal: [

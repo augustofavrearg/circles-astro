@@ -546,25 +546,18 @@ export function mapSpace(item: WixRecord, location?: WixRecord): Space & { size:
   };
 }
 
+/** `menuLabel` is not a CMS field: the navigation builder sets it on the house menus. */
 export function mapNavigationItem(item: WixRecord, children: readonly NavigationItem[] = []): NavigationItem {
   const label = asText(item.label);
   const status = asText(item.status).toLowerCase().replaceAll("-", "");
   if (status === "hidden") return { status: "hidden", label };
-  if (status === "comingsoon") {
-    return {
-      status: "comingSoon",
-      label,
-      badge: asText(item.badge) || undefined,
-      image: wixUrl(item.image) || undefined,
-    };
-  }
-  const href = resolveCmsHref(item.routeKey, item.routeParam, item.anchor, item.externalUrl);
+  if (status === "comingsoon") return { status: "comingSoon", label, badge: "Coming soon" };
+  const href = resolveCmsHref(item.routeKey, item.routeParam, undefined, item.externalUrl);
   if (!href) return { status: "hidden", label };
   return {
     status: "link",
     label,
     href,
-    image: wixUrl(item.image) || undefined,
     menuLabel: asText(item.menuLabel) || undefined,
     children: children.length ? children : undefined,
   };

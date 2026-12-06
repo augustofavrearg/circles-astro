@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routes, siteNavigation, withAmbassadorsFooterNavigation, withDealsNavigation, withoutPostsNavigation } from "./navigation";
+import { routes, siteNavigation } from "./navigation";
 
 describe("site navigation", () => {
   it("does not expose an authentication action", () => {
@@ -11,7 +11,7 @@ describe("site navigation", () => {
     const links = siteNavigation.header.primary.filter((item) => item.status === "link");
     expect(links.every((item) => !item.href.includes("#"))).toBe(true);
     expect(links.find((item) => item.label === "Coliving")?.href).toBe(routes.location("barcelona"));
-    expect(links.find((item) => item.label === "Events")?.href).toBe(routes.events);
+    expect(links.find((item) => item.label === "Happening now")?.href).toBe(routes.events);
     expect(links.some((item) => item.href === routes.posts)).toBe(false);
     expect(links.find((item) => item.label === "Deals")?.href).toBe(routes.deals);
     expect(siteNavigation.header.primary
@@ -40,6 +40,7 @@ describe("site navigation", () => {
     });
     expect(siteNavigation.footer.extras.some((item) => item.label.toLowerCase().includes("co-owner"))).toBe(false);
     expect(siteNavigation.footer.extras.map((item) => item.label)).toEqual([
+      "About",
       "Team",
       "Partnerships",
       "For investors",
@@ -49,48 +50,16 @@ describe("site navigation", () => {
     expect(siteNavigation.footer.legal.every((item) => item.status === "link")).toBe(true);
   });
 
-  it("adds Ambassadors after For investors to CMS footer navigation without duplicating it", () => {
-    const cmsNavigation = [
-      { status: "link", label: "Team", href: routes.team },
-      { status: "link", label: "Partnerships", href: routes.partnerships },
-      { status: "link", label: "For investors", href: routes.forInvestors },
-      { status: "link", label: "News", href: routes.posts },
-    ] as const;
-
-    expect(withAmbassadorsFooterNavigation(cmsNavigation).map((item) => item.label)).toEqual([
-      "Team",
-      "Partnerships",
-      "For investors",
-      "Ambassadors",
-      "News",
-    ]);
-    expect(withAmbassadorsFooterNavigation(withAmbassadorsFooterNavigation(cmsNavigation)).filter((item) => item.label === "Ambassadors")).toHaveLength(1);
+  it("keeps Community and About out of the header", () => {
+    const labels = siteNavigation.header.primary.map((item) => item.label);
+    expect(labels).not.toContain("Community");
+    expect(labels).not.toContain("About");
+    expect(siteNavigation.footer.main.map((item) => item.label)).toContain("Community");
   });
 
-  it("removes Posts from CMS header navigation", () => {
-    const cmsNavigation = [
-      { status: "link", label: "Community", href: routes.lifeAtCircles },
-      { status: "link", label: "Happening Now", href: routes.events },
-      { status: "link", label: "Posts", href: routes.posts },
-      { status: "link", label: "About", href: routes.whatIsCircles },
-    ] as const;
-
-    expect(withoutPostsNavigation(cmsNavigation).map((item) => item.label)).toEqual([
-      "Community",
-      "Happening Now",
-      "About",
-    ]);
-  });
-
-  it("adds Deals to CMS navigation without duplicating it", () => {
-    const cmsNavigation = [
-      { status: "link", label: "About", href: routes.whatIsCircles },
-    ] as const;
-
-    expect(withDealsNavigation(cmsNavigation)).toEqual([
-      ...cmsNavigation,
-      { status: "link", label: "Deals", href: routes.deals },
-    ]);
-    expect(withDealsNavigation(withDealsNavigation(cmsNavigation)).filter((item) => item.label === "Deals")).toHaveLength(1);
+  it("lists only events in Happening now; Coming soon houses stay in the house menus", () => {
+    const events = siteNavigation.header.primary.find((item) => item.label === "Happening now");
+    expect(events?.status === "link" && events.children?.every((item) => item.status === "link")).toBe(true);
+    expect(siteNavigation.header.locations.some((item) => item.status === "comingSoon")).toBe(true);
   });
 });

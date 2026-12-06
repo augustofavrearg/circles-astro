@@ -62,7 +62,8 @@ import {
   isComingSoonLocation,
 } from "./wix-mappers";
 import { withWhatsAppSocial } from "@/lib/whatsapp";
-import { routes, siteNavigation, withAmbassadorsFooterNavigation, withAboutInFooterExtras, withDealsNavigation, withLaunchNavigation, withoutPostsNavigation } from "@/config/navigation";
+import { routes } from "@/config/navigation";
+import { buildSiteNavigation } from "./wix-navigation";
 import { pageTitle } from "@/config/page-title";
 import type { NavigationItem, SiteNavigation } from "@/domain/navigation";
 import { getBlogPost, getBlogPostsPage, getLatestBlogPosts } from "./wix-blog";
@@ -752,103 +753,6 @@ async function requirePage<T>(identity: PageIdentity): Promise<T> {
   return page;
 }
 
-function navigationArea(item: WixRecord): string {
-  return asText(item.area).toLowerCase().replaceAll(/[-_\s]/g, "");
-}
-
-function isRouteFamily(item: NavigationItem, route: string): boolean {
-  return item.status === "link" && (item.href === route || item.href.startsWith(`${route}/`));
-}
-
-function normalizeCmsPrimaryNavigation(items: readonly NavigationItem[], coworkingItems: readonly NavigationItem[]): readonly NavigationItem[] {
-  const withoutRooms = items.filter((item) => !isRouteFamily(item, routes.rooms));
-  if (withoutRooms.some((item) => isRouteFamily(item, "/coworking"))) return withoutRooms;
-
-  const fallbackCoworking = siteNavigation.header.primary.find((item) => isRouteFamily(item, "/coworking"));
-  if (!fallbackCoworking || fallbackCoworking.status !== "link") return withoutRooms;
-  const children = coworkingItems.length ? coworkingItems : fallbackCoworking.children;
-  const firstAvailable = children?.find((item) => item.status === "link");
-  const coworking: NavigationItem = {
-    ...fallbackCoworking,
-    href: firstAvailable?.status === "link" ? firstAvailable.href : fallbackCoworking.href,
-    children,
-  };
-  const colivingIndex = withoutRooms.findIndex((item) => isRouteFamily(item, "/locations"));
-  if (colivingIndex < 0) return [coworking, ...withoutRooms];
-  return [...withoutRooms.slice(0, colivingIndex + 1), coworking, ...withoutRooms.slice(colivingIndex + 1)];
-}
-
-function buildNavigation(records: WixRecord[], locations: WixRecord[], pages: WixRecord[]): SiteNavigation {
-  const byParent = Map.groupBy(records, (item) => asText(item.parentKey));
-  const locationItems = locations
-    .map(mapLocationNavigationItem)
-    .filter((item): item is NavigationItem => Boolean(item));
-  const coworkingLocations = new Set(
-    pages
-      .filter((page) => asText(page.routeKey) === "coworking")
-      .map((page) => asText(page.routeParam))
-      .filter(Boolean),
-  );
-  const coworkingItems = locations
-    .map((location) => mapCoworkingLocationNavigationItem(location, coworkingLocations.has(asText(location.slug))))
-    .filter((item): item is NavigationItem => Boolean(item));
-  const mapTree = (item: WixRecord): NavigationItem => {
-    const rootHeaderItem = !asText(item.parentKey) && ["headerprimary", "header"].includes(navigationArea(item));
-    const routeKey = asText(item.routeKey);
-    const isColiving = rootHeaderItem && routeKey === "location";
-    const isCoworking = rootHeaderItem && routeKey === "coworking";
-    const mappedItem = isColiving
-      ? { ...item, label: "Coliving", menuLabel: "Coliving at" }
-      : isCoworking
-        ? { ...item, label: "Coworking", menuLabel: "Coworking at" }
-        : item;
-    const children = isColiving && locationItems.length > 0
-      ? locationItems
-      : isCoworking && coworkingItems.length > 0
-        ? coworkingItems
-        : (byParent.get(asText(item.itemKey)) ?? []).map(mapTree);
-    return mapNavigationItem(mappedItem, children);
-  };
-  const roots = records.filter((item) => !asText(item.parentKey));
-  const comingSoonPlaces = locations
-    .filter((location) => asBoolean(location.published) && isComingSoonLocation(location))
-    .map((location) => asText(location.shortName) || asText(location.city))
-    .filter(Boolean);
-  const inAreas = (...areas: string[]) => roots.filter((item) => areas.includes(navigationArea(item))).map(mapTree);
-  const cmsPrimary = normalizeCmsPrimaryNavigation(inAreas("headerprimary", "header"), coworkingItems);
-  const primary = cmsPrimary.length
-    ? withDealsNavigation(withLaunchNavigation(withoutPostsNavigation(cmsPrimary), comingSoonPlaces))
-    : withLaunchNavigation(siteNavigation.header.primary, comingSoonPlaces);
-  const headerLocations = inAreas("headerlocations");
-  const derivedLocations = roots
-    .filter((item) => asText(item.routeKey) === "location")
-    .map(mapTree);
-  const findAction = (key: string) => {
-    const record = roots.find((item) => navigationArea(item) === "headeraction" && asText(item.itemKey).toLowerCase().includes(key));
-    return record ? mapTree(record) : undefined;
-  };
-  const footerMain = inAreas("footermain");
-  const footerExtras = inAreas("footerextras", "footer");
-  const footerLegal = inAreas("footerlegal");
-
-  return {
-    header: {
-      locations: locationItems.length ? locationItems : headerLocations.length ? headerLocations : derivedLocations.length ? derivedLocations : siteNavigation.header.locations,
-      primary,
-      actions: {
-        book: findAction("book") ?? siteNavigation.header.actions.book,
-      },
-    },
-    footer: {
-      ...withAboutInFooterExtras(
-        footerMain.length ? footerMain : siteNavigation.footer.main,
-        withAmbassadorsFooterNavigation(footerExtras.length ? footerExtras : siteNavigation.footer.extras),
-      ),
-      legal: footerLegal.length ? footerLegal : siteNavigation.footer.legal,
-    },
-  };
-}
-
 async function loadCmsHomePage(): Promise<HomePage> {
   const [composedPage, locations, spaces, eventRecords, testimonials, featuredPosts] = await Promise.all([
     requirePage<Partial<HomePage>>({ pageKey: "home" }),
@@ -1102,7 +1006,7 @@ async function loadSiteSettings() {
   return {
     ...mapped,
     socials: withWhatsAppSocial(mapped.socials),
-    navigation: buildNavigation(navigation, locations, pages),
+    navigation: buildSiteNavigation(navigation, locations, pages),
   };
 }
 
