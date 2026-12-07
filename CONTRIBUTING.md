@@ -83,32 +83,11 @@ add a field, update both. Architecture decisions are in
 
 **Today:** each room in the `CHRooms` collection has a `bookingUrl`, and "Book now"
 opens it. There is no API connection: no availability, prices or payments.
-
-| Part | File |
-|---|---|
-| Provider interface and `Room` type | `src/domain/booking.ts` |
-| Cloudbeds adapter and tests | `src/services/booking/cloudbeds.ts` |
-| Dates and guests from the URL (`Stay`) | `src/lib/booking-search.ts` |
-| Search bar | `src/islands/BookingSearch.tsx` |
-| Room card | `src/components/sections/shared/RoomCard.astro` |
-| Pages that create the provider | `src/pages/rooms/[city].astro`, `src/pages/locations/[city].astro`, and its `stays/[period].astro` |
-
-**Known gaps:**
-
-- The room records still hold the generic `https://hotels.cloudbeds.com/` address
-  instead of each room's booking link.
-- The dates and guests a visitor chooses are not passed to Cloudbeds:
-  `getRedirect(room)` does not receive the `Stay`.
-- `CLOUDBEDS_ALLOWED_ORIGIN` is read through `import.meta.env`, so it is fixed at
-  build time. In the build inspected on 2026-12-04 it was `undefined`, which turns the
-  origin check off. Read it at request time, as `src/config/seo-env.ts` does.
-
-**Check the links:** run `npm run dev:wix`, open `/rooms/barcelona`, choose dates and
-follow "Book now" on each room. The links come from `CHRooms.bookingUrl`; send the
-Website Lead any that must change.
-
-Any future API key must stay on the server. Variables starting with `PUBLIC_` are sent
-to the browser.
+The current gaps, implementation map, CTA boundaries, acceptance criteria and required
+tests are maintained in the canonical
+[Cloudbeds booking handoff](docs/integrations/cloudbeds.md). Follow that document before
+changing a booking action. Do not connect event, coworking or disabled application-form
+buttons to Cloudbeds as part of the room-booking integration.
 
 ### Newsletter
 

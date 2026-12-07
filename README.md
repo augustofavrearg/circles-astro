@@ -340,6 +340,9 @@ chooses a room and follows its CMS-managed `bookingUrl` to Cloudbeds. Set
 The fixture URLs intentionally point only to the Cloudbeds host. Replace them with the
 real room-specific links before any production release.
 
+Implementation scope, CTA boundaries, acceptance criteria and verification steps are in
+the [Cloudbeds booking handoff](docs/integrations/cloudbeds.md).
+
 ## WhatsApp
 
 Customer-facing WhatsApp actions use direct `wa.me` links instead of short links. The

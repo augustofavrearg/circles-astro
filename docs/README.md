@@ -27,6 +27,7 @@ No source replaces another. A Figma frame does not approve business facts, Wix d
 | Document | Lifecycle role | Status |
 |---|---|---|
 | [`decisions/0001-content-model-and-routing-baseline.md`](decisions/0001-content-model-and-routing-baseline.md) | Architecture decision | accepted |
+| [`integrations/cloudbeds.md`](integrations/cloudbeds.md) | Integration handoff and acceptance contract | active |
 | [`technical-review-playbook.md`](technical-review-playbook.md) | Review runbook | active |
 | [`reference/design-sources.md`](reference/design-sources.md) | Figma traceability reference | active |
 
