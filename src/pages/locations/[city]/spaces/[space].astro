@@ -1,9 +1,7 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Button from "@/components/ui/Button.astro";
-import Faq from "@/components/sections/shared/Faq.astro";
 import Newsletter from "@/components/sections/shared/Newsletter.astro";
-import Media from "@/components/ui/Media.astro";
 import { LocationSpaceGallery } from "@/islands/LocationSpaceGallery";
 import { routes } from "@/config/navigation";
 import { getContentRepository } from "@/services/content/repository";
@@ -89,17 +87,5 @@ const glanceItems = [
     </div>
   </section>
 
-  {page.story && (
-    <section class="grid bg-surface lg:grid-cols-2">
-      <div class="px-4 py-20 lg:px-12 lg:py-28">
-        {page.story.eyebrow && <p class="text-detail uppercase">{page.story.eyebrow}</p>}
-        <h2 class="mt-4 font-display text-[2.75rem] leading-[1.05] lg:text-[4.5rem]">{page.story.title}</h2>
-        <p class="mt-8 max-w-[620px] whitespace-pre-line text-[0.9375rem] leading-[1.5]">{page.story.text}</p>
-      </div>
-      <div class="relative min-h-[480px]"><Media src={page.story.image} alt="" placeholderTone="yellow" /></div>
-    </section>
-  )}
-
-  {page.faq && <Faq {...page.faq} centered uppercase={false} />}
   <Newsletter newsletter={settings.newsletter} class="mt-20" />
 </SiteLayout>

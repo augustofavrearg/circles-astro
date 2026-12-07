@@ -9,9 +9,9 @@ Each Circles House location can offer a different set of public experiences and 
 
 ## Decision
 
-`CHSpaces` remains the canonical source for physical spaces, services, and location-specific experiences. A record becomes publicly discoverable only when it is published, is not hidden, has `discoverable = true`, and defines a location-scoped `routeSlug`.
+`CHSpaces` remains the canonical source for physical spaces, services, and location-specific experiences. A record becomes publicly discoverable only when it is published, has `discoverable = true`, and defines a location-scoped `routeSlug`. `status` is `active` or `comingSoon`; hiding a space is done with `published`.
 
-The canonical route is `/locations/:location/spaces/:routeSlug`. The combination of `location + routeSlug` must be unique. Location pages list their discoverable spaces automatically. An optional reference to `CHPages` can add editorial story, FAQ, and SEO composition, but the base `CHSpaces` record is sufficient to render a complete detail page.
+The canonical route is `/locations/:location/spaces/:routeSlug`. The combination of `location + routeSlug` must be unique. Location pages list their discoverable spaces automatically. The `CHSpaces` record alone renders the complete detail page. (An optional `CHPages` reference for extra story, FAQ and SEO was planned but never used, and was removed on 2026-12-07.)
 
 Amenities are not standalone service pages and do not replace `CHSpaces`. How amenities are listed per house, coworking, room and space is defined in [ADR 0008](0008-amenities-house-catalogue.md), which supersedes the earlier "reusable attribute vocabulary" wording.
 

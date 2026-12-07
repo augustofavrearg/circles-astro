@@ -250,7 +250,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHSectionItems: [22, "itemKey"],
     CHSocialLinks: [5, "label"],
     CHNavigationItems: [12, "label"],
-    CHSpaces: [24, "title"],
+    CHSpaces: [18, "title"],
     CHRooms: [18, "name"],
     CHEvents: [19, "title"],
     CHDeals: [13, "title"],
@@ -415,6 +415,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   if (pages.some((item) => item.pageKey === "june")) {
     issues.push({ collectionId: "CHPages", itemKey: "june", issue: "legacy-month-page-present" });
   }
+  const referenceIdOf = (value) => (value && typeof value === "object" ? value._id : value) || "";
   const spaceItems = byId.get("CHSpaces")?.items ?? [];
   const approvedAccessScopes = new Set(["coworking", "coliving", "public"]);
   const publishedSpaces = spaceItems.filter((item) => item.published === true);
@@ -435,8 +436,24 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   if (new Set(spaceRoutes).size !== spaceRoutes.length) {
     issues.push({ collectionId: "CHSpaces", issue: "duplicate-location-route-slug" });
   }
-  if (discoverableSpaces.some((item) => String(item.status ?? "").toLowerCase() === "hidden")) {
-    issues.push({ collectionId: "CHSpaces", issue: "discoverable-space-is-hidden" });
+  // CHSpaces.status is a fixed list (`active`, `comingSoon`); a space is hidden with `published`.
+  const spaceStatuses = ["active", "comingSoon"];
+  const spaceStatusField = byId.get("CHSpaces")?.fields?.find((field) => field.key === "status");
+  const allowedSpaceStatuses = spaceStatusField?.typeMetadata?.text?.enumValues?.values ?? [];
+  if (allowedSpaceStatuses.length !== spaceStatuses.length || !spaceStatuses.every((value) => allowedSpaceStatuses.includes(value))) {
+    issues.push({ collectionId: "CHSpaces", fieldKey: "status", issue: "status-options-not-fixed", expected: spaceStatuses, actual: allowedSpaceStatuses });
+  }
+  const spaceOrderByHouse = new Map();
+  for (const space of publishedSpaces) {
+    const spaceIssue = (issue) => issues.push({ collectionId: "CHSpaces", itemKey: space.slug, issue });
+    if (!spaceStatuses.includes(space.status)) spaceIssue("invalid-status");
+    if (!String(space.categoryLabel ?? "").trim()) spaceIssue("missing-category-label");
+    // The button needs both its text and its destination.
+    if (Boolean(String(space.ctaLabel ?? "").trim()) !== Boolean(String(space.externalUrl ?? "").trim())) spaceIssue("incomplete-cta");
+    // Stay campaigns show a house's first three spaces by sortOrder, so the order must be unambiguous.
+    const key = `${referenceIdOf(space.location)}:${space.sortOrder}`;
+    if (spaceOrderByHouse.has(key)) spaceIssue("duplicate-sort-order-in-house");
+    spaceOrderByHouse.set(key, space.slug);
   }
 
   const pageSections = byId.get("CHPageSections")?.items ?? [];
@@ -574,7 +591,6 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   }
   // A house manager is a CHPeople record of one house. Changing managers means unpublishing the
   // previous one and publishing the new one: only one may be published per house.
-  const referenceIdOf = (value) => (value && typeof value === "object" ? value._id : value) || "";
   const locationIds = new Set((byId.get("CHLocations")?.items ?? []).map((location) => location._id));
   const managersByLocation = new Map();
   for (const person of byId.get("CHPeople")?.items ?? []) {

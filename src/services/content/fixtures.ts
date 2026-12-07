@@ -114,41 +114,37 @@ export const homePageFixture: HomePage = {
     title: "A more meaningful way to live, work, and connect.",
     spaces: [
       {
-        size: "small",
         category: "Wellness",
         title: "Spa · Coming Soon",
         description: "Thermal circuits, breathwork and cold exposure designed to restore energy and clarity.",
-        access: "Public",
+        access: "Open to everyone",
         address: "Andorra la Vella, Andorra",
         image: "/images/locations/andorra/spa-pool.png",
         comingSoon: true,
       },
       {
-        size: "large",
         category: "Coworking space",
         title: "Circles House Barcelona",
         description: "A home in the hills where focused work and honest community coexist.",
-        access: "Members only",
+        access: "Residents & coworkers",
         address: "Vallvidrera, Barcelona",
         image: "/images/locations/barcelona/house-exterior.png",
         details: barcelonaDetails,
       },
       {
-        size: "medium",
         category: "Culinary experience",
         title: "Restaurant Andorra",
         description: "Local produce, biodynamic methods and a table built for conversation.",
-        access: "Public",
+        access: "Open to everyone",
         address: "Andorra la Vella, Andorra",
         image: "/images/locations/andorra/restaurant-kitchen.png",
         comingSoon: true,
       },
       {
-        size: "small",
         category: "Events",
         title: "Rooftop",
         description: "Cinema, dinners and ideas above the city.",
-        access: "Members only",
+        access: "Residents & coworkers",
         address: "Vallvidrera, Barcelona",
         image: "/images/locations/barcelona/rooftop-community.png",
       },
@@ -163,7 +159,7 @@ export const homePageFixture: HomePage = {
       {
         ...eventDate,
         city: "Barcelona",
-        access: "Members only",
+        access: "Residents & coworkers",
         title: "Movie Night",
         description:
           "Join us for a cozy Rooftop Movie Night exclusively for Circles House members! Relax and unwind with a film, great company, and snacks. This is a great chance to connect with fellow members while enjoying a laid-back evening.",
@@ -172,7 +168,7 @@ export const homePageFixture: HomePage = {
       {
         ...eventDate,
         city: "Barcelona",
-        access: "Public",
+        access: "Open to everyone",
         title: "HIIT Workout",
         description: "A high-energy session led by guest instructor Raluca Andreea.",
         image: "/images/events/barcelona/hiit-workout.jpg",
@@ -180,7 +176,7 @@ export const homePageFixture: HomePage = {
       {
         ...eventDate,
         city: "Andorra",
-        access: "Public",
+        access: "Open to everyone",
         title: "Spanish Conversation Club",
         description: "Practice Spanish and meet an international community of founders and creatives.",
         image: "/images/events/barcelona/spanish-conversation-club.jpg",
@@ -641,9 +637,9 @@ export const membershipsPageFixture: MembershipsPage = {
 
 // Shared cards used by the reusable stay campaign template.
 const juneSpaces: MonthPage["space"]["spaces"] = [
-  { size: "large", category: "Coworking space", title: "Hot desks", access: "Members only" },
-  { size: "medium", category: "Coliving space", title: "Cabins", access: "Members only" },
-  { size: "small", category: "Health", title: "Gyms", access: "Members only" },
+  { category: "Coworking space", title: "Hot desks", access: "Residents & coworkers" },
+  { category: "Coliving space", title: "Cabins", access: "Residents & coworkers" },
+  { category: "Health", title: "Gyms", access: "Residents & coworkers" },
 ];
 
 export const stayCampaignTemplateFixture: MonthPage = {
@@ -916,7 +912,7 @@ export const locationSpacesFixture: LocationSpacePage[] = [
     category: "Community space",
     title: "Kitchen",
     description: "A shared kitchen for preparing meals, taking a break and connecting with the community throughout the day.",
-    access: "Members only",
+    access: "Residents & coworkers",
     status: "active",
     href: "/locations/barcelona/spaces/kitchen",
     seo: { title: "Kitchen · Circles House Barcelona", description: "Explore the shared kitchen at Circles House Barcelona." },
@@ -936,7 +932,7 @@ export const locationSpacesFixture: LocationSpacePage[] = [
     category: "Events",
     title: "Rooftop",
     description: "Cinema, dinners and ideas above the city.",
-    access: "Members only",
+    access: "Residents & coworkers",
     status: "active",
     href: "/locations/barcelona/spaces/rooftop",
     seo: { title: "Rooftop · Circles House Barcelona", description: "Cinema, dinners and ideas above Barcelona." },
@@ -950,7 +946,7 @@ export const locationSpacesFixture: LocationSpacePage[] = [
     category: "Culinary experience",
     title: "Restaurant Andorra",
     description: "Local produce, biodynamic methods and a table built for conversation.",
-    access: "Public",
+    access: "Open to everyone",
     status: "comingSoon",
     href: "/locations/andorra/spaces/restaurant",
     seo: { title: "Restaurant · Circles House Andorra", description: "A culinary experience built around local produce and shared tables." },
@@ -964,7 +960,7 @@ export const locationSpacesFixture: LocationSpacePage[] = [
     category: "Wellness",
     title: "Spa Andorra",
     description: "Thermal circuits, breathwork and cold exposure designed to restore energy and clarity.",
-    access: "Coming soon",
+    access: "Residents only",
     status: "comingSoon",
     href: "/locations/andorra/spaces/spa",
     seo: { title: "Spa · Circles House Andorra", description: "A restorative wellness space at Circles House Andorra." },

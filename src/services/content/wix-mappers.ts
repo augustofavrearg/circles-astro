@@ -517,25 +517,42 @@ export function mapLegalPage(item: WixRecord): LegalPage {
   };
 }
 
-export function mapSpace(item: WixRecord, location?: WixRecord): Space & { size: "large" | "medium" | "small" } {
-  const status = asText(item.status).toLowerCase().replaceAll("-", "");
-  const size = asText(item.homeCardSize);
+/**
+ * Who can use a space, written from CHSpaces.accessScopes so the label never contradicts them.
+ * `public` wins: a place open to everyone is open to residents and coworkers too.
+ */
+export function spaceAccessLabel(space: WixRecord): string | undefined {
+  const scopes = asTextList(space.accessScopes);
+  if (scopes.includes("public")) return "Open to everyone";
+  const coliving = scopes.includes("coliving");
+  const coworking = scopes.includes("coworking");
+  if (coliving && coworking) return "Residents & coworkers";
+  if (coliving) return "Residents only";
+  if (coworking) return "Coworkers only";
+  return undefined;
+}
+
+/** CHSpaces.status is `active` or `comingSoon`; a house that is not open makes all its spaces Coming soon. */
+export function isComingSoonSpace(space: WixRecord, location?: WixRecord): boolean {
+  return asText(space.status) === "comingSoon" || isComingSoonLocation(location);
+}
+
+export function mapSpace(item: WixRecord, location?: WixRecord): Space {
   const locationSlug = asText(location?.slug);
   const routeSlug = asText(item.routeSlug);
   return {
-    category: asText(item.categoryLabel) || asText(item.spaceType),
+    category: asText(item.categoryLabel),
     title: asText(item.title),
     description: asText(item.description) || undefined,
-    access: asText(item.accessLabel) || undefined,
-    address: asText(item.addressOverride) || asText(location?.address) || undefined,
-    comingSoon: status === "comingsoon" || isComingSoonLocation(location),
+    access: spaceAccessLabel(item),
+    address: asText(location?.address) || undefined,
+    comingSoon: isComingSoonSpace(item, location),
     image: wixUrl(item.image) || undefined,
     href: locationSlug
       ? asBoolean(item.discoverable) && routeSlug
         ? routes.locationSpace(locationSlug, routeSlug)
         : routes.location(locationSlug)
       : undefined,
-    size: size === "medium" || size === "small" ? size : "large",
   };
 }
 

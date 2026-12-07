@@ -84,8 +84,6 @@ export type LocationSpacePage = LocationSpaceSummary & {
   amenities: string[];
   hours?: string;
   cta?: Link;
-  story?: { eyebrow?: string; title: string; text: string; image?: string };
-  faq?: FaqSection;
 };
 
 export type CircleEvent = {
@@ -192,7 +190,7 @@ export type HomePage = {
   network: {
     eyebrow: string;
     title: string;
-    spaces: (Space & { size: "large" | "medium" | "small" })[];
+    spaces: Space[];
   };
   happeningNow: {
     eyebrow: string;

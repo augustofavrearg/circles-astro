@@ -3,6 +3,8 @@ import {
   asDateOnly,
   compareLocations,
   hasPersonType,
+  isComingSoonSpace,
+  spaceAccessLabel,
   isComingSoonLocation,
   locationLabel,
   hasAccessScope,
@@ -102,6 +104,20 @@ describe("Wix CMS canonical mappers", () => {
     // The house label replaces the default badge text.
     expect(mapLocationNavigationItem({ ...andorra, label: "Opening 2027" })).toMatchObject({ badge: "Opening 2027" });
     expect(mapSpace({ title: "Coworking", status: "active" }, andorra).comingSoon).toBe(true);
+  });
+
+  it("writes a space's access label from its access scopes", () => {
+    expect(spaceAccessLabel({ accessScopes: ["coworking", "coliving"] })).toBe("Residents & coworkers");
+    expect(spaceAccessLabel({ accessScopes: ["coliving"] })).toBe("Residents only");
+    expect(spaceAccessLabel({ accessScopes: ["coworking"] })).toBe("Coworkers only");
+    expect(spaceAccessLabel({ accessScopes: ["coliving", "public"] })).toBe("Open to everyone");
+    expect(spaceAccessLabel({})).toBeUndefined();
+  });
+
+  it("marks a space Coming soon by its own status or its house's", () => {
+    expect(isComingSoonSpace({ status: "active" }, { status: "open" })).toBe(false);
+    expect(isComingSoonSpace({ status: "comingSoon" }, { status: "open" })).toBe(true);
+    expect(isComingSoonSpace({ status: "active" }, { status: "comingSoon" })).toBe(true);
   });
 
   it("matches CHPeople roles exactly", () => {

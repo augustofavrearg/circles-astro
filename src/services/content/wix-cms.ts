@@ -61,7 +61,9 @@ import {
   type WixRecord,
   compareLocations,
   isComingSoonLocation,
+  isComingSoonSpace,
   locationLabel,
+  spaceAccessLabel,
 } from "./wix-mappers";
 import { withWhatsAppSocial } from "@/lib/whatsapp";
 import { routes } from "@/config/navigation";
@@ -112,10 +114,6 @@ type EventsPageDocument = Partial<EventsPage> & {
       entity?: { type: string; key: string };
     }>;
   };
-};
-type LocationSpacePageDocument = Partial<LocationSpacePage> & {
-  hero?: { eyebrow?: string; title?: string; body?: string; image?: string };
-  story?: { eyebrow?: string; title?: string; body?: string; image?: string };
 };
 
 const CMS_CACHE_TTL_MS = 30_000;
@@ -237,11 +235,6 @@ function buildLocationLookup(locations: WixRecord[]): LocationLookup {
   );
 }
 
-function spaceStatus(space: WixRecord, location?: WixRecord): "active" | "comingSoon" | "hidden" {
-  const status = asText(space.status).toLowerCase().replaceAll(/[-_\s]/g, "");
-  if (status === "hidden") return "hidden";
-  return status === "comingsoon" || isComingSoonLocation(location) ? "comingSoon" : "active";
-}
 
 function locationSpaceSummary(space: WixRecord, location: WixRecord): LocationSpaceSummary {
   const slug = asText(space.slug) || asText(space._id);
@@ -258,12 +251,12 @@ function locationSpaceSummary(space: WixRecord, location: WixRecord): LocationSp
     slug,
     routeSlug,
     location: { slug: locationSlug, name: locationName },
-    category: asText(space.categoryLabel) || asText(space.spaceType),
+    category: asText(space.categoryLabel),
     title: asText(space.title),
     description: asText(space.description),
-    access: asText(space.accessLabel) || undefined,
-    address: asText(space.addressOverride) || asText(location.address) || undefined,
-    status: spaceStatus(space, location) === "comingSoon" ? "comingSoon" : "active",
+    access: spaceAccessLabel(space),
+    address: asText(location.address) || undefined,
+    status: isComingSoonSpace(space, location) ? "comingSoon" : "active",
     image: wixUrl(space.image) || undefined,
     href: routes.locationSpace(locationSlug, routeSlug),
   };
@@ -274,9 +267,7 @@ async function discoverableLocationSpaces(locationSlug: string): Promise<Array<{
   if (!location) return [];
   const locationId = asText(location._id);
   const spaces = (await queryPublished(COLLECTIONS.spaces)).filter((space) =>
-    referenceId(space.location) === locationId &&
-    asBoolean(space.discoverable) &&
-    spaceStatus(space) !== "hidden",
+    referenceId(space.location) === locationId && asBoolean(space.discoverable),
   );
   const seen = new Set<string>();
   for (const space of spaces) {
@@ -766,9 +757,10 @@ async function loadCmsHomePage(): Promise<HomePage> {
   const locationLookup = buildLocationLookup(locations);
   const locationRank = new Map(locations.map((location, index) => [asText(location._id), index]));
   const rankOf = (space: WixRecord) => locationRank.get(referenceId(space.location)) ?? locations.length;
+  // Spaces come ordered by sortOrder; the stable sort groups them by house in the site-wide order.
   const featuredSpaces = spaces
     .filter((space) => asBoolean(space.featuredHome))
-    .sort((left, right) => rankOf(left) - rankOf(right) || Number(left.homeSortOrder ?? 0) - Number(right.homeSortOrder ?? 0))
+    .sort((left, right) => rankOf(left) - rankOf(right))
     .map((space) => mapSpace(space, locationById.get(referenceId(space.location))));
   const featuredEvents = eventRecords
     .filter((event) => asBoolean(event.featuredHome) && isCurrentOrUpcomingEvent(event))
@@ -951,13 +943,11 @@ async function composeStayCampaign(record: WixRecord): Promise<StayCampaign> {
   if (!composed) throw new Error('CHPages item "stay-campaign-template" cannot be composed.');
 
   const locationIdValue = asText(location._id);
+  // The house's first three spaces by sortOrder (the audit keeps sortOrder unique within a house).
   const spaces = (await queryPublished(COLLECTIONS.spaces))
-    .filter((space) => referenceId(space.location) === locationIdValue && asText(space.status).toLowerCase() !== "hidden")
+    .filter((space) => referenceId(space.location) === locationIdValue)
     .slice(0, 3)
-    .map((space, index) => ({
-      ...mapSpace(space, location),
-      size: (["large", "medium", "small"] as const)[index] ?? "small",
-    }));
+    .map((space) => mapSpace(space, location));
   const locationSlug = asText(location.slug);
   const name = asText(record.name) || campaignKey;
   return {
@@ -1063,9 +1053,7 @@ export const wixCmsRepository: ContentRepository = {
     if (!location) throw new Error('CHLocations does not contain the published location "barcelona" required by "life-at-circles".');
     const spaces = allSpaces.filter(
       (space) =>
-        referenceId(space.location) === asText(location._id) &&
-        hasAccessScope(space, "coliving") &&
-        asText(space.status).toLowerCase() !== "hidden",
+        referenceId(space.location) === asText(location._id) && hasAccessScope(space, "coliving"),
     );
     // Residents have everything the house lists (CHLocations.amenities).
     const amenities = await queryReferences(COLLECTIONS.locations, location, "amenities");
@@ -1090,9 +1078,7 @@ export const wixCmsRepository: ContentRepository = {
     if (!location) return undefined;
     const spaces = (await queryPublished(COLLECTIONS.spaces)).filter(
       (space) =>
-        referenceId(space.location) === asText(location._id) &&
-        hasAccessScope(space, "coworking") &&
-        asText(space.status).toLowerCase() !== "hidden",
+        referenceId(space.location) === asText(location._id) && hasAccessScope(space, "coworking"),
     );
     // Coworkers have the part of the house list that the house marks as included in its coworking.
     const amenities = await queryReferences(COLLECTIONS.locations, location, "coworkingAmenities");
@@ -1164,50 +1150,19 @@ export const wixCmsRepository: ContentRepository = {
 
     const { space, location: locationRecord } = matches[0];
     const summary = locationSpaceSummary(space, locationRecord);
-    const [amenities, pageRecord] = await Promise.all([
-      queryReferences(COLLECTIONS.spaces, space, "amenities"),
-      referenceId(space.page) ? findOne(COLLECTIONS.pages, "_id", referenceId(space.page)) : undefined,
-    ]);
-    let composed: LocationSpacePageDocument | undefined;
-    if (pageRecord && asBoolean(pageRecord.published)) {
-      const pageKey = asText(pageRecord.pageKey);
-      const routeKey = asText(pageRecord.routeKey);
-      const routeParam = asText(pageRecord.routeParam);
-      composed = pageKey
-        ? await composePage<LocationSpacePageDocument>({ pageKey }, true)
-        : routeKey
-          ? await composePage<LocationSpacePageDocument>({ routeKey, routeParam }, true)
-          : undefined;
-    }
-
-    const heroImage = composed?.hero?.image || summary.image;
-    const gallery = uniqueWixUrls(heroImage, space.gallery);
+    const amenities = await queryReferences(COLLECTIONS.spaces, space, "amenities");
     const externalUrl = wixUrl(space.externalUrl);
     const ctaLabel = asText(space.ctaLabel);
-    const story = composed?.story?.title && composed.story.body
-      ? {
-          eyebrow: composed.story.eyebrow,
-          title: composed.story.title,
-          text: composed.story.body,
-          image: composed.story.image,
-        }
-      : undefined;
     return {
       ...summary,
-      title: composed?.hero?.title || summary.title,
-      description: composed?.hero?.body || summary.description,
-      image: heroImage,
       seo: {
-        title: composed?.seo?.title || pageTitle(summary.title, summary.location.name),
-        description: composed?.seo?.description || summary.description,
-        image: composed?.seo?.image,
+        title: pageTitle(summary.title, summary.location.name),
+        description: summary.description,
       },
-      gallery: [...new Set(gallery)],
+      gallery: uniqueWixUrls(summary.image, space.gallery),
       amenities: amenityLabels(amenities),
       hours: asText(space.hours) || undefined,
       cta: ctaLabel && externalUrl ? { label: ctaLabel, href: externalUrl } : undefined,
-      story,
-      faq: composed?.faq,
     } satisfies LocationSpacePage;
   },
   async getStayCampaign(location, period) {
