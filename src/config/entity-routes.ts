@@ -3,7 +3,7 @@ import type { EditorialEntityType } from "@/domain/editorial";
 
 export const ENTITY_ROUTE_EXPOSURE = {
   location: "detail",
-  room: "detail",
+  room: "collection",
   space: "detail",
   event: "detail",
   program: "detail",
@@ -30,7 +30,8 @@ function requiredLocation(target: EntityRouteTarget): string {
 export function resolveEntityHref(target: EntityRouteTarget): string | undefined {
   switch (target.type) {
     case "location": return routes.location(target.key);
-    case "room": return routes.locationRoom(requiredLocation(target), target.key);
+    // Rooms have no page of their own: link to the room's card in its house's room list.
+    case "room": return `${routes.cityRooms(requiredLocation(target))}#room-${encodeURIComponent(target.key)}`;
     case "space": return routes.locationSpace(requiredLocation(target), target.key);
     case "event": return routes.event(target.key);
     case "program": return routes.program(target.key);

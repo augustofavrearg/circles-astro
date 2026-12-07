@@ -91,7 +91,7 @@ opens it. There is no API connection: no availability, prices or payments.
 | Dates and guests from the URL (`Stay`) | `src/lib/booking-search.ts` |
 | Search bar | `src/islands/BookingSearch.tsx` |
 | Room card | `src/components/sections/shared/RoomCard.astro` |
-| Pages that create the provider | `src/pages/rooms/[city].astro`, `src/pages/locations/[city].astro`, and its `rooms/[room].astro` and `stays/[period].astro` |
+| Pages that create the provider | `src/pages/rooms/[city].astro`, `src/pages/locations/[city].astro`, and its `stays/[period].astro` |
 
 **Known gaps:**
 

@@ -100,7 +100,6 @@ describe("coming soon location pages feature flag", () => {
     ],
     getLocationPage: async (slug: string) => ({ slug }),
     getLocationSpace: async (location: string, space: string) => ({ location, space }),
-    getRoom: async (location: string, room: string) => ({ location, room }),
     getCoworkingPage: async (city: string) => ({ city }),
     getStayCampaign: async (location: string) => campaign(location),
   } as unknown as ContentRepository;
@@ -116,7 +115,6 @@ describe("coming soon location pages feature flag", () => {
     expect(await gated.getLocationPage("andorra")).toBeUndefined();
     expect(await gated.getLocationPage("Andorra")).toBeUndefined();
     expect(await gated.getLocationSpace("andorra", "spa")).toBeUndefined();
-    expect(await gated.getRoom("andorra", "double")).toBeUndefined();
     expect(await gated.getCoworkingPage("andorra")).toBeUndefined();
     expect(await gated.getStayCampaign("andorra", "2027-06")).toBeUndefined();
   });
@@ -125,7 +123,6 @@ describe("coming soon location pages feature flag", () => {
     const gated = withFeatureGates(locations, readFeatureFlags({}));
     expect(await gated.getLocationPage("barcelona")).toEqual({ slug: "barcelona" });
     expect(await gated.getLocationSpace("barcelona", "spa")).toEqual({ location: "barcelona", space: "spa" });
-    expect(await gated.getRoom("barcelona", "double")).toEqual({ location: "barcelona", room: "double" });
     expect(await gated.getCoworkingPage("barcelona")).toEqual({ city: "barcelona" });
     expect(await gated.getStayCampaign("barcelona", "2027-06")).toEqual(campaign("barcelona"));
   });

@@ -59,7 +59,7 @@ const occupancyLabel = room.occupancyType === "private" ? "Private" : room.occup
       )}
     </div>
     <h3 class="mt-5 font-display text-[2.25rem] leading-[1.2] lg:mt-6 lg:text-[1.75rem]">
-      {room.href ? <a href={room.href} class="decoration-1 underline-offset-4 hover:underline">{room.name}</a> : room.name}
+      {room.name}
     </h3>
     {room.views && <p class="mt-1 font-display text-[1.125rem] text-red lg:text-[0.9375rem]">{room.views}</p>}
     {room.description && <p class="mt-5 max-w-[460px] text-[0.9375rem] leading-[1.4] lg:mt-6 lg:text-[0.8125rem]">{room.description}</p>}

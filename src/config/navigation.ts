@@ -15,7 +15,6 @@ export const routes = {
   posts: "/posts",
   postCategory: (category: string) => `/posts?category=${encodeURIComponent(category)}`,
   location: (city: string) => `/locations/${city}`,
-  locationRoom: (city: string, room: string) => `/locations/${city}/rooms/${room}`,
   locationSpace: (city: string, space: string) => `/locations/${city}/spaces/${space}`,
   coworking: (city: string) => `/coworking/${city}`,
   cityEvents: (city: string) => `/events?location=${encodeURIComponent(city)}`,

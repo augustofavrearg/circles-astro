@@ -1,7 +1,15 @@
 # Room detail routing pilot
 
-- Status: accepted
+- Status: superseded on 2026-12-07
 - Date: 2026-11-14
+
+> **Superseded.** The business decided that rooms have no page of their own.
+> Rooms are shown only in `/rooms` and `/rooms/:location` (and in the location
+> and stay campaign pages that embed that list). The pilot page
+> `/locations/barcelona/rooms/king-studio-terrace-sea-view`, its route and the
+> `CHRooms.discoverable` field were removed. An editorial reference to a Room
+> points to its card: `/rooms/:location#room-:slug`. The rest of this record is
+> kept as history.
 - Scope: canonical Room detail exposure
 - Extends: ADR 0004
 

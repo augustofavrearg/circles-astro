@@ -37,7 +37,7 @@ describe("shouldStripWixSeoTags", () => {
 
   it("dynamic mode strips dynamic routes and 404s only", () => {
     expect(shouldStripWixSeoTags("dynamic", "/locations/[city]", 200)).toBe(true);
-    expect(shouldStripWixSeoTags("dynamic", "/locations/[city]/rooms/[room]", 200)).toBe(true);
+    expect(shouldStripWixSeoTags("dynamic", "/locations/[city]/spaces/[space]", 200)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/legal/[slug]", 200)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/team", 404)).toBe(true);
     expect(shouldStripWixSeoTags("dynamic", "/team", 200)).toBe(false);

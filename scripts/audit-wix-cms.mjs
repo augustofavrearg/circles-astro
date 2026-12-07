@@ -251,7 +251,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHSocialLinks: [5, "label"],
     CHNavigationItems: [12, "label"],
     CHSpaces: [18, "title"],
-    CHRooms: [18, "name"],
+    CHRooms: [17, "name"],
     CHEvents: [19, "title"],
     CHDeals: [13, "title"],
     CHTestimonials: [10, "authorName"],
@@ -672,13 +672,10 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     }
   }
 
-  const discoverableRooms = (byId.get("CHRooms")?.items ?? []).filter((item) => item.discoverable === true);
-  const roomRoutes = discoverableRooms.map((item) => `${item.location ?? ""}:${item.slug ?? ""}`);
-  if (discoverableRooms.some((item) =>
-    item.published !== true || !item.location || !item.slug || !item.name || !item.description || !item.bookingUrl)) {
-    issues.push({ collectionId: "CHRooms", issue: "discoverable-room-incomplete" });
-  }
-  if (new Set(roomRoutes).size !== roomRoutes.length) {
+  // Rooms have no page of their own; the slug anchors each card in its house's list (#room-<slug>).
+  const roomSlugs = (byId.get("CHRooms")?.items ?? []).filter((item) => item.published === true)
+    .map((item) => `${referenceIdOf(item.location)}:${item.slug ?? ""}`);
+  if (new Set(roomSlugs).size !== roomSlugs.length) {
     issues.push({ collectionId: "CHRooms", issue: "duplicate-location-room-slug" });
   }
 

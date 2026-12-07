@@ -127,21 +127,6 @@ export const fixtureRepository: ContentRepository = {
   async getRooms(location?: string) {
     return location ? roomsFixture.filter((room) => room.locationId === location) : roomsFixture;
   },
-  async getRoom(location: string, room: string) {
-    const match = roomsFixture.find((candidate) =>
-      candidate.locationId === location && candidate.id === room && candidate.discoverable);
-    if (!match?.href) return undefined;
-    return {
-      ...match,
-      discoverable: true,
-      href: match.href,
-      gallery: match.gallery ?? [],
-      seo: {
-        title: pageTitle(match.name, match.locationName),
-        description: match.description ?? `Explore ${match.name} at ${match.locationName}.`,
-      },
-    };
-  },
   async getPostsPage(page = 1, pageSize = 18, category) {
     const allItems = homePageFixture.news.items.map((item) => ({
       ...item,

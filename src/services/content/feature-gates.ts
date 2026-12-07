@@ -122,9 +122,6 @@ function withoutComingSoonLocationPages(repository: ContentRepository): ContentR
     async getLocationSpace(location, space) {
       return (await isComingSoon(location)) ? undefined : repository.getLocationSpace(location, space);
     },
-    async getRoom(location, room) {
-      return (await isComingSoon(location)) ? undefined : repository.getRoom(location, room);
-    },
     async getCoworkingPage(city) {
       return (await isComingSoon(city)) ? undefined : repository.getCoworkingPage(city);
     },

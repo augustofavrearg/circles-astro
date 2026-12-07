@@ -628,7 +628,6 @@ export interface ContentRepository {
   getEvents(filters?: EventFilters): Promise<EventSummary[]>;
   getEvent(slug: string): Promise<EventSummary | undefined>;
   getRooms(location?: string): Promise<import("./booking").Room[]>;
-  getRoom(location: string, room: string): Promise<import("./booking").RoomDetailPage | undefined>;
   getPostsPage(page?: number, pageSize?: number, category?: string): Promise<PostsPage>;
   getPost(slug: string): Promise<NewsArticle | undefined>;
   getLegalPage(slug: string): Promise<LegalPage | undefined>;

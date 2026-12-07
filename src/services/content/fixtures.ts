@@ -1144,8 +1144,6 @@ export const roomsFixture: Room[] = [
   {
     ...commonRoom,
     id: "king-studio-terrace-sea-view",
-    discoverable: true,
-    href: "/locations/barcelona/rooms/king-studio-terrace-sea-view",
     name: "King Studio + Terrace",
     occupancyType: "private",
     description: "Private studio with an ensuite bathroom and terrace, featuring a desk, wardrobe and air conditioning.",

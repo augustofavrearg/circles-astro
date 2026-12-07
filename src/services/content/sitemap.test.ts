@@ -13,10 +13,6 @@ const repository = {
   ],
   getLocationPage: async (slug: string) => ({ slug }),
   getCoworkingPage: async (city: string) => ({ city }),
-  getRooms: async () => [
-    { id: "king-studio", discoverable: true, href: "/locations/barcelona/rooms/king-studio" },
-    { id: "queen-room", discoverable: false },
-  ],
   getLocationSpaces: async () => [
     { routeSlug: "kitchen", status: "active" },
     { routeSlug: "spa", status: "comingSoon" },
@@ -33,7 +29,6 @@ describe("CMS sitemap", () => {
       "/locations/barcelona",
       "/coworking/barcelona",
       "/rooms/barcelona",
-      "/locations/barcelona/rooms/king-studio",
       "/locations/barcelona/spaces/kitchen",
       "/locations/barcelona/stays/2026-12",
       "/locations/barcelona/stays/2027-06",

@@ -1377,25 +1377,6 @@ export const wixCmsRepository: ContentRepository = {
       };
     }));
   },
-  async getRoom(location, slug) {
-    const matches = (await this.getRooms(location))
-      .filter((room) => room.id === slug && room.discoverable);
-    if (matches.length > 1) {
-      throw new Error(`CHRooms has duplicate slug "${slug}" for location "${location}".`);
-    }
-    const room = matches[0];
-    if (!room?.href) return undefined;
-    return {
-      ...room,
-      discoverable: true,
-      href: room.href,
-      gallery: room.gallery ?? [],
-      seo: {
-        title: pageTitle(room.name, room.locationName),
-        description: room.description ?? `Explore ${room.name} at ${room.locationName}.`,
-      },
-    };
-  },
   async getPostsPage(page, pageSize, category) {
     const [posts, composed] = await Promise.all([
       getBlogPostsPage(page, pageSize, category),

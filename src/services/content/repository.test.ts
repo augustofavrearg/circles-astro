@@ -68,16 +68,6 @@ describe("event discovery repository contract", () => {
     ]);
   });
 
-  it("resolves only rooms opted into location-scoped detail routing", async () => {
-    await expect(fixtureRepository.getRoom("barcelona", "king-studio-terrace-sea-view")).resolves.toMatchObject({
-      discoverable: true,
-      href: "/locations/barcelona/rooms/king-studio-terrace-sea-view",
-      locationId: "barcelona",
-    });
-    await expect(fixtureRepository.getRoom("barcelona", "king-studio")).resolves.toBeUndefined();
-    await expect(fixtureRepository.getRoom("andorra", "king-studio-terrace-sea-view")).resolves.toBeUndefined();
-  });
-
   it("filters the posts archive by a stable category slug", async () => {
     await expect(fixtureRepository.getPostsPage(1, 18, "news")).resolves.toMatchObject({
       activeCategory: { slug: "news", label: "News" },

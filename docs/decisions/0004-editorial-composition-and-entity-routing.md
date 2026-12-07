@@ -35,7 +35,6 @@ content to be visited directly. The standard route families are:
 
 - `/locations/:location`
 - `/rooms/:location`
-- `/locations/:location/rooms/:room`
 - `/locations/:location/spaces/:space`
 - `/events` and `/events/:event`
 - `/programs/:program`

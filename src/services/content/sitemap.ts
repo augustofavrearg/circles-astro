@@ -29,10 +29,9 @@ export async function listCmsPaths(repository: ContentRepository, now = new Date
 }
 
 async function listLocationPaths(repository: ContentRepository, slug: string, now: Date): Promise<string[]> {
-  const [page, coworking, rooms, spaces, stays] = await Promise.all([
+  const [page, coworking, spaces, stays] = await Promise.all([
     repository.getLocationPage(slug),
     repository.getCoworkingPage(slug),
-    repository.getRooms(slug),
     repository.getLocationSpaces(slug),
     repository.getStayPeriods(slug),
   ]);
@@ -41,7 +40,6 @@ async function listLocationPaths(repository: ContentRepository, slug: string, no
     ...(page ? [routes.location(slug)] : []),
     ...(coworking ? [routes.coworking(slug)] : []),
     routes.cityRooms(slug),
-    ...rooms.filter((room) => room.discoverable && room.href).map((room) => routes.locationRoom(slug, room.id)),
     ...spaces.filter((space) => space.status !== "comingSoon").map((space) => routes.locationSpace(slug, space.routeSlug)),
     ...stays.filter((period) => period >= currentMonth).map((period) => routes.stayCampaign(slug, period)),
   ];
