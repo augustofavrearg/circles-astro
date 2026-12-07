@@ -13,7 +13,7 @@ Each Circles House location can offer a different set of public experiences and 
 
 The canonical route is `/locations/:location/spaces/:routeSlug`. The combination of `location + routeSlug` must be unique. Location pages list their discoverable spaces automatically. An optional reference to `CHPages` can add editorial story, FAQ, and SEO composition, but the base `CHSpaces` record is sufficient to render a complete detail page.
 
-`CHAmenities` remains a reusable attribute vocabulary. Amenities are not standalone service pages and do not replace `CHSpaces`.
+Amenities are not standalone service pages and do not replace `CHSpaces`. How amenities are listed per house, coworking, room and space is defined in [ADR 0008](0008-amenities-house-catalogue.md), which supersedes the earlier "reusable attribute vocabulary" wording.
 
 ## Consequences
 

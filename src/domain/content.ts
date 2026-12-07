@@ -496,6 +496,16 @@ export type StayCampaign = {
   page: MonthPage;
 };
 
+/**
+ * Roles a CHPeople record can have in `personTypes`. To add a role, add it here and in the CMS
+ * audit (scripts/audit-wix-cms.mjs), then give it a place on the site.
+ * - `team`: shown on /team.
+ * - `house-manager`: shown on its house's location page. The published one with the lowest
+ *   `sortOrder` is the active manager; the audit allows only one per house.
+ */
+export const personTypes = ["team", "house-manager"] as const;
+export type PersonType = (typeof personTypes)[number];
+
 /** Icons for CHAmenities.iconKey. "missing" marks a key that is empty or not in this list. */
 export const coworkingAmenityIconKeys = [
   "wifi",

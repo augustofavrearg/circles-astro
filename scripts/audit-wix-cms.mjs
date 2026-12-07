@@ -562,7 +562,16 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     });
   }
 
-  // A house manager is a CHPeople record of one house: the location page shows at most one per house.
+  // Keep in step with personTypes in src/domain/content.ts.
+  const allowedPersonTypes = new Set(["team", "house-manager"]);
+  for (const person of byId.get("CHPeople")?.items ?? []) {
+    const unknown = (Array.isArray(person.personTypes) ? person.personTypes : []).filter((type) => !allowedPersonTypes.has(type));
+    if (!Array.isArray(person.personTypes) || person.personTypes.length === 0 || unknown.length > 0) {
+      issues.push({ collectionId: "CHPeople", itemKey: person.slug, issue: "invalid-person-types", actual: person.personTypes });
+    }
+  }
+  // A house manager is a CHPeople record of one house. Changing managers means unpublishing the
+  // previous one and publishing the new one: only one may be published per house.
   const referenceIdOf = (value) => (value && typeof value === "object" ? value._id : value) || "";
   const locationIds = new Set((byId.get("CHLocations")?.items ?? []).map((location) => location._id));
   const managersByLocation = new Map();

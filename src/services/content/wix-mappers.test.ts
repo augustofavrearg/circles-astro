@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   asDateOnly,
   compareLocations,
+  hasPersonType,
   isComingSoonLocation,
   locationLabel,
   hasAccessScope,
@@ -101,6 +102,12 @@ describe("Wix CMS canonical mappers", () => {
     // The house label replaces the default badge text.
     expect(mapLocationNavigationItem({ ...andorra, label: "Opening 2027" })).toMatchObject({ badge: "Opening 2027" });
     expect(mapSpace({ title: "Coworking", status: "active" }, andorra).comingSoon).toBe(true);
+  });
+
+  it("matches CHPeople roles exactly", () => {
+    expect(hasPersonType({ personTypes: ["team", "house-manager"] }, "house-manager")).toBe(true);
+    expect(hasPersonType({ personTypes: ["House-Manager"] }, "house-manager")).toBe(false);
+    expect(hasPersonType({}, "team")).toBe(false);
   });
 
   it("prioritizes open locations over Coming soon ones, then sortOrder", () => {

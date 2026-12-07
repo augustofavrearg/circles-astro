@@ -1123,8 +1123,9 @@ export const wixCmsRepository: ContentRepository = {
     const locationId = asText(location._id);
     const amenities = amenityLabels(await queryReferences(COLLECTIONS.locations, location, "amenities"));
     const testimonials = locationTestimonials(await queryPublished(COLLECTIONS.testimonials), locationId);
-    // The house manager is a CHPeople record; the page section only gives the eyebrow. Without a
-    // published house manager for this house the block is left out.
+    // The house manager is a CHPeople record; the page section only gives the eyebrow. The active
+    // manager is the published one (people come ordered by sortOrder); the audit allows only one per
+    // house. Without a published house manager the block is left out.
     const manager = (await queryPublished(COLLECTIONS.people)).find(
       (person) => referenceId(person.location) === locationId && hasPersonType(person, "house-manager"),
     );

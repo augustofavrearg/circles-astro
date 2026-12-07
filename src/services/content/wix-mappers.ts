@@ -10,6 +10,7 @@ import type {
   Link,
   MembershipPlan,
   Partner,
+  PersonType,
   SiteSettings,
   SocialNetwork,
   Space,
@@ -592,6 +593,7 @@ export function mapCoworkingLocationNavigationItem(location: WixRecord, availabl
   return { status: "comingSoon", ...shared, badge };
 }
 
-export function hasPersonType(item: WixRecord, type: string): boolean {
-  return asTextList(item.personTypes).map((value) => value.toLowerCase()).includes(type.toLowerCase());
+/** Exact match against CHPeople.personTypes; the allowed roles are `personTypes` in src/domain/content.ts. */
+export function hasPersonType(item: WixRecord, type: PersonType): boolean {
+  return asTextList(item.personTypes).includes(type);
 }
