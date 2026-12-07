@@ -26,7 +26,7 @@ type Props = {
   resultsId?: string;
 };
 const { room, bookingHref, stay, contact = true, placeholderTone = "yellow", buttonLabel = "Choose dates", resultsId } = Astro.props;
-const photos = room.gallery?.length ? room.gallery : room.image ? [room.image] : [];
+const photos = room.gallery ?? [];
 const anchorId = `room-${room.id}`;
 const datesLabel = stayDatesLabel(stay);
 const occupancyLabel = room.occupancyType === "private" ? "Private" : room.occupancyType === "shared" ? "Shared" : undefined;

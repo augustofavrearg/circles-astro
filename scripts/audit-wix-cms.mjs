@@ -389,6 +389,25 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
       locationIssue("open-house-without-hero-image-or-address");
     }
   }
+  // Rooms: size and bathroom have their own fields; `features` holds only what is neither an
+  // amenity, the views, the size nor the bathroom. Without an HTTPS booking link a room is not listed.
+  for (const room of (byId.get("CHRooms")?.items ?? []).filter((item) => item.published === true)) {
+    const roomIssue = (issue, extra = {}) => issues.push({ collectionId: "CHRooms", itemKey: room.slug, issue, ...extra });
+    const bookingUrl = String((room.bookingUrl && typeof room.bookingUrl === "object" ? room.bookingUrl.url : room.bookingUrl) ?? "");
+    if (!/^https:\/\//.test(bookingUrl)) roomIssue("room-without-https-booking-url");
+    if (!["private", "shared"].includes(room.occupancyType)) roomIssue("invalid-occupancy-type");
+    if (!["private", "shared", "sharedInRoom"].includes(room.bathroom)) roomIssue("invalid-bathroom");
+    if (!(Number(room.sizeM2) > 0)) roomIssue("missing-size");
+    const amenityLabels = (Array.isArray(room.amenities) ? room.amenities : []).map((amenity) => String(amenity?.label ?? "").toLowerCase());
+    for (const feature of Array.isArray(room.features) ? room.features : []) {
+      const text = String(feature).toLowerCase().trim();
+      // Views belong in `views`; "360° view" is kept as a feature on purpose.
+      const isView = /\bviews?\b/.test(text) && !text.startsWith("360");
+      if (amenityLabels.includes(text) || isView || /\d+\s*(m2|m²)/.test(text) || /bathroom/.test(text)) {
+        roomIssue("feature-repeats-other-field", { feature });
+      }
+    }
+  }
   for (const room of byId.get("CHRooms")?.items ?? []) {
     for (const key of amenityKeys(room.amenities)) {
       if (amenityKinds.get(key) !== "room") {

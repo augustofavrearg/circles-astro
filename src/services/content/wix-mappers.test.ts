@@ -3,6 +3,7 @@ import {
   asDateOnly,
   compareLocations,
   hasPersonType,
+  isBookableRoom,
   isComingSoonSpace,
   spaceAccessLabel,
   isComingSoonLocation,
@@ -33,7 +34,7 @@ import {
 } from "./wix-mappers";
 
 const locations: LocationLookup = new Map([
-  ["location-id", { slug: "barcelona", name: "Circles House Barcelona", timezone: "Europe/Madrid" }],
+  ["location-id", { slug: "barcelona", name: "Circles House Barcelona", timezone: "Europe/Madrid", shortName: "Barcelona" }],
 ]);
 
 describe("Wix CMS canonical mappers", () => {
@@ -200,7 +201,9 @@ describe("Wix CMS canonical mappers", () => {
           bookingUrl: { url: "https://booking.example/room" },
           occupancyType: "private",
           discoverable: true,
-          features: ["Private bathroom", "Desk"],
+          sizeM2: 16,
+          bathroom: "sharedInRoom",
+          features: ["Couple friendly"],
           published: true,
         },
         locations,
@@ -209,12 +212,22 @@ describe("Wix CMS canonical mappers", () => {
       id: "garden-room",
       locationId: "barcelona",
       locationName: "Circles House Barcelona",
+      houseLabel: "Barcelona House",
       bookingUrl: "https://booking.example/room",
       occupancyType: "private",
-      features: ["Private bathroom", "Desk"],
+      features: ["16 m²", "Shared in-room bathroom", "Couple friendly"],
       discoverable: true,
       href: "/locations/barcelona/rooms/garden-room",
     });
+  });
+
+  it("lists a room only with an HTTPS booking link and a published house", () => {
+    const room = { slug: "room", location: "location-id", bookingUrl: "https://hotels.cloudbeds.com/room" };
+    expect(isBookableRoom(room, locations)).toBe(true);
+    expect(isBookableRoom({ ...room, bookingUrl: { url: "https://hotels.cloudbeds.com/room" } }, locations)).toBe(true);
+    expect(isBookableRoom({ ...room, bookingUrl: "" }, locations)).toBe(false);
+    expect(isBookableRoom({ ...room, bookingUrl: "http://insecure.example" }, locations)).toBe(false);
+    expect(isBookableRoom({ ...room, location: "unpublished-id" }, locations)).toBe(false);
   });
 
   it("does not invent detail routes for non-discoverable rooms", () => {

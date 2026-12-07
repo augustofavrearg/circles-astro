@@ -4,12 +4,13 @@ export type Room = {
   locationId: string;
   locationName: string;
   occupancyType?: "private" | "shared";
-  image?: string;
   description?: string;
   bookingUrl: string;
-  /** Extra details shown on the month pages' room cards (Figma "A Room for your Needs"). */
+  /** "Barcelona House", written from the room's house. */
   houseLabel?: string;
+  /** Photos; the first one is the cover. */
   gallery?: string[];
+  /** Size, bathroom and the room's free features, ready to show as tags. */
   features?: string[];
   /** Normalized amenities assigned directly to this room category. */
   amenities?: string[];

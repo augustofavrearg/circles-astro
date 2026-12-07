@@ -1128,7 +1128,7 @@ export const stayCampaignsFixture: StayCampaign[] = [
 ];
 
 const barcelonaHouseAmenities = ["Community kitchen", "Coworking", "High-speed Wi-Fi", "360º Rooftop", "Gym and shower"];
-const standardRoomFeatures = ["20m2", "Bathroom", "Terrace", "Desk", "360º View", "Couple friendly"];
+const standardRoomFeatures = ["20 m²", "Private bathroom", "360º View", "Couple friendly"];
 const standardRoomAmenities = ["Air conditioning", "Desk", "Wardrobe / storage"];
 const commonRoom = {
   locationId: "barcelona",
@@ -1189,7 +1189,7 @@ export const roomsFixture: Room[] = [
     name: "Queen Room",
     occupancyType: "private",
     description: "Private room with access to a shared bathroom, featuring a desk, wardrobe and air conditioning.",
-    features: ["20m2", "Shared Bathroom", "Terrace", "Desk", "360º View", "Couple friendly"],
+    features: ["20 m²", "Shared bathroom", "360º View", "Couple friendly"],
     amenities: standardRoomAmenities,
     views: "Mountain View",
   },

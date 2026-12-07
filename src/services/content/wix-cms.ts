@@ -61,6 +61,7 @@ import {
   type WixRecord,
   compareLocations,
   isComingSoonLocation,
+  isBookableRoom,
   isComingSoonSpace,
   locationLabel,
   spaceAccessLabel,
@@ -230,7 +231,12 @@ function buildLocationLookup(locations: WixRecord[]): LocationLookup {
       const id = asText(location._id);
       const slug = asText(location.slug);
       if (!id || !slug) return [];
-      return [[id, { slug, name: asText(location.name) || asText(location.shortName) || slug, timezone: asText(location.timezone) }]];
+      return [[id, {
+        slug,
+        name: asText(location.name) || asText(location.shortName) || slug,
+        timezone: asText(location.timezone),
+        shortName: asText(location.shortName) || asText(location.city) || undefined,
+      }]];
     }),
   );
 }
@@ -1359,6 +1365,8 @@ export const wixCmsRepository: ContentRepository = {
       if (!locationItem) return [];
       roomItems = roomItems.filter((room) => referenceId(room.location) === asText(locationItem._id));
     }
+    // A room without an HTTPS booking link stays out of the list instead of breaking it (the audit reports it).
+    roomItems = roomItems.filter((item) => isBookableRoom(item, lookup));
     return Promise.all(roomItems.map(async (item) => {
       const room = mapRoom(item, lookup);
       const amenities = await queryReferences(COLLECTIONS.rooms, item, "amenities");
@@ -1381,7 +1389,7 @@ export const wixCmsRepository: ContentRepository = {
       ...room,
       discoverable: true,
       href: room.href,
-      gallery: [...new Set([room.image, ...(room.gallery ?? [])].filter((image): image is string => Boolean(image)))],
+      gallery: room.gallery ?? [],
       seo: {
         title: pageTitle(room.name, room.locationName),
         description: room.description ?? `Explore ${room.name} at ${room.locationName}.`,

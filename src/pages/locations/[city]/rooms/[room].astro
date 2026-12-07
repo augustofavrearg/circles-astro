@@ -23,7 +23,7 @@ if (!page) return new Response("Not found", { status: 404 });
 const comingSoon = locations.some((location) => location.slug === city && location.comingSoon);
 const booking = createCloudbedsProvider(import.meta.env.CLOUDBEDS_ALLOWED_ORIGIN);
 const bookingHref = comingSoon ? undefined : booking.getRedirect(page).toString();
-const heroImage = page.gallery[0] || page.image;
+const heroImage = page.gallery[0];
 const gallery = page.gallery.filter((image) => image !== heroImage);
 const occupancyLabel = page.occupancyType === "private"
   ? "Private room"

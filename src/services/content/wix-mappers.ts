@@ -250,7 +250,31 @@ export function mapSiteSettings(item: WixRecord, socialItems: WixRecord[]): Site
   };
 }
 
-export type LocationLookup = Map<string, { slug: string; name: string; timezone: string }>;
+export type LocationLookup = Map<string, { slug: string; name: string; timezone: string; shortName?: string }>;
+
+const bathroomLabels: Record<string, string> = {
+  private: "Private bathroom",
+  shared: "Shared bathroom",
+  sharedInRoom: "Shared in-room bathroom",
+};
+
+/**
+ * The room's tags: size and bathroom from their own CMS fields, then the free `features` (things
+ * that are neither an amenity nor the views, such as "Couple friendly").
+ */
+export function roomFeatures(item: WixRecord): string[] {
+  const size = asNumber(item.sizeM2);
+  return [
+    size ? `${size} m²` : "",
+    bathroomLabels[asText(item.bathroom)] ?? "",
+    ...asTextList(item.features),
+  ].filter(Boolean);
+}
+
+/** A room can be listed only with an HTTPS Cloudbeds link and a published house. */
+export function isBookableRoom(item: WixRecord, locations: LocationLookup): boolean {
+  return Boolean(httpsUrl(wixUrl(item.bookingUrl)) && locations.has(referenceId(item.location)) && (asText(item.slug) || asText(item._id)));
+}
 
 export function mapRoom(item: WixRecord, locations: LocationLookup): Room {
   const id = asText(item.slug) || asText(item._id);
@@ -265,12 +289,13 @@ export function mapRoom(item: WixRecord, locations: LocationLookup): Room {
     locationId: location.slug,
     locationName: location.name,
     occupancyType: occupancyType === "private" || occupancyType === "shared" ? occupancyType : undefined,
-    image: wixUrl(item.image) || undefined,
     description: asText(item.description) || undefined,
     bookingUrl,
-    houseLabel: asText(item.houseLabel) || undefined,
+    // "Barcelona House": written from the house, never typed per room.
+    houseLabel: `${location.shortName || location.name} House`,
+    // The first photo of the gallery is the room's cover everywhere.
     gallery: wixGallery(item.gallery),
-    features: asTextList(item.features),
+    features: roomFeatures(item),
     views: asText(item.views) || undefined,
     floorPlan: wixUrl(item.floorPlan) || undefined,
     price: asText(item.priceValue) ? { label: asText(item.priceLabel) || "Starting from", value: asText(item.priceValue) } : undefined,
