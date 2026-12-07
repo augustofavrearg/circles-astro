@@ -43,10 +43,6 @@ const period = startsOn && endsOn ? `${startsOn} — ${endsOn}` : startsOn ?? en
           <dt class="text-detail uppercase text-black/50">Location</dt>
           <dd class="text-[0.9375rem]">{page.locationScope === "all" ? "All Circles locations" : page.locations.map((location) => location.name).join(", ")}</dd>
         </div>
-        <div class="grid grid-cols-[6rem_1fr] gap-4 py-2">
-          <dt class="text-detail uppercase text-black/50">Status</dt>
-          <dd class="text-[0.9375rem]">{page.registrationEnabled ? "Registration open" : "Registration closed"}</dd>
-        </div>
       </dl>
     </header>
 

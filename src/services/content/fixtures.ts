@@ -1098,7 +1098,6 @@ export const programPagesFixture: ProgramPage[] = [
     locationScope: "selected",
     startsOn: "2027-06-01",
     endsOn: "2027-06-30",
-    registrationEnabled: true,
     seo: {
       title: "Founders Month · Circles House Barcelona",
       description: "Explore the events connected to Founders Month at Circles House Barcelona.",

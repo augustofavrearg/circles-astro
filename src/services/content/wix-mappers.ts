@@ -324,27 +324,17 @@ function isValidTimeZone(value: string): boolean {
   }
 }
 
-export function validateEventProgramReference(item: WixRecord, programs: Map<string, WixRecord>): void {
-  const programId = referenceId(item.program);
-  if (!programId) return;
-
-  const slug = asText(item.slug) || asText(item._id) || "unknown";
-  const program = programs.get(programId);
-  if (!program) throw new Error(`CHEvents item "${slug}" references a missing or unpublished CHPrograms item.`);
-
-  if (asText(program.locationScope) === "all") return;
-
-  const eventLocationId = referenceId(item.location);
-  const selectedLocations = Array.isArray(program.locations)
-    ? program.locations.map(referenceId).filter(Boolean)
-    : [];
-  const legacyLocationId = referenceId(program.location);
-  const allowedLocations = selectedLocations.length > 0
-    ? selectedLocations
-    : [legacyLocationId].filter(Boolean);
-  if (!eventLocationId || !allowedLocations.includes(eventLocationId)) {
-    throw new Error(`CHEvents item "${slug}" must use a location selected by its CHPrograms item.`);
-  }
+/**
+ * The event's program, when it can be shown: the program is published and the event takes place
+ * at one of its houses (or the program runs at all of them). Otherwise the event is shown without
+ * a program, never with an error; `npm run cms:audit` reports the broken link.
+ */
+export function eventProgram(item: WixRecord, programs: Map<string, WixRecord>): WixRecord | undefined {
+  const program = programs.get(referenceId(item.program));
+  if (!program) return undefined;
+  if (asText(program.locationScope) === "all") return program;
+  const selectedLocations = Array.isArray(program.locations) ? program.locations.map(referenceId).filter(Boolean) : [];
+  return selectedLocations.includes(referenceId(item.location)) ? program : undefined;
 }
 
 /** The event's date window, or undefined when the start is missing or the optional end is invalid or precedes it. */
@@ -393,7 +383,7 @@ export function mapEvent(item: WixRecord, locations: LocationLookup, programs = 
   const dateLabel = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone }).format(startsAt);
   const startTime = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: endsAt ? undefined : "short" }).format(startsAt);
   const endTime = endsAt ? new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: "short" }).format(endsAt) : "";
-  const program = programs.get(referenceId(item.program));
+  const program = eventProgram(item, programs);
   const programSlug = asText(program?.slug);
   const programName = asText(program?.name);
   return {

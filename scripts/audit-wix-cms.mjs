@@ -135,10 +135,12 @@ for (const collection of collections) {
     "CHNavigationItems",
     "CHAmenities",
     "CHLocations",
+    "CHPrograms",
+    "CHEvents",
   ].includes(collectionId);
   // Amenity rules need the referenced amenities, which a query only returns when asked.
   const healthReferenceFields = includeHealthItems
-    ? { CHLocations: ["amenities", "coworkingAmenities"], CHSpaces: ["amenities"], CHRooms: ["amenities"] }[collectionId] ?? []
+    ? { CHLocations: ["amenities", "coworkingAmenities"], CHSpaces: ["amenities"], CHRooms: ["amenities"], CHPrograms: ["locations"] }[collectionId] ?? []
     : [];
   const [permissions, indexes, itemQuery] = await Promise.all([
     optionalRequest(
@@ -242,7 +244,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHAmenities: [6, "amenityKey"],
     CHLocations: [18, "name"],
     CHPeople: [10, "name"],
-    CHPrograms: [12, "name"],
+    CHPrograms: [9, "name"],
     CHStayCampaigns: [8, "name"],
     CHPageSections: [28, "sectionKey"],
     CHSectionItems: [22, "itemKey"],
@@ -585,6 +587,54 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
   }
   for (const [locationId, managers] of managersByLocation) {
     if (managers.length > 1) issues.push({ collectionId: "CHPeople", locationId, issue: "several-house-managers", actual: managers });
+  }
+
+  // Programs (hidden behind FEATURE_EVENT_PROGRAMS): `locationScope` is a fixed list in Wix, dates
+  // must be in order and each event of a program must fall within its houses and dates. The site
+  // never fails on these: it shows the event without its program.
+  const programScopes = ["selected", "all"];
+  const scopeField = byId.get("CHPrograms")?.fields?.find((field) => field.key === "locationScope");
+  const allowedScopes = scopeField?.typeMetadata?.text?.enumValues?.values ?? [];
+  if (allowedScopes.length !== programScopes.length || !programScopes.every((value) => allowedScopes.includes(value))) {
+    issues.push({ collectionId: "CHPrograms", fieldKey: "locationScope", issue: "location-scope-options-not-fixed", expected: programScopes, actual: allowedScopes });
+  }
+  const dateOnly = (value) => String((value && typeof value === "object" ? value.$date : value) ?? "").slice(0, 10);
+  const programsById = new Map();
+  for (const program of byId.get("CHPrograms")?.items ?? []) {
+    const programIssue = (issue) => issues.push({ collectionId: "CHPrograms", itemKey: program.slug, issue });
+    const locationIds = (Array.isArray(program.locations) ? program.locations : []).map(referenceIdOf).filter(Boolean);
+    if (!programScopes.includes(program.locationScope)) programIssue("invalid-location-scope");
+    if (program.locationScope === "selected" && locationIds.length === 0) programIssue("selected-scope-without-locations");
+    const startsOn = dateOnly(program.startsOn);
+    const endsOn = dateOnly(program.endsOn);
+    if (startsOn && endsOn && endsOn < startsOn) programIssue("program-ends-before-it-starts");
+    if (program.published === true) programsById.set(program._id, { ...program, locationIds, startsOn, endsOn });
+  }
+  const locationTimezones = new Map((byId.get("CHLocations")?.items ?? []).map((location) => [location._id, location.timezone]));
+  for (const event of byId.get("CHEvents")?.items ?? []) {
+    const programId = referenceIdOf(event.program);
+    if (event.published !== true || !programId) continue;
+    const eventIssue = (issue, extra = {}) => issues.push({ collectionId: "CHEvents", itemKey: event.slug, issue, ...extra });
+    const program = programsById.get(programId);
+    if (!program) {
+      eventIssue("event-program-unpublished-or-missing");
+      continue;
+    }
+    const locationId = referenceIdOf(event.location);
+    if (program.locationScope !== "all" && !program.locationIds.includes(locationId)) eventIssue("event-outside-program-locations");
+    const startsAt = new Date((event.startsAt && typeof event.startsAt === "object" ? event.startsAt.$date : event.startsAt) ?? "");
+    if (Number.isNaN(startsAt.valueOf())) continue;
+    // The event's local day, in its own timezone or its house's.
+    const timeZone = event.timezone || locationTimezones.get(locationId) || "UTC";
+    let day;
+    try {
+      day = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(startsAt);
+    } catch {
+      day = startsAt.toISOString().slice(0, 10);
+    }
+    if ((program.startsOn && day < program.startsOn) || (program.endsOn && day > program.endsOn)) {
+      eventIssue("event-outside-program-dates", { program: program.slug, day, startsOn: program.startsOn, endsOn: program.endsOn });
+    }
   }
 
   const discoverableRooms = (byId.get("CHRooms")?.items ?? []).filter((item) => item.discoverable === true);

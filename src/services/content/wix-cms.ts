@@ -54,7 +54,7 @@ import {
   referenceId,
   resolveCmsHref,
   uniqueWixUrls,
-  validateEventProgramReference,
+  eventProgram,
   wixGallery,
   wixUrl,
   type LocationLookup,
@@ -297,11 +297,7 @@ async function hydrateProgramLocations(programs: WixRecord[]): Promise<WixRecord
 
 function programLocationRecords(program: WixRecord, locations: WixRecord[]): WixRecord[] {
   if (asText(program.locationScope) === "all") return locations;
-  const selectedIds = Array.isArray(program.locations)
-    ? program.locations.map(referenceId).filter(Boolean)
-    : [];
-  const legacyId = referenceId(program.location);
-  const ids = selectedIds.length > 0 ? selectedIds : [legacyId].filter(Boolean);
+  const ids = Array.isArray(program.locations) ? program.locations.map(referenceId).filter(Boolean) : [];
   return locations.filter((location) => ids.includes(asText(location._id)));
 }
 
@@ -1253,10 +1249,12 @@ export const wixCmsRepository: ContentRepository = {
       sortField: "sortOrder",
       limit: 100,
     });
-    const events = result.map((event) => {
-      validateEventProgramReference(event, new Map([[programId, program]]));
-      return mapEvent(event, lookup, new Map([[programId, program]]));
-    }).filter(isAtOpenLocation(comingSoonLocationSlugs(locations)));
+    const programsById = new Map([[programId, program]]);
+    // Events held outside the program's houses are not part of it (the audit reports them).
+    const events = result
+      .filter((event) => eventProgram(event, programsById))
+      .map((event) => mapEvent(event, lookup, programsById))
+      .filter(isAtOpenLocation(comingSoonLocationSlugs(locations)));
     const programLocations = selectedLocations.map((location) => ({
       slug: asText(location.slug),
       name: asText(location.name) || asText(location.shortName) || asText(location.city),
@@ -1272,7 +1270,6 @@ export const wixCmsRepository: ContentRepository = {
       locationScope: asText(program.locationScope) === "all" ? "all" : "selected",
       startsOn,
       endsOn,
-      registrationEnabled: asBoolean(program.registrationEnabled),
       seo: {
         title: pageTitle(name),
         description: theme || `Explore the events connected to ${name}.`,
@@ -1344,7 +1341,6 @@ export const wixCmsRepository: ContentRepository = {
     const lookup = buildLocationLookup(locations);
     const programsById = new Map(programs.map((program) => [asText(program._id), program]));
     const eventRecords = await queryItems(COLLECTIONS.events, { filter: { published: true }, sortField: "sortOrder", limit: 100 });
-    eventRecords.forEach((event) => validateEventProgramReference(event, programsById));
     return eventRecords
       .filter((item) => (filters.includePast ? hasValidEventDates(item) : isCurrentOrUpcomingEvent(item)))
       .map((item) => mapEvent(item, lookup, programsById))
@@ -1364,7 +1360,6 @@ export const wixCmsRepository: ContentRepository = {
       queryPublished(COLLECTIONS.programs).then(hydrateProgramLocations),
     ]);
     const programsById = new Map(programs.map((program) => [asText(program._id), program]));
-    validateEventProgramReference(event, programsById);
     const mapped = mapEvent(event, buildLocationLookup(locations), programsById);
     return isAtOpenLocation(comingSoonLocationSlugs(locations))(mapped) ? mapped : undefined;
   },

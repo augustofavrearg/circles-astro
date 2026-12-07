@@ -25,7 +25,7 @@ import {
   resolveCmsHref,
   richContentBlocks,
   uniqueWixUrls,
-  validateEventProgramReference,
+  eventProgram,
   wixUrl,
   type LocationLookup,
 } from "./wix-mappers";
@@ -290,29 +290,23 @@ describe("Wix CMS canonical mappers", () => {
     ).toThrow('CHEvents item "invalid-timezone" is missing a valid timezone.');
   });
 
-  it("validates optional CHPrograms references and their location", () => {
+  it("shows an event's program only when it is published and held at one of its houses", () => {
     const programs = new Map([
-      ["program-id", { _id: "program-id", location: "location-id" }],
-      ["andorra-program", { _id: "andorra-program", location: "andorra-id" }],
-    ]);
-
-    expect(() => validateEventProgramReference({ slug: "standalone" }, programs)).not.toThrow();
-    expect(() =>
-      validateEventProgramReference({ slug: "linked", location: "location-id", program: "program-id" }, programs),
-    ).not.toThrow();
-    expect(() =>
-      validateEventProgramReference({ slug: "missing", location: "location-id", program: "missing-id" }, programs),
-    ).toThrow('CHEvents item "missing" references a missing or unpublished CHPrograms item.');
-    expect(() =>
-      validateEventProgramReference({ slug: "wrong-location", location: "location-id", program: "andorra-program" }, programs),
-    ).toThrow('CHEvents item "wrong-location" must use a location selected by its CHPrograms item.');
-
-    const multiLocationPrograms = new Map([
+      ["program-id", { _id: "program-id", locationScope: "selected", locations: ["location-id"] }],
+      ["andorra-program", { _id: "andorra-program", locationScope: "selected", locations: ["andorra-id"] }],
       ["multi", { _id: "multi", locationScope: "selected", locations: ["location-id", "andorra-id"] }],
       ["global", { _id: "global", locationScope: "all" }],
     ]);
-    expect(() => validateEventProgramReference({ slug: "multi", location: "andorra-id", program: "multi" }, multiLocationPrograms)).not.toThrow();
-    expect(() => validateEventProgramReference({ slug: "global", location: "third-id", program: "global" }, multiLocationPrograms)).not.toThrow();
+
+    expect(eventProgram({ slug: "standalone" }, programs)).toBeUndefined();
+    expect(eventProgram({ location: "location-id", program: "program-id" }, programs)?._id).toBe("program-id");
+    // Unpublished (absent from the map) or held elsewhere: no program, no error.
+    expect(eventProgram({ location: "location-id", program: "missing-id" }, programs)).toBeUndefined();
+    expect(eventProgram({ location: "location-id", program: "andorra-program" }, programs)).toBeUndefined();
+    expect(eventProgram({ location: "andorra-id", program: "multi" }, programs)?._id).toBe("multi");
+    expect(eventProgram({ location: "third-id", program: "global" }, programs)?._id).toBe("global");
+    // The legacy single `location` field is no longer read.
+    expect(eventProgram({ location: "location-id", program: "legacy" }, new Map([["legacy", { _id: "legacy", location: "location-id" }]]))).toBeUndefined();
   });
 
   it("keeps only events with valid current or future start dates", () => {

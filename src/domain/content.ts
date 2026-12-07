@@ -389,7 +389,6 @@ export type ProgramPage = {
   locationScope: "selected" | "all";
   startsOn?: string;
   endsOn?: string;
-  registrationEnabled: boolean;
   seo: { title: string; description: string };
   events: EventSummary[];
 };
