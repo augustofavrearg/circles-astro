@@ -19,6 +19,8 @@ export type SearchLocation = {
   /** "Barcelona, Spain": the short city name and the country, as the location dropdown shows it. */
   place?: string;
   comingSoon?: boolean;
+  /** CHLocations.label; the dropdown shows it next to a house that is not open yet. */
+  label?: string;
   image?: string;
 };
 
@@ -27,8 +29,9 @@ export type Location = {
   address: string;
   href: string;
   image?: string;
-  access?: string;
-  /** A house that is not open yet (e.g. Andorra): its card shows "Coming soon" and links nowhere. */
+  /** CHLocations.label, e.g. "Members only" or "Coming soon": shown on the Home card and its panel. */
+  label?: string;
+  /** A house that is not open yet (e.g. Andorra): its card links nowhere. */
   comingSoon?: boolean;
   /** When present, the slider card opens the detail panel instead of following `href`. */
   details?: PlaceDetails;
@@ -570,7 +573,7 @@ export type LocationPage = {
     eyebrow: string;
     title: string;
     image?: string;
-    card: { eyebrow: string; title: string; text: string; cta?: Link; amenities: SpaceAmenity[]; access?: string };
+    card: { eyebrow: string; title: string; text: string; cta?: Link; amenities: SpaceAmenity[]; label?: string };
   };
   space: { title: string; text: string; amenitiesLabel: string; amenities: string[]; image?: string };
   rooms: {
@@ -582,7 +585,8 @@ export type LocationPage = {
   band: CtaBand;
   experiences: { eyebrow: string; title: string; subtitle: string; items: Experience[] };
   location: { eyebrow: string; title: string; text: string; address?: string; mapHref?: string };
-  manager: { eyebrow: string; title: string; paragraphs: string[]; image?: string };
+  /** The house's CHPeople house manager; absent when the house has none published. */
+  manager?: { eyebrow: string; title: string; paragraphs: string[]; image?: string };
   /** Published reviews about this house: the CHTestimonials whose `location` is this location. */
   testimonials: Testimonial[];
   faq: FaqSection;

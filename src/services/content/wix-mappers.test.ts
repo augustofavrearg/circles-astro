@@ -3,6 +3,7 @@ import {
   asDateOnly,
   compareLocations,
   isComingSoonLocation,
+  locationLabel,
   hasAccessScope,
   amenityIcons,
   mapCoworkingAmenityIcon,
@@ -76,6 +77,7 @@ describe("Wix CMS canonical mappers", () => {
       shortName: "Andorra",
       country: "Andorra",
       published: true,
+      status: "open",
     })).toMatchObject({
       status: "link",
       label: "Andorra, Andorra",
@@ -88,7 +90,6 @@ describe("Wix CMS canonical mappers", () => {
     const andorra = { slug: "andorra", shortName: "Andorra", country: "Andorra", published: true, status: "comingSoon" };
 
     expect(isComingSoonLocation(andorra)).toBe(true);
-    expect(isComingSoonLocation({ status: "coming-soon" })).toBe(true);
     expect(isComingSoonLocation({ status: "open" })).toBe(false);
     expect(mapLocationNavigationItem(andorra)).toEqual({
       status: "comingSoon",
@@ -97,18 +98,29 @@ describe("Wix CMS canonical mappers", () => {
       image: undefined,
     });
     expect(mapCoworkingLocationNavigationItem(andorra, true)).toMatchObject({ status: "comingSoon", badge: "Coming soon" });
+    // The house label replaces the default badge text.
+    expect(mapLocationNavigationItem({ ...andorra, label: "Opening 2027" })).toMatchObject({ badge: "Opening 2027" });
     expect(mapSpace({ title: "Coworking", status: "active" }, andorra).comingSoon).toBe(true);
   });
 
-  it("prioritizes open locations over Coming soon ones, then the CMS order", () => {
-    const andorra = { slug: "andorra", status: "comingSoon", sortOrder: 2, homeSortOrder: 2 };
-    const barcelona = { slug: "barcelona", status: "open", sortOrder: 10, homeSortOrder: 10 };
-    const lisbon = { slug: "lisbon", status: "open", sortOrder: 5, homeSortOrder: 30 };
+  it("prioritizes open locations over Coming soon ones, then sortOrder", () => {
+    const andorra = { slug: "andorra", status: "comingSoon", sortOrder: 2 };
+    const barcelona = { slug: "barcelona", status: "open", sortOrder: 10 };
+    const lisbon = { slug: "lisbon", status: "open", sortOrder: 5 };
 
-    expect([andorra, barcelona, lisbon].sort(compareLocations()).map(({ slug }) => slug))
+    expect([andorra, barcelona, lisbon].sort(compareLocations).map(({ slug }) => slug))
       .toEqual(["lisbon", "barcelona", "andorra"]);
-    expect([andorra, barcelona, lisbon].sort(compareLocations("homeSortOrder")).map(({ slug }) => slug))
-      .toEqual(["barcelona", "lisbon", "andorra"]);
+  });
+
+  it("opens a location only with status open and reads its label", () => {
+    expect(isComingSoonLocation({ status: "open" })).toBe(false);
+    expect(isComingSoonLocation({ status: "comingSoon" })).toBe(true);
+    // Anything else, a typo or no status at all, keeps the house closed.
+    expect(isComingSoonLocation({ status: "Open " })).toBe(true);
+    expect(isComingSoonLocation({})).toBe(true);
+    expect(isComingSoonLocation(undefined)).toBe(false);
+    expect(locationLabel({ label: "Members only" })).toBe("Members only");
+    expect(locationLabel({ label: "" })).toBeUndefined();
   });
 
   it("maps coworking locations only when their published page is available", () => {
@@ -117,6 +129,7 @@ describe("Wix CMS canonical mappers", () => {
       shortName: "Barcelona",
       country: "Spain",
       published: true,
+      status: "open",
     };
 
     expect(mapCoworkingLocationNavigationItem(location, true)).toMatchObject({

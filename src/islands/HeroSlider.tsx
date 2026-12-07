@@ -15,10 +15,11 @@ function CardBody({ slide }: { slide: Location }) {
     <>
       <span className="flex items-center justify-between gap-4 text-detail uppercase">
         <span>Our locations</span>
-        {slide.comingSoon && (
+        {/* CHLocations.label, e.g. "Coming soon" or "Members only". */}
+        {slide.label && (
           <span className="inline-flex shrink-0 items-center gap-2 tracking-[0.04em]">
             <span aria-hidden="true" className="size-2 rounded-full bg-red" />
-            Coming soon
+            {slide.label}
           </span>
         )}
       </span>
@@ -76,7 +77,7 @@ export function HeroSlider({ slides, id, defaultCta }: { slides: Location[]; id?
           <CardBody slide={slide} />
         </div>
       ) : slide.details ? (
-        <InteractiveButton motion="card" aria-haspopup="dialog" onClick={() => setSelected({ title: slide.name, image: slide.image, access: slide.access, address: slide.address, details: slide.details })} className={`${CARD_CLASS} bg-white text-left`}>
+        <InteractiveButton motion="card" aria-haspopup="dialog" onClick={() => setSelected({ title: slide.name, image: slide.image, access: slide.label, address: slide.address, details: slide.details })} className={`${CARD_CLASS} bg-white text-left`}>
           <CardBody slide={slide} />
         </InteractiveButton>
       ) : (

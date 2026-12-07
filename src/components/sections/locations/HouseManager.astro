@@ -2,7 +2,7 @@
 import type { LocationPage } from "@/domain/content";
 import Media from "@/components/ui/Media.astro";
 
-type Props = LocationPage["manager"];
+type Props = NonNullable<LocationPage["manager"]>;
 const { eyebrow, title, paragraphs, image } = Astro.props;
 ---
 

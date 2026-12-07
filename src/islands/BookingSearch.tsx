@@ -180,7 +180,7 @@ function LocationOptions({ locations, selected, onSelect }: { locations: SearchL
                 </span>
                 <span className="min-w-0 font-display text-lg leading-none">
                   {place}
-                  {location.comingSoon && <span className="text-black/60"> (Coming soon)</span>}
+                  {location.comingSoon && <span className="text-black/60"> ({location.label ?? "Coming soon"})</span>}
                 </span>
               </button>
             </li>

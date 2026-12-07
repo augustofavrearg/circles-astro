@@ -240,7 +240,7 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     CHSiteSettings: [11, "key"],
     CHPages: [9, "pageKey"],
     CHAmenities: [6, "amenityKey"],
-    CHLocations: [22, "name"],
+    CHLocations: [18, "name"],
     CHPeople: [10, "name"],
     CHPrograms: [12, "name"],
     CHStayCampaigns: [8, "name"],
@@ -365,6 +365,26 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
     }
     if (location.published === true && location.status !== "comingSoon" && house.length === 0) {
       locationIssue("open-house-without-amenities");
+    }
+  }
+  // CHLocations.status is a fixed list in Wix: `open` opens a house, `comingSoon` keeps it closed.
+  // `label` is free extra information ("Members only", "Coming soon"); a closed house must have one.
+  const locationStatuses = ["open", "comingSoon"];
+  const statusField = byId.get("CHLocations")?.fields?.find((field) => field.key === "status");
+  const allowedStatuses = statusField?.typeMetadata?.text?.enumValues?.values ?? [];
+  if (allowedStatuses.length !== locationStatuses.length || !locationStatuses.every((value) => allowedStatuses.includes(value))) {
+    issues.push({ collectionId: "CHLocations", fieldKey: "status", issue: "status-options-not-fixed", expected: locationStatuses, actual: allowedStatuses });
+  }
+  for (const location of byId.get("CHLocations")?.items ?? []) {
+    if (location.published !== true) continue;
+    const locationIssue = (issue) => issues.push({ collectionId: "CHLocations", itemKey: location.slug, issue });
+    if (!locationStatuses.includes(location.status)) locationIssue("invalid-status");
+    if (location.label !== undefined && typeof location.label !== "string") locationIssue("label-not-text");
+    if (location.status === "comingSoon" && !(typeof location.label === "string" && location.label.trim())) {
+      locationIssue("coming-soon-without-label");
+    }
+    if (location.status === "open" && (!location.heroImage || !String(location.address ?? "").trim())) {
+      locationIssue("open-house-without-hero-image-or-address");
     }
   }
   for (const room of byId.get("CHRooms")?.items ?? []) {
@@ -540,6 +560,22 @@ if (process.env.CMS_AUDIT_HEALTH === "1") {
       expectedMinimum: 6,
       actual: publishedTeam.length,
     });
+  }
+
+  // A house manager is a CHPeople record of one house: the location page shows at most one per house.
+  const referenceIdOf = (value) => (value && typeof value === "object" ? value._id : value) || "";
+  const locationIds = new Set((byId.get("CHLocations")?.items ?? []).map((location) => location._id));
+  const managersByLocation = new Map();
+  for (const person of byId.get("CHPeople")?.items ?? []) {
+    if (person.published !== true || !Array.isArray(person.personTypes) || !person.personTypes.includes("house-manager")) continue;
+    const locationId = referenceIdOf(person.location);
+    if (!locationIds.has(locationId) || !person.name || !person.role || !person.bio) {
+      issues.push({ collectionId: "CHPeople", itemKey: person.slug, issue: "house-manager-incomplete" });
+    }
+    managersByLocation.set(locationId, [...(managersByLocation.get(locationId) ?? []), person.slug]);
+  }
+  for (const [locationId, managers] of managersByLocation) {
+    if (managers.length > 1) issues.push({ collectionId: "CHPeople", locationId, issue: "several-house-managers", actual: managers });
   }
 
   const discoverableRooms = (byId.get("CHRooms")?.items ?? []).filter((item) => item.discoverable === true);

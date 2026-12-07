@@ -93,7 +93,7 @@ export const homePageFixture: HomePage = {
       address: "Cami de Vallvidrera al Tibidabo 5, Barcelona, Spain",
       href: "/rooms/barcelona",
       image: "/images/locations/barcelona/house-exterior.png",
-      access: "Members only",
+      label: "Members only",
       details: barcelonaDetails,
     },
     {
@@ -101,12 +101,13 @@ export const homePageFixture: HomePage = {
       address: "Andorra la Vella, Andorra",
       href: "/rooms/andorra",
       image: "/images/locations/andorra/landscape.png",
+      label: "Coming soon",
       comingSoon: true,
     },
   ],
   searchLocations: [
     { slug: "barcelona", name: "Circles House Barcelona", city: "Barcelona", place: "Barcelona, Spain", image: "/images/locations/barcelona/house-exterior.png" },
-    { slug: "andorra", name: "Circles House Andorra", city: "Andorra", place: "Andorra, Andorra", comingSoon: true, image: "/images/locations/andorra/landscape.png" },
+    { slug: "andorra", name: "Circles House Andorra", city: "Andorra", place: "Andorra, Andorra", comingSoon: true, label: "Coming soon", image: "/images/locations/andorra/landscape.png" },
   ],
   network: {
     eyebrow: "The Circles House network",
@@ -852,7 +853,7 @@ export const locationPagesFixture: LocationPage[] = [
         text: "Located in a natural park and only a 5 minute walk from a metro station, our house in Vallvidrera is well-located and allows you to get anywhere quickly and easily.",
         cta: { label: "Book", href: "#rooms" },
         amenities: ["coliving", "coworking"],
-        access: "Members only",
+        label: "Members only",
       },
     },
     space: {

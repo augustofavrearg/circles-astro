@@ -148,7 +148,7 @@ const roomsSearch = { targetPath: Astro.url.pathname, targetHash: "#rooms-grid",
     </div>
   )}
 
-  <HouseManager {...page.manager} />
+  {page.manager && <HouseManager {...page.manager} />}
 
   {/* A Coming soon house has no events of its own yet, so it shows no "Happening now". */}
   {!page.comingSoon && happeningNow.events.length > 0 && (

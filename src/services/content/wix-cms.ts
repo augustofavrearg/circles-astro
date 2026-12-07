@@ -61,6 +61,7 @@ import {
   type WixRecord,
   compareLocations,
   isComingSoonLocation,
+  locationLabel,
 } from "./wix-mappers";
 import { withWhatsAppSocial } from "@/lib/whatsapp";
 import { routes } from "@/config/navigation";
@@ -188,7 +189,7 @@ async function getRequiredSingleton(collectionId: string, key = "global"): Promi
 }
 
 async function getPublishedLocations(): Promise<WixRecord[]> {
-  return (await queryPublished(COLLECTIONS.locations)).sort(compareLocations());
+  return (await queryPublished(COLLECTIONS.locations)).sort(compareLocations);
 }
 
 /** Slugs of Coming soon houses. Their events stay hidden, and they get no event filter, until they open. */
@@ -206,6 +207,7 @@ function toSearchLocation(location: WixRecord): SearchLocation {
     city,
     place: place || undefined,
     comingSoon: isComingSoonLocation(location),
+    label: locationLabel(location),
     image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
   };
 }
@@ -777,9 +779,8 @@ async function loadCmsHomePage(): Promise<HomePage> {
     .map((event) => mapEvent(event, locationLookup))
     .filter(isAtOpenLocation(comingSoonLocationSlugs(locations)));
   const featuredTestimonials = testimonials.filter((testimonial) => asBoolean(testimonial.featuredHome));
-  const locationCards = locations
-    .filter((location) => asBoolean(location.featuredHome))
-    .sort(compareLocations("homeSortOrder"));
+  // Every published house is on Home, in the site-wide order (getPublishedLocations).
+  const locationCards = locations;
 
   return {
     ...page,
@@ -789,7 +790,7 @@ async function loadCmsHomePage(): Promise<HomePage> {
       address: asText(location.address),
       href: `/locations/${encodeURIComponent(asText(location.slug))}`,
       image: wixUrl(location.cardImage) || wixUrl(location.heroImage) || undefined,
-      access: asText(location.accessLabel) || undefined,
+      label: locationLabel(location),
       comingSoon: isComingSoonLocation(location) || undefined,
     })),
     searchLocations: locations.map(toSearchLocation),
@@ -898,7 +899,7 @@ function requireCompleteLifePage(page: Partial<LifePage>): LifePage {
 }
 
 function requireCompleteLocationPage(page: Partial<LocationPage>, slug: string): LocationPage {
-  const requiredSections = ["seo", "hero", "space", "rooms", "band", "experiences", "location", "manager", "faq"] as const;
+  const requiredSections = ["seo", "hero", "space", "rooms", "band", "experiences", "location", "faq"] as const;
   for (const key of requiredSections) {
     if (!page[key] || typeof page[key] !== "object") {
       throw new Error(`CHPages item "location:${slug}" is missing the required "location.${key}" content.`);
@@ -918,9 +919,6 @@ function requireCompleteLocationPage(page: Partial<LocationPage>, slug: string):
   }
   if (!page.experiences?.items.length) {
     throw new Error(`CHPageSections item "location-${slug}.experiences" requires at least one published item.`);
-  }
-  if (!page.manager?.paragraphs.length) {
-    throw new Error(`CHPageSections item "location-${slug}.manager" requires manager copy or a related house manager.`);
   }
   if (!page.faq?.items.length) {
     throw new Error(`CHPages item "location:${slug}" requires at least one related FAQ.`);
@@ -1125,37 +1123,36 @@ export const wixCmsRepository: ContentRepository = {
     const locationId = asText(location._id);
     const amenities = amenityLabels(await queryReferences(COLLECTIONS.locations, location, "amenities"));
     const testimonials = locationTestimonials(await queryPublished(COLLECTIONS.testimonials), locationId);
-    const managers = (await queryPublished(COLLECTIONS.people)).filter(
+    // The house manager is a CHPeople record; the page section only gives the eyebrow. Without a
+    // published house manager for this house the block is left out.
+    const manager = (await queryPublished(COLLECTIONS.people)).find(
       (person) => referenceId(person.location) === locationId && hasPersonType(person, "house-manager"),
     );
-    const manager = managers[0];
+    // House data comes only from CHLocations; the page sections only add their own copy.
     return requireCompleteLocationPage({
       ...composed,
       comingSoon: isComingSoonLocation(location),
       testimonials,
       hero: {
         ...composed.hero!,
-        title: asText(location.name) || composed.hero?.title || "",
-        image: wixUrl(location.heroImage) || composed.hero?.image,
-        card: {
-          ...composed.hero?.card!,
-          access: asText(location.accessLabel) || composed.hero?.card?.access,
-        },
+        title: asText(location.name),
+        image: wixUrl(location.heroImage) || undefined,
+        card: { ...composed.hero?.card!, label: locationLabel(location) },
       },
       space: { ...composed.space!, amenities },
       location: {
         ...composed.location!,
-        address: asText(location.address) || composed.location?.address,
-        mapHref: wixUrl(location.mapUrl) || composed.location?.mapHref,
+        address: asText(location.address) || undefined,
+        mapHref: wixUrl(location.mapUrl) || undefined,
       },
       manager: manager
         ? {
-            ...composed.manager!,
+            eyebrow: composed.manager?.eyebrow || "Meet your House Manager",
             title: `Hi, I'm ${asText(manager.name)}, ${asText(manager.role).toLowerCase()}.`,
-            paragraphs: [asText(manager.bio)].filter(Boolean),
+            paragraphs: splitParagraphs(asText(manager.bio)),
             image: wixUrl(manager.photo) || undefined,
           }
-        : composed.manager,
+        : undefined,
     }, slug);
   },
   async getLocationSpaces(location) {
